@@ -1221,7 +1221,7 @@ function bindHold(){
 document.addEventListener('click',e=>{
  const t=e.target.closest('[data-act]');if(!t)return;const a=t.dataset.act,id=t.dataset.id,v=t.dataset.v;
  SFX.init();
- if(armed&&!/^(sell|dupes|gem-coins|gem-stars|reset)$/.test(a))disarm();
+ if(armed&&!/^(buy|sell|dupes|gem-coins|gem-stars|reset)$/.test(a))disarm();
  const inSheet=!!t.closest('.fl');
  const refresh=(anim=true)=>{saveView();renderInventory(anim&&!inSheet);if(inSheet)filterSheet()};
  switch(a){
