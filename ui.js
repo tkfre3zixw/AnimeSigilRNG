@@ -207,3 +207,40 @@ function social(){
 new MutationObserver(social).observe(soBody,{childList:true});
 if(tg&&tg.BackButton)tg.BackButton.onClick(shut);
 })();
+;
+/*INV*/
+(()=>{
+const view=document.querySelector('[data-view="inventory"]');
+const sc=$('#invScroll'),sticky=view.querySelector('.iv-sticky'),bar=view.querySelector('.iv-bar'),status=$('#ivStatus'),tools=view.querySelector('.iv-toolbar');
+if(!sc||!sticky||!bar||!status||!tools)return;
+const V_='[data-view="inventory"]';
+document.head.insertAdjacentHTML('beforeend',`<style>
+${V_} .iv-hero{display:none}
+${V_} .iv-shelf{gap:6px;padding:0 12px 6px;-webkit-mask-image:none;mask-image:none}
+${V_} .iv-box{flex:1 1 0;min-width:0;height:42px;grid-template-columns:minmax(0,1fr);padding:0 9px;row-gap:5px;border-radius:12px}
+${V_} .iv-cover{display:none}
+${V_} .iv-box b{grid-column:1;flex-direction:row;justify-content:space-between;gap:4px;font-size:11px}
+${V_} .iv-box b em{font-size:10px}
+${V_} .iv-box .iv-line{grid-column:1}
+${V_} #ivStatus{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:0 12px 4px;overflow:visible;-webkit-mask-image:none;mask-image:none}
+${V_} #ivStatus .chip{justify-content:center;min-width:0;padding:0 3px;white-space:nowrap}
+${V_} #ivStatus .chip[data-v="new"]:not(.on),${V_} #ivStatus .chip[data-v="fav"]:not(.on),${V_} #ivStatus .chip[data-v="market"]:not(.on){display:none}
+${V_} .iv-sticky{padding:6px 0 4px;background:var(--bg)}
+${V_} #invFilters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 12px 2px;overflow:visible;-webkit-mask-image:none;mask-image:none}
+${V_} #invFilters .chip{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-width:0;height:40px;padding:0 1px;font-size:9px;line-height:1.1;text-align:center}
+${V_} #invFilters .chip i{display:none}
+${V_} #invFilters .chip[style]{border-bottom:3px solid var(--rc)}
+${V_} .iv-head{min-height:44px;padding:6px 10px 9px 12px}
+${V_} .iv-head b{font-size:14px}
+${V_} .iv-toolbar{flex:none;padding:8px 12px;border-top:1px solid var(--glass-line,#ffffff14);background:var(--bg)}
+${V_} .iv-up{order:3;width:34px;height:34px;border-radius:11px;background:#252a39;border:1px solid #ffffff26;font-size:16px;display:none}
+${V_} .iv-up.on{display:block}
+</style>`);
+sticky.before(status);
+sticky.prepend(bar);
+sc.after(tools);
+const up=document.createElement('button');
+up.className='iv-up';up.textContent='↑';up.onclick=()=>sc.scrollTo({top:0,behavior:'smooth'});
+tools.appendChild(up);
+sc.addEventListener('scroll',()=>up.classList.toggle('on',sc.scrollTop>400),{passive:true});
+})();
