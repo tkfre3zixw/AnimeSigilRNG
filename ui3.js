@@ -341,13 +341,103 @@ function mount(tries){
  [...tabBtn.attributes].forEach(a=>{if(!['class','type','style','role'].includes(a.name))tabBtn.removeAttribute(a.name)});
  const icon=tabBtn.querySelector('svg');
  if(icon)icon.innerHTML='<path d="M7 7h10a5 5 0 0 1 5 5v2a3 3 0 0 1-5.4 1.8L15.5 14h-7l-1.1 1.8A3 3 0 0 1 2 14v-2a5 5 0 0 1 5-5zM7 9v4M5 11h4M16 10h.01M18 12h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
- const w=document.createTreeWalker(tabBtn,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode()))if(x.textContent.trim()==='Market')x.textContent='Игры';
+ const w=document.createTreeWalker(tabBtn,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode()))if(/[A-Za-z]/.test(x.textContent))x.textContent='Games';
  nav.append(tabBtn);
  if(getComputedStyle(nav).display==='grid')nav.style.gridTemplateColumns='repeat(4,1fr)';
  tabBtn.addEventListener('click',e=>{e.stopPropagation();open()});
  const go=sessionStorage.getItem('gmGo');
  if(go){sessionStorage.removeItem('gmGo');setTimeout(()=>navBtns.find(b=>b.textContent.trim()===go)?.click(),300)}
 }
+/*GM2*/
+document.head.insertAdjacentHTML('beforeend',`<style>
+#gm{background:radial-gradient(90% 260px at 50% 0,#2a1626,#0c0e14)}
+.gm-hide{opacity:0!important;pointer-events:none!important}
+.gm-path{background:none!important;box-shadow:none!important;border-color:transparent!important}
+.gm-path::before,.gm-path::after,.gm-on body::before,.gm-on body::after{display:none!important}
+.gm-on,.gm-on body{background:#0c0e14!important}
+#gm .poster{position:relative;height:370px;border-radius:28px;overflow:hidden;cursor:pointer;border:1px solid #ff7a4588;background:radial-gradient(80% 60% at 50% 30%,#ff5a3688,#3a0f2b 60%,#140a18);box-shadow:0 14px 40px #ff3d2e55;margin-bottom:14px}
+#gm .fan{position:absolute;left:50%;top:34px;width:118px;aspect-ratio:3/4;margin-left:-59px;border-radius:14px;border:2px solid #ffcf66;object-fit:cover;box-shadow:0 8px 24px #000a;transform-origin:50% 130%;animation:float 4s ease-in-out infinite}
+#gm .f0{transform:rotate(-19deg);translate:-42px 0}
+#gm .f2{transform:rotate(19deg);translate:42px 0;animation-delay:-2s}
+#gm .f1{z-index:1;scale:1.12;animation-delay:-1s}
+@keyframes float{50%{margin-top:-10px}}
+#gm .info{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:40px 16px 16px;text-align:center;background:linear-gradient(transparent,#0d0710 45%)}
+#gm .info h1{margin:0;font-size:42px;font-weight:900;letter-spacing:4px;text-shadow:0 0 24px #ff5a36}
+#gm .tags{display:flex;gap:6px;justify-content:center;margin:8px 0 12px;flex-wrap:wrap}
+#gm .tags span{font-size:12px;font-weight:800;padding:5px 10px;border-radius:99px;background:#ffffff18}
+#gm .play{width:100%;font-size:18px;letter-spacing:2px;animation:pulse 1.8s infinite}
+@keyframes pulse{50%{box-shadow:0 0 30px #ff6a3dcc}}
+#gm .locks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#gm .lock{height:150px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #ffffff14;background:linear-gradient(160deg,#242a4a,#10121c)}
+#gm .lock:last-child{background:linear-gradient(160deg,#3a2450,#10121c)}
+#gm .lock b{font-size:34px;opacity:.5}
+#gm .bar{height:10px;border-radius:99px;background:#ff5a5a;overflow:hidden;margin:12px 0}
+#gm .bar i{display:block;height:100%;width:50%;background:#4ade80;transition:width .5s}
+#gm .feed{display:grid;grid-template-columns:1fr 48px 1fr;gap:8px;align-items:center;justify-items:center;background:#151822;border:1px solid #ffffff12;border-radius:18px;padding:10px;margin-top:8px;animation:flip .4s}
+#gm .feed .th{position:relative;width:100%;max-width:96px;aspect-ratio:3/4;border-radius:10px;border:2px solid var(--c);background:#10121a;overflow:hidden}
+#gm .feed img{width:100%;height:100%;object-fit:cover}
+#gm .feed i{position:absolute;right:3px;bottom:3px;font-style:normal;font-weight:900;font-size:12px;background:#000d;color:var(--c);border-radius:7px;padding:1px 6px}
+</style>`);
+const pool=(()=>{let a=FILES.filter(f=>/legend/i.test(f));if(a.length<3)a=a.concat(FILES.filter(f=>/epic/i.test(f)));return a.sort(()=>Math.random()-.5).slice(0,3)})();
+hub=function(){
+ view='hub';
+ const open=data?data.open.length:0,wins=data?data.history.filter(b=>b.winner===data.me).length:0;
+ box.innerHTML=top('Games')+`<div class="poster" data-a="arena">${pool.map((f,i)=>`<img class="fan f${i}" src="${f.split('/').map(encodeURIComponent).join('/')}">`).join('')}
+ <div class="info"><h1>АРЕНА</h1><div class="mut">Дуэль карт. Победитель забирает банк!</div>
+ <div class="tags"><span>\u2694\uFE0F PvP</span><span>\uD83D\uDD25 Открытых боёв: ${open}</span><span>\uD83C\uDFC6 Побед: ${wins}</span></div>
+ <button class="pri play">ИГРАТЬ</button></div></div>
+ <div class="locks">${[0,1].map(()=>'<div class="lock"><b>?</b>\uD83D\uDD12 Скоро</div>').join('')}</div>`;
+};
+play=function(b){
+ stop();view='duel';
+ const mine=b.creator===data.me,base=b.cards;
+ const P=[{name:'Ты',c:mine?b.creator_cards:b.opp_cards},{name:mine?b.opp_name||'Соперник':b.creator_name,c:mine?b.opp_cards:b.creator_cards}];
+ P.forEach(p=>p.c.forEach(c=>{const u=src(c.card);if(u)new Image().src=u}));
+ box.innerHTML=top('Дуэль')+`<div class="mut" id="gmRound" style="text-align:center">Приготовься...</div>
+ <div class="duel">${[0,1].map(i=>`<div style="grid-column:${i?3:1};grid-row:1"><b>${esc(P[i].name)}</b><div class="score" id="gmS${i}">0</div><div class="big" id="gmB${i}"></div></div>`).join('')}<b style="grid-column:2;grid-row:1">VS</b></div>
+ <div class="bar"><i id="gmBar"></i></div><div id="gmEnd" style="text-align:center"><button data-a="skip">Пропустить \u00bb</button></div><div id="gmFeed"></div>`;
+ box.scrollTop=0;
+ const len=P[0].c.length,sum=[0,0];let shown=0;
+ const thumb=c=>{const u=src(c.card);return `<div class="th" style="--c:${CLR[c.rarity]}">${u?`<img src="${u}">`:''}<i>+${PTS[c.rarity]}</i></div>`};
+ const past=r=>{
+  const x=PTS[P[0].c[r].rarity],y=PTS[P[1].c[r].rarity];
+  $('#gmFeed').insertAdjacentHTML('afterbegin',`<div class="feed">${thumb(P[0].c[r])}<div style="text-align:center"><div class="mut">#${r+1}</div><b style="font-size:20px;color:${x>y?'#4ade80':x<y?'#ff6b6b':'#8b93a7'}">${x>y?'\u25C0':x<y?'\u25B6':'='}</b></div>${thumb(P[1].c[r])}</div>`);
+ };
+ const round=r=>{
+  if(r)past(r-1);
+  $('#gmRound').textContent=r<base?`Карта ${r+1} из ${base}`:'\u26A1 Ничья! Решающая карта';
+  P.forEach((p,i)=>{$('#gmB'+i).innerHTML=face(p.c[r]);$('#gmS'+i).textContent=sum[i]+=PTS[p.c[r].rarity]});
+  $('#gmBar').style.width=100*sum[0]/(sum[0]+sum[1])+'%';
+  window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.('light');
+  shown=r+1;
+ };
+ const end=()=>{
+  past(len-1);
+  const w=b.winner===data.me;$('#gmRound').textContent='Бой окончен';
+  $('#gmS'+(w?0:1)).style.color='#4ade80';
+  $('#gmEnd').innerHTML=`<h2 style="margin:6px;color:${w?'#4ade80':'#ff6b6b'}">${w?'\uD83C\uDFC6 Победа! +'+num(prize(b.bet))+' монет':'Поражение'}</h2><button class="pri" style="width:100%" data-a="arena">К боям</button>`;
+  finish=null;
+ };
+ finish=()=>{stop();while(shown<len)round(shown);end()};
+ const step=len>10?900:1300;
+ for(let r=0;r<len;r++)timers.push(setTimeout(round,500+r*step,r));
+ timers.push(setTimeout(end,500+len*step));
+};
+const openOld=open,closeOld=close;
+open=function(){
+ openOld();
+ let el=navBtns[0]?.parentElement;if(!el)return;
+ for(;el&&el!==document.body;el=el.parentElement){
+  const p=el.parentElement;
+  [...p.children].forEach(s=>{if(s!==el&&s!==box&&!/^(SCRIPT|STYLE)$/.test(s.tagName))s.classList.add('gm-hide')});
+  if(p!==document.body)p.classList.add('gm-path');
+ }
+ document.documentElement.classList.add('gm-on');
+};
+close=function(next){
+ ['gm-hide','gm-path','gm-on'].forEach(c=>document.querySelectorAll('.'+c).forEach(e=>e.classList.remove(c)));
+ closeOld(next);
+};
 mount(0);
 })();
 /*SWAP*/
