@@ -107,7 +107,7 @@ const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 function lobby(){
   id=null;status=null;n=load('mmN',10);
   box.innerHTML=`<div class="mm-top"><button class="mm-back" id="mBack">‹</button><div class="mm-h">МЕМОРИ</div><div class="mm-coins" id="mCoins">🪙 ${myCoins()}</div></div>
-  <div class="mm-tabs"><button data-t="list">Игры <span id="mCount"></span></button><button data-t="new">+ Создать</button></div>
+  ${banner()}<div class="mm-tabs"><button data-t="list">Игры <span id="mCount"></span></button><button data-t="new">+ Создать</button></div>
   <div class="mm-sub" id="mMsg"></div>
   <div id="tList"><div class="mm-f">${[0,10,20,30].map(v=>`<button data-f="${v}">${v||'Все'}</button>`).join('')}<button id="mSort"></button></div><div id="mList"><div class="mm-empty">Загрузка...</div></div></div>
   <div id="tNew" class="mm-panel"><div class="mm-label">Карточки</div>
@@ -131,7 +131,7 @@ function lobby(){
   };
   const render=()=>{
     $('#mCount').textContent=games.length?'('+games.length+')':'';
-    const html=games.filter(g=>!filter||g.cards===filter).sort((a,b)=>cheap?a.bet-b.bet:b.bet-a.bet).map(g=>`<div class="mm-game"><div class="mm-ava">${esc([...String(g.name||'?')][0])}</div><div class="mm-info"><b>${esc(g.name)}</b>${g.cards} карт · ставка 🪙 ${g.bet}</div><button class="mm-join" data-j="${g.id}" ${g.bet>myCoins()?'disabled':''}>${g.bet>myCoins()?'Мало монет':'Играть'}</button></div>`).join('')||'<div class="mm-empty">Подходящих игр нет. Создай свою!</div>';
+    const html=games.filter(g=>!filter||g.cards===filter).sort((a,b)=>cheap?a.bet-b.bet:b.bet-a.bet).map(g=>`<div class="mm-game"><div class="mm-ava">${esc([...String(g.name||'?')][0])}</div><div class="mm-info"><b>${esc(g.name)}</b>${g.cards} карт · ставка 🪙 ${g.bet}</div><button class="mm-join" data-j="${g.id}" ${g.bet>myCoins()?'disabled':''}>${g.bet>myCoins()?'Мало монет':'Играть'}</button></div>`).join('')||'<div class="mm-empty">Подходящих игр пока нет<button class="mm-go" onclick="document.querySelector(`#mem [data-t=new]`).click()">СОЗДАТЬ ИГРУ</button></div>';
     const list=$('#mList');if(list.dataset.h===html)return;list.dataset.h=html;list.innerHTML=html;
     list.querySelectorAll('[data-j]').forEach(b=>b.onclick=async()=>{const r=await act('join',{id:+b.dataset.j});if(box&&r?.ok)enter(r.id)});
   };
@@ -153,13 +153,78 @@ function lobby(){
     games=r.games;sum();render();
   },2000);
 }
+document.head.insertAdjacentHTML('beforeend',`<style>
+#mem{background:radial-gradient(80% 35% at 15% 0,#1d4ed866,transparent 70%),radial-gradient(70% 35% at 100% 25%,#06b6d433,transparent 70%),#080d19}
+.mm-ban{display:flex;justify-content:space-between;align-items:center;height:132px;overflow:hidden;margin-bottom:12px;padding:0 12px 0 18px;border-radius:22px;text-align:left;border:1px solid #60a5fa66;background:linear-gradient(120deg,#1e3a8a,#0f172a 60%,#0e4a6e);box-shadow:0 10px 28px #2563eb33,inset 0 1px 0 #ffffff26}
+.mm-ban b{display:block;font-size:20px}.mm-ban span{font-size:13px;color:#bfdbfe}
+.mm-cards{display:flex}
+.mm-cards i{width:64px;height:90px;margin-left:-20px;overflow:hidden;border-radius:10px;border:2px solid #7dd3fc;box-shadow:0 6px 16px #000a;transform:rotate(-10deg) translateY(6px)}
+.mm-cards i:nth-child(2){transform:translateY(-6px);z-index:1}.mm-cards i:nth-child(3){transform:rotate(10deg) translateY(6px)}
+.mm-cards img{width:100%;height:100%;object-fit:cover}
+#mem .mm-game{border-color:#3b82f666;background:linear-gradient(110deg,#13234a,#0f182b);box-shadow:0 6px 16px #0006}
+.mm-empty .mm-go{margin-top:12px}
+.mm-hud{display:grid;grid-template-columns:40px 1fr auto 1fr;gap:6px;align-items:center}
+#mem .mm-hud .mm-back{width:40px;height:56px}
+#mem .mm-pl{display:flex;justify-content:space-between;align-items:center;height:56px;padding:0 10px;font-size:11px;border-radius:16px;background:#111b30;transition:.2s}
+#mem .mm-pl b{font-size:30px}
+#mem .mm-pl.on{background:#17315c;box-shadow:0 0 18px #38bdf877}
+.mm-hud .mm-bank{min-width:58px;font-size:16px}
+.mm-bar i.low{background:#f43f5e!important}
+.mm-status.shake{animation:mmshake .35s}
+@keyframes mmshake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#mem>.mm-grid{display:grid;justify-content:center;gap:7px;max-width:420px}
+#mem>.mm-grid .mm-card{grid-column:auto;position:relative;display:block;width:100%;aspect-ratio:18/25;overflow:visible;border:0;background:none;animation:none;perspective:700px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .1s,opacity .2s}
+#mem .mm-card:active{transform:scale(.92)}
+.mm-in{display:block;position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .28s}
+.mm-card.open .mm-in{transform:rotateY(180deg)}
+.mm-bk,.mm-fr{position:absolute;inset:0;overflow:hidden;border-radius:12px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.mm-bk{display:grid;place-items:center;font-size:24px;color:#bfdbfe;border:2px solid #60a5fa;background:repeating-linear-gradient(45deg,#ffffff12 0 5px,transparent 5px 10px),linear-gradient(160deg,#2563eb,#0b1a42);box-shadow:inset 0 0 14px #0007}
+.mm-fr{transform:rotateY(180deg);border:2px solid #7dd3fc;background:#0f182b}
+.mm-card.pair .mm-fr{border-color:#4ade80;box-shadow:0 0 14px #4ade80aa}
+.mm-card.wait .mm-bk{border-color:#fff;animation:mmwait .5s infinite alternate}
+@keyframes mmwait{to{box-shadow:0 0 18px #7dd3fc;filter:brightness(1.6)}}
+.mm-grid.lock .mm-card:not(.open){opacity:.55}
+.mm-toast{position:fixed;left:0;right:0;top:45%;margin:auto;width:max-content;padding:14px 30px;border-radius:40px;font-size:24px;font-weight:900;letter-spacing:2px;background:linear-gradient(100deg,#2563eb,#38bdf8);box-shadow:0 0 34px #38bdf8;opacity:0;pointer-events:none;z-index:5}
+.mm-toast.go{animation:mmtoast .9s}
+@keyframes mmtoast{0%{opacity:0;transform:scale(.6)}25%,70%{opacity:1;transform:scale(1)}100%{opacity:0}}
+#mem .mm-end{position:fixed;left:12px;right:12px;bottom:16px;margin:auto;z-index:6;background:#0f182bf2;box-shadow:0 0 40px #000}
+</style>`);
+let ver=0,flying=false,queued=null,wasMy=null,seenPairs=0;
+function buzz(t){try{const h=window.Telegram.WebApp.HapticFeedback;t==='tap'?h.impactOccurred('light'):h.notificationOccurred(t)}catch(e){}}
+function banner(){
+  let c='';try{c=Object.values(CARD_BY_ID).sort(()=>Math.random()-.5).slice(0,3).map(x=>`<i><img src="${imgUrl(x)}"></i>`).join('')}catch(e){}
+  return `<div class="mm-ban"><div><b>Дуэль памяти</b><span>Найди больше пар<br>и забери банк</span></div><div class="mm-cards">${c}</div></div>`;
+}
 function enter(gid){
-  id=gid;status=null;
-  box.innerHTML=`${top()}<div id="mEnd"></div>
-  <div class="mm-board"><div class="mm-pl" id="mP1">ТЫ<b id="mS1">0</b></div><div class="mm-bank" id="mBank"></div><div class="mm-pl" id="mP2">СОПЕРНИК<b id="mS2">0</b></div></div>
-  <div class="mm-bar"><i id="mTime"></i></div><div class="mm-status" id="mMsg">Загрузка...</div><div class="mm-grid" id="mGrid"></div>`;
+  id=gid;status=null;wasMy=null;queued=null;flying=false;seenPairs=0;ver++;
+  box.innerHTML=`<div class="mm-hud"><button class="mm-back" id="mBack">‹</button><div class="mm-pl" id="mP1">ТЫ<b id="mS1">0</b></div><div class="mm-bank" id="mBank"></div><div class="mm-pl" id="mP2">ВРАГ<b id="mS2">0</b></div></div>
+  <div class="mm-bar"><i id="mTime"></i></div><div class="mm-status" id="mMsg">Загрузка...</div><div id="mEnd"></div><div class="mm-grid" id="mGrid"></div><div class="mm-toast" id="mToast">ТВОЙ ХОД</div>`;
+  box.scrollTop=0;
   $('#mBack').onclick=close;
-  loop(async my=>{const r=await api('state',{id});if(box&&my===run)draw(r)},1000);
+  loop(async my=>{const v=ver;const r=await api('state',{id});if(box&&my===run&&v===ver&&!flying)draw(r)},800);
+}
+async function tap(i){
+  const b=$('#mGrid').children[i];
+  if(status!=='active'||!b||b.classList.contains('open'))return;
+  if(!wasMy){const m=$('#mMsg');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake');return buzz('warning')}
+  if(flying){if(queued===null&&!b.classList.contains('wait')){queued=i;b.classList.add('wait')}return}
+  flying=true;ver++;b.classList.add('wait');buzz('tap');
+  const gid=id,my=run;
+  const r=await api('flip',{id:gid,num:i});
+  flying=false;ver++;
+  if(!box||gid!==id||my!==run)return;
+  const q=queued;queued=null;
+  box.querySelectorAll('.mm-card.wait').forEach(x=>x.classList.remove('wait'));
+  if(!r.ok)return msg(r.error);
+  draw(r);
+  if(q!==null&&r.my&&r.status==='active')tap(q);
+}
+function fit(total){
+  const g=$('#mGrid'),W=Math.min(box.clientWidth-24,420),H=box.clientHeight-g.offsetTop-14;
+  let best=0,cols=5;
+  for(let c=3;c<=6;c++){const rows=Math.ceil(total/c),w=Math.min((W-7*(c-1))/c,(H-7*(rows-1))/rows*.72,130);if(w>best){best=w;cols=c}}
+  if(best<56){cols=5;best=(W-28)/5}
+  g.style.gridTemplateColumns=`repeat(${cols},${Math.floor(best)}px)`;
 }
 function draw(r){
   if(!r.ok)return msg(r.error);
@@ -167,32 +232,39 @@ function draw(r){
   if(status==='cancelled')return lobby();
   $('#mBank').innerHTML='🪙 '+r.bet*2+'<span>банк</span>';
   if(status==='open'){
-    $('#mEnd').innerHTML='<div class="mm-panel mm-wait mm-end"><div class="mm-spin"></div><h3>Ждём соперника</h3><div class="mm-sub">Не закрывай этот экран</div></div>';
+    if(!$('#mStop')){$('#mEnd').innerHTML='<div class="mm-panel mm-wait"><div class="mm-spin"></div><h3>Ждём соперника</h3><div class="mm-sub">Не закрывай этот экран</div><button class="mm-go" id="mStop">ОТМЕНИТЬ ИГРУ</button></div>';$('#mStop').onclick=close}
     return msg('');
   }
   if(status!=='done')$('#mEnd').innerHTML='';
   const grid=$('#mGrid');
   if(!grid.children.length){
-    if(r.board.length===10)grid.classList.add('c10');
-    grid.innerHTML=r.board.map((_,i)=>`<button class="mm-card" data-i="${i}">?</button>`).join('');
-    [...grid.children].forEach(b=>b.onclick=async()=>{const x=await act('flip',{id,num:+b.dataset.i});if(box&&x?.ok&&x.id===id)draw(x)});
+    grid.innerHTML=r.board.map(()=>'<button class="mm-card"><span class="mm-in"><span class="mm-bk">✦</span><span class="mm-fr"></span></span></button>').join('');
+    [...grid.children].forEach((b,i)=>b.onclick=()=>tap(i));
   }
+  const cnt={};r.board.forEach(c=>{if(c)cnt[c]=(cnt[c]||0)+1});
   r.board.forEach((c,i)=>{
-    const b=grid.children[i];if(!b||b.dataset.c===(c||''))return;b.dataset.c=c||'';
-    b.classList.toggle('open',!!c);
-    if(!c){b.textContent='?';return}
-    try{b.innerHTML=`<img src="${imgUrl(CARD_BY_ID[c])}">`}catch(e){b.textContent=c}
+    const b=grid.children[i];if(!b)return;
+    if(c&&b.dataset.c!==c){b.dataset.c=c;const f=b.querySelector('.mm-fr');try{f.innerHTML=`<img src="${imgUrl(CARD_BY_ID[c])}">`}catch(e){f.textContent=c}}
+    b.classList.toggle('open',!!c);b.classList.toggle('pair',cnt[c]===2);
   });
+  const pairs=Object.values(cnt).filter(v=>v===2).length;
+  if(pairs>seenPairs&&seenPairs>=0)buzz('success');seenPairs=pairs;
   $('#mS1').textContent=r.me;$('#mS2').textContent=r.foe;
   const live=status==='active';
   $('#mP1').classList.toggle('on',live&&!!r.my);$('#mP2').classList.toggle('on',live&&!r.my);
-  $('#mTime').style.width=live?Math.max(0,Math.min(100,r.left*5))+'%':'0';
+  grid.classList.toggle('lock',live&&!r.my);
+  const bar=$('#mTime');bar.style.width=live?Math.max(0,Math.min(100,r.left*5))+'%':'0';bar.classList.toggle('low',r.left<=5);
+  if(live){
+    if(r.my&&!wasMy){$('#mToast').classList.remove('go');void $('#mToast').offsetWidth;$('#mToast').classList.add('go');buzz('success')}
+    wasMy=!!r.my;msg((r.my?'Твой ход':'Ход соперника')+' · '+r.left+' сек');
+  }
   if(status==='done'){
-    clearTimeout(timer);run++;
+    clearTimeout(timer);run++;msg('');
     const t=r.result==='win'?['🏆 Победа!','+'+r.bet+' монет']:r.result==='lose'?['Проигрыш','-'+r.bet+' монет']:['Ничья','Ставка возвращена'];
     $('#mEnd').innerHTML=`<div class="mm-panel mm-end"><h3>${t[0]}</h3><div class="mm-sub">${t[1]}</div><button class="mm-go" id="mAgain">В ЛОББИ</button></div>`;
-    $('#mAgain').onclick=lobby;box.scrollTop=0;msg('');
-  }else msg((r.my?'Твой ход':'Ход соперника')+' · '+r.left+' сек');
+    $('#mAgain').onclick=lobby;
+  }
+  fit(r.board.length);
 }
 async function close(){
   if(status==='open'){await api('cancel',{id}).then(r=>coins(r.coins));return lobby()}
