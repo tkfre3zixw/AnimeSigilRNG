@@ -2,15 +2,26 @@
 const URL_='https://mfkahnqikxdvjqlqgqiw.supabase.co/functions/v1/smooth-endpoint';
 const api=async(op,d)=>{try{return await(await fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,initData:window.Telegram?.WebApp?.initData||'',...d})})).json()}catch(e){return{ok:false,error:'Нет связи'}}};
 document.head.insertAdjacentHTML('beforeend',`<style>
-#mem{position:fixed;inset:0;z-index:950;background:#0c0e14;color:#fff;overflow-y:auto;padding:14px;box-sizing:border-box;font-family:system-ui;text-align:center}
+#mem{position:fixed;inset:0;z-index:950;overflow-y:auto;padding:16px;box-sizing:border-box;text-align:center;color:#fff;font-family:system-ui;background:radial-gradient(110% 55% at 50% 0,#3a1730,#0c0e14 65%)}
 #mem *{box-sizing:border-box}
-#mem button{font:800 15px system-ui;color:#fff;background:#1b1f2b;border:1px solid #ffffff22;border-radius:14px;padding:12px}
-#mem button.on{background:#ff6a3c}
-#mem input{width:100%;font-size:24px;text-align:center;background:#151822;color:#fff;border:1px solid #ffffff33;border-radius:14px;padding:10px;margin:12px 0}
-#mem .row{display:flex;gap:8px}#mem .row button{flex:1}
-#mem .grid{display:grid;gap:6px;max-width:420px;margin:12px auto}
-#mem .grid button{aspect-ratio:3/4;padding:0;overflow:hidden;font-size:11px}
+#mem>*{max-width:420px;margin-left:auto;margin-right:auto}
+#mem button{font:800 15px system-ui;color:#fff;background:#1a1d29;border:1px solid #ffffff17;border-radius:16px;padding:13px;cursor:pointer}
+#mem button:active{transform:scale(.96)}
+#mem .row{display:flex!important;gap:8px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
+#mem .row button{flex:1}
+#mem #mBack{flex:none;padding:8px 16px;border-radius:99px;font-size:13px}
+#mem h2{font-size:38px;font-weight:900;letter-spacing:4px;text-transform:uppercase;margin:22px auto 4px;text-shadow:0 0 24px #ff6a3caa}
+#mem p{color:#aab1c5;font-size:14px;margin:8px auto 18px}
+#mem button.on{background:linear-gradient(135deg,#ff4d2e,#ff8a4c);border-color:transparent;box-shadow:0 8px 22px #ff5a3655}
+#mem input{display:block;width:100%;font:800 28px system-ui;text-align:center;color:#ffcf66;background:#11131c;border:1px solid #ffb02055;border-radius:18px;padding:14px;margin-top:12px;margin-bottom:12px;outline:0}
+#mem #mGo{padding:17px;font-size:18px;letter-spacing:2px;text-transform:uppercase}
+#mem h3{font-size:30px;margin:10px auto 0;font-variant-numeric:tabular-nums}
+#mem .grid{display:grid;gap:7px;margin-top:12px;grid-template-columns:repeat(5,1fr)!important}
+#mem .grid button{aspect-ratio:3/4;min-width:0;padding:0;overflow:hidden;border-radius:11px;font-size:24px;color:#ff9a6c;background:linear-gradient(150deg,#2a1c3d,#121522);border:2px solid #ff7a4555}
+#mem .grid button[data-open]{border-color:#ffcf66;box-shadow:0 0 12px #ffcf6677;animation:mmflip .3s ease-out}
 #mem img{width:100%;height:100%;object-fit:cover;display:block}
+#gm [data-mem]{background:linear-gradient(135deg,#4b237a,#b3346c)!important;border:1px solid #ff8ac455!important;box-shadow:0 8px 24px #b3346c44;font-size:18px!important;font-weight:900!important}
+@keyframes mmflip{from{transform:rotateY(90deg)}}
 </style>`);
 let box,n=10,game,timer,busy,first,left,changed=false;
 const $=s=>box.querySelector(s);
