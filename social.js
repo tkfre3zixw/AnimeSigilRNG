@@ -112,8 +112,8 @@ window.fetch=async(u,o)=>{
 };
 async function decorate(){
  const hero=pfBody.querySelector('.pf-hero');
- if(!hero||hero.dataset.so||!viewed)return;
- hero.dataset.so='1';
+ if(!hero||hero.dataset.sod||!viewed)return;
+ hero.dataset.sod='1';
  const mine=!!hero.querySelector('.pf-pen');
  const r=await api(mine?'me_social':'public',mine?undefined:Number(viewed));
  if(!hero.isConnected||!r.ok)return;
@@ -128,7 +128,7 @@ async function decorate(){
 }
 new MutationObserver(decorate).observe(pfBody,{childList:true});
 const redraw=()=>{const h=pfBody.querySelector('.pf-hero');if(!h)return;
- h.querySelectorAll('.so-ban,.so-acts,.so-st,.tt').forEach(x=>x.remove());delete h.dataset.so;decorate()};
+ h.querySelectorAll('.so-ban,.so-acts,.so-st,.tt').forEach(x=>x.remove());delete h.dataset.sod;decorate()};
 
 async function action(t){
  const a=t.dataset.so,id=t.dataset.id;
