@@ -486,6 +486,83 @@ input{font:inherit;color:inherit;outline:none}
 #modal .sheet:has(.iv-nav) .m-tilt{width:min(84vw,390px,calc((100dvh - 350px)*.667))}
 </style></head>
 <body>
+<!--LOADER-->
+<style>
+#ld{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#fff;font-family:system-ui,sans-serif;background:radial-gradient(90% 55% at 50% 35%,#4a1638,#160a1c 55%,#07080d);transition:opacity .6s,transform .6s,filter .6s}
+#ld.out{opacity:0;transform:scale(1.15);filter:blur(10px);pointer-events:none}
+#ld-stage{position:relative;width:280px;height:280px;display:grid;place-items:center}
+#ld-stage svg{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:#ff8a4c;filter:drop-shadow(0 0 8px #ff5a36)}
+#ld-stage .r1{animation:ldspin 14s linear infinite;transform-origin:center}
+#ld-stage .r2{animation:ldspin 9s linear infinite reverse;transform-origin:center;stroke:#b45cff}
+.ld-card{position:absolute;width:82px;height:116px;border-radius:12px;border:2px solid #ffcf66;background:linear-gradient(150deg,#3b1d5e,#140a22 60%,#5a1a30);display:grid;place-items:center;font-size:34px;color:#ffcf66;box-shadow:0 0 22px #ffb02066;animation:ldfloat 2.6s ease-in-out infinite}
+.ld-card:nth-of-type(1){--x:-58px;--r:-16deg}
+.ld-card:nth-of-type(2){--x:58px;--r:16deg;animation-delay:-1.3s}
+.ld-card:nth-of-type(3){--x:0px;--r:0deg;animation-delay:-.6s;width:94px;height:134px}
+#ld h1{margin:18px 0 4px;font-size:29px;font-weight:900;letter-spacing:2px;background:linear-gradient(90deg,#ff8a4c,#fff,#b45cff,#ff8a4c);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ldshine 3s linear infinite}
+#ld-tip{height:20px;font-size:13px;color:#b9a9c4;transition:opacity .3s}
+#ld-bar{width:min(270px,75vw);height:10px;margin-top:22px;border-radius:99px;background:#ffffff14;overflow:hidden}
+#ld-fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ff4d2e,#ffcf66,#ff4d2e);background-size:200% 100%;box-shadow:0 0 14px #ff6a3d;animation:ldshine 1.2s linear infinite}
+#ld-num{margin-top:8px;font-weight:900;font-size:15px}
+#ld-skip{margin-top:20px;padding:11px 28px;border-radius:99px;border:1px solid #ffffff30;background:#ffffff0d;color:#fff;font:800 13px system-ui;opacity:0;animation:ldin .4s .8s forwards}
+#ld i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:#ffcf66;box-shadow:0 0 8px #ff8a4c;animation:ldup linear infinite;pointer-events:none}
+@keyframes ldspin{to{transform:rotate(360deg)}}
+@keyframes ldfloat{0%,100%{transform:translate(var(--x),6px) rotate(var(--r))}50%{transform:translate(var(--x),-10px) rotate(var(--r))}}
+@keyframes ldshine{to{background-position:-300% 0}}
+@keyframes ldin{to{opacity:1}}
+@keyframes ldup{to{transform:translateY(-105vh);opacity:0}}
+</style>
+<div id="ld">
+ <div id="ld-stage">
+  <svg viewBox="0 0 200 200">
+   <g class="r1"><circle cx="100" cy="100" r="96"/><circle cx="100" cy="100" r="88" stroke-dasharray="3 7" stroke-width="5"/></g>
+   <g class="r2"><circle cx="100" cy="100" r="78"/><path d="M100 22L168 139H32ZM100 178L32 61H168Z" opacity=".6"/></g>
+  </svg>
+  <div class="ld-card">&#10022;</div><div class="ld-card">&#10022;</div><div class="ld-card">&#9733;</div>
+ </div>
+ <h1>AnimeSigilRNG</h1>
+ <div id="ld-tip">Пробуждаем печать...</div>
+ <div id="ld-bar"><div id="ld-fill"></div></div>
+ <div id="ld-num">0%</div>
+ <button id="ld-skip">Пропустить &#187;</button>
+</div>
+<script>
+(()=>{
+ const box=document.getElementById('ld'),fill=document.getElementById('ld-fill'),num=document.getElementById('ld-num'),tip=document.getElementById('ld-tip');
+ for(let k=0;k<28;k++){const s=document.createElement('i');s.style.cssText=`left:${Math.random()*100}%;animation-duration:${3+Math.random()*5}s;animation-delay:${-Math.random()*8}s`;box.append(s)}
+ let pending=0,last=Date.now(),loaded=false,total=0,done=0,shown=0,closed=false;
+ const start=Date.now(),real=window.fetch;
+ window.fetch=function(...a){
+  const own=String(a[0]?.url||a[0]).includes('/functions/v1/');
+  if(!own)return real.apply(this,a);
+  pending++;
+  return real.apply(this,a).finally(()=>{pending--;last=Date.now()});
+ };
+ const images=()=>{
+  let list=[];
+  try{list=CARDS.filter(c=>c.rarity==='legendary').concat(CARDS.filter(c=>c.rarity==='epic')).slice(0,14).map(c=>imgUrl(c))}catch(e){}
+  total=list.length;
+  list.forEach(u=>{const im=new Image();im.onload=im.onerror=()=>done++;im.src=u});
+ };
+ addEventListener('load',()=>{loaded=true;last=Date.now();images()});
+ const tips=['Пробуждаем печать...','Тасуем колоду...','Призываем персонажей...','Открываем арену...'];
+ let t=0;
+ const tipTimer=setInterval(()=>{tip.style.opacity=0;setTimeout(()=>{tip.textContent=tips[++t%tips.length];tip.style.opacity=1},300)},1600);
+ const close=()=>{
+  if(closed)return;closed=true;
+  clearInterval(timer);clearInterval(tipTimer);
+  box.classList.add('out');setTimeout(()=>box.remove(),700);
+ };
+ const timer=setInterval(()=>{
+  const idle=loaded&&!pending&&Date.now()-last>600;
+  const goal=(document.readyState!=='loading'?25:5)+(loaded?25:0)+(idle?20:0)+(loaded?30*(total?done/total:1):0);
+  shown=Math.min(goal,shown+Math.max(.4,(goal-shown)*.08));
+  fill.style.width=shown+'%';num.textContent=Math.floor(shown)+'%';
+  if((shown>=100&&Date.now()-start>1500)||Date.now()-start>15000)close();
+ },30);
+ document.getElementById('ld-skip').onclick=close;
+})();
+</script>
+<!--/LOADER-->
 <div class="app" id="app">
 <header class="topbar">
   <div class="who"><div class="ava" id="ava"></div><div class="nick" id="nick">Player</div></div>
