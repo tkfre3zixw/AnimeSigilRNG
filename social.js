@@ -199,3 +199,11 @@ if(tg&&tg.BackButton)tg.BackButton.onClick(()=>{
 setInterval(()=>{if(!document.hidden)api('ping')},60000);
 api('ping');
 })();
+// rolls-sync
+;(async()=>{
+ try{
+  const r=await fetch('https://mfkahnqikxdvjqlqgqiw.supabase.co/functions/v1/clever-service',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg?tg.initData:'',op:'get'})});
+  const j=await r.json();
+  if(j.ok){state.rolls=j.profile.rolls||0;save();renderHUD()}
+ }catch(e){console.error(e)}
+})();
