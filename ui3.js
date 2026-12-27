@@ -163,3 +163,90 @@ function add(){
 new MutationObserver(add).observe(pfBody,{childList:true,subtree:true});
 if(tg&&tg.BackButton)tg.BackButton.onClick(shut);
 })();
+/*ARENA*/
+(()=>{
+const URL_='https://mfkahnqikxdvjqlqgqiw.supabase.co/functions/v1/smart-action';
+const PTS={common:1,rare:3,epic:10,legendary:50},CLR={common:'#8b93a7',rare:'#3b9dff',epic:'#b45cff',legendary:'#ffb020'};
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let bet=100,data=null,box,busy=false,timers=[],startCoins=null,armed=0;
+document.head.insertAdjacentHTML('beforeend',`<style>
+#arBtn{position:fixed;right:12px;bottom:110px;z-index:900;width:54px;height:54px;border-radius:50%;border:0;font-size:24px;color:#fff;background:linear-gradient(135deg,#ff5a36,#ff8a4c);box-shadow:0 6px 18px #ff5a3666}
+#arBox{position:fixed;inset:0;z-index:99999;background:#0c0e14;color:#eef;overflow-y:auto;padding:14px 14px 40px;display:none}
+#arBox button{font:inherit;font-weight:700;color:#fff;border:1px solid #ffffff1c;background:#1a1d27;border-radius:12px;padding:10px 14px}
+#arBox button.on,#arBox button.pri{background:linear-gradient(135deg,#ff5a36,#ff8a4c);border-color:transparent}
+.ar-top,.ar-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ar-panel,.ar-row{background:#151822;border:1px solid #ffffff12;border-radius:16px;padding:12px;margin-top:10px}
+.ar-bets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.ar-muted{color:#8b93a7;font-size:13px}
+.ar-vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;text-align:center}
+.ar-score{font-size:30px;font-weight:800}
+.ar-card{position:relative;aspect-ratio:3/4;max-width:130px;margin:8px auto;border-radius:12px;border:2px solid var(--c);box-shadow:0 0 14px var(--c);overflow:hidden;animation:arIn .35s ease-out}
+.ar-card img{width:100%;height:100%;object-fit:cover}
+.ar-card b{position:absolute;right:4px;bottom:4px;background:#000c;border-radius:8px;padding:2px 7px;color:var(--c)}
+@keyframes arIn{from{transform:rotateY(90deg) scale(.8);opacity:0}}
+</style>`);
+const api=async(op,d={})=>{const t=window.Telegram&&Telegram.WebApp;const r=await fetch(URL_,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op,data:d,initData:t?t.initData:''})});return r.json()};
+const ERR={'Not enough coins':'Не хватает монет','You already have an open battle':'У тебя уже есть открытый бой','Battle not found':'Бой уже занят или отменён',auth:'Открой игру заново через Telegram'};
+async function call(op,d){
+ if(busy)return;busy=true;
+ try{const j=await api(op,d);
+  if(!j.ok){msg(ERR[j.error]||'Ошибка');return}
+  data=j;if(startCoins===null)startCoins=j.coins;
+  j.result?play(j.result):list();return j;
+ }catch(e){msg('Нет связи')}finally{busy=false}
+}
+const msg=t=>{const m=$('#arMsg',box);if(m)m.textContent=t};
+const head=()=>`<div class="ar-top"><h2>\u2694\uFE0F Арена</h2><span>Монеты: <b>${data?data.coins:'...'}</b></span><button data-a="close">\u2715</button></div><div id="arMsg" style="color:#ff8a4c;min-height:20px"></div>`;
+function list(){
+ const me=data.me;armed=0;
+ box.innerHTML=head()+`<div class="ar-panel"><b>Создать бой</b><div class="ar-bets">${[100,500,1000].map(v=>`<button data-a="bet" data-v="${v}" class="${v===bet?'on':''}">${v}</button>`).join('')}</div>
+ <button class="pri" style="width:100%" data-a="create">Создать</button><div class="ar-muted">По 5 карт. Победитель получает банк минус 10%. Карты боя не идут в инвентарь.</div></div>
+ <div class="ar-top" style="margin-top:14px"><b>Открытые бои</b><button data-a="refresh">Обновить</button></div>
+ ${data.open.map(b=>`<div class="ar-row"><div><b>${esc(b.name)}</b><div class="ar-muted">Ставка ${b.bet}</div></div>${b.creator===me?`<button data-a="cancel" data-v="${b.id}">Отменить</button>`:`<button class="pri" data-a="join" data-v="${b.id}">В бой</button>`}</div>`).join('')||'<div class="ar-muted">Пока никого. Создай первый бой!</div>'}
+ <div style="margin-top:14px"><b>Мои бои</b></div>
+ ${data.history.map((h,i)=>`<div class="ar-row"><div><b>${h.winner===null?'Ничья':h.winner===me?'Победа':'Поражение'}</b><div class="ar-muted">${esc(h.creator===me?h.opp_name:h.creator_name)} \u00b7 ставка ${h.bet}</div></div><button data-a="replay" data-v="${i}">Смотреть</button></div>`).join('')||'<div class="ar-muted">Боёв ещё не было.</div>'}`;
+}
+function img(id){
+ const f=id.split('/').pop(),low=id.replace(/^Cards/,'cards'),alt=[low,id,'cards/'+f,low.toLowerCase()];
+ const el=new Image();let i=0;
+ el.onerror=()=>{if(++i<alt.length)el.src=encodeURI(alt[i])};
+ el.src=encodeURI(alt[0]);return el;
+}
+function play(b){
+ const mine=b.creator===data.me;
+ const A={name:'Ты',cards:mine?b.creator_cards:b.opp_cards,total:mine?b.creator_score:b.opp_score};
+ const B={name:mine?(b.opp_name||'Соперник'):b.creator_name,cards:mine?b.opp_cards:b.creator_cards,total:mine?b.opp_score:b.creator_score};
+ box.innerHTML=head()+`<div class="ar-vs">${[A,B].map((p,i)=>`<div><b>${esc(p.name)}</b><div class="ar-score" id="arS${i}">0</div><div id="arC${i}"></div></div>`).join('')}</div><div id="arEnd" style="text-align:center"></div>`;
+ box.scrollTop=0;const sum=[0,0];
+ for(let n=0;n<5;n++)[A,B].forEach((p,i)=>timers.push(setTimeout(()=>{
+  const c=p.cards[n],el=document.createElement('div');
+  el.className='ar-card';el.style.setProperty('--c',CLR[c.rarity]);
+  el.append(img(c.card));el.insertAdjacentHTML('beforeend',`<b>+${PTS[c.rarity]}</b>`);
+  $('#arC'+i,box).prepend(el);$('#arS'+i,box).textContent=sum[i]+=PTS[c.rarity];
+ },n*1100+i*450+300)));
+ timers.push(setTimeout(()=>{
+  const win=b.winner===data.me;
+  $('#arEnd',box).innerHTML=`<h2 style="color:${b.winner===null?'#ccd':win?'#4ade80':'#ff5a5a'}">${b.winner===null?'Ничья, ставки возвращены':win?'Победа! +'+b.bet*1.8+' монет':'Поражение'}</h2><button class="pri" data-a="back">К боям</button>`;
+  $('#arEnd',box).scrollIntoView({behavior:'smooth'});
+ },6000));
+}
+const stop=()=>{timers.forEach(clearTimeout);timers=[]};
+function open(){
+ if(!box){box=document.createElement('div');box.id='arBox';document.body.append(box);
+  box.addEventListener('click',e=>{
+   const t=e.target.closest('[data-a]');if(!t)return;const a=t.dataset.a,v=t.dataset.v;
+   if(a==='close'){stop();box.style.display='none';if(data&&data.coins!==startCoins)location.reload()}
+   else if(a==='bet'){bet=+v;list()}
+   else if(a==='create')call('arena_create',{bet});
+   else if(a==='cancel')call('arena_cancel',{id:+v});
+   else if(a==='join'){if(armed!==+v){armed=+v;t.textContent='Точно?';return}call('arena_join',{id:+v})}
+   else if(a==='replay'){stop();play(data.history[+v])}
+   else if(a==='refresh')call('arena_list');
+   else if(a==='back'){stop();call('arena_list')}
+  });
+ }
+ box.style.display='block';box.innerHTML=head();call('arena_list');
+}
+const btn=document.createElement('button');btn.id='arBtn';btn.textContent='\u2694\uFE0F';btn.onclick=open;document.body.append(btn);
+})();
