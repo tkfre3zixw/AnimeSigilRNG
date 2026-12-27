@@ -342,7 +342,7 @@ function mount(tries){
  const icon=tabBtn.querySelector('svg');
  if(icon)icon.innerHTML='<path d="M7 7h10a5 5 0 0 1 5 5v2a3 3 0 0 1-5.4 1.8L15.5 14h-7l-1.1 1.8A3 3 0 0 1 2 14v-2a5 5 0 0 1 5-5zM7 9v4M5 11h4M16 10h.01M18 12h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
  const w=document.createTreeWalker(tabBtn,NodeFilter.SHOW_TEXT);let x;while((x=w.nextNode()))if(/[A-Za-z]/.test(x.textContent))x.textContent='Games';
- nav.append(tabBtn);
+ nav.insertBefore(tabBtn,m);
  if(getComputedStyle(nav).display==='grid')nav.style.gridTemplateColumns='repeat(4,1fr)';
  tabBtn.addEventListener('click',e=>{e.stopPropagation();open()});
  const go=sessionStorage.getItem('gmGo');
@@ -438,27 +438,85 @@ close=function(next){
  ['gm-hide','gm-path','gm-on'].forEach(c=>document.querySelectorAll('.'+c).forEach(e=>e.classList.remove(c)));
  closeOld(next);
 };
+/*GM3*/
+document.head.insertAdjacentHTML('beforeend',`<style>
+#gm{overscroll-behavior:contain}
+#gm .g3-poster{position:relative;height:390px;border-radius:28px;overflow:hidden;cursor:pointer;border:1px solid #ff7a4588;background:radial-gradient(80% 60% at 50% 28%,#ff5a3688,#3a0f2b 60%,#140a18);margin-bottom:14px}
+#gm .g3-fan{position:absolute;left:50%;top:30px;width:112px;height:150px;margin-left:-56px;border-radius:14px;border:2px solid #ffcf66;object-fit:cover;box-shadow:0 8px 20px #000a;animation:g3f 4s ease-in-out infinite}
+#gm .g3-f0{--x:-82px;--y:16px;--r:-14deg}
+#gm .g3-f1{--x:0px;--y:0px;--r:0deg;z-index:1}
+#gm .g3-f2{--x:82px;--y:16px;--r:14deg}
+@keyframes g3f{0%,100%{transform:translate(var(--x),var(--y)) rotate(var(--r))}50%{transform:translate(var(--x),calc(var(--y) - 7px)) rotate(var(--r))}}
+#gm .g3-info{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:16px;text-align:center}
+#gm .g3-info h1{margin:0 0 4px;font-size:38px;font-weight:900;letter-spacing:4px;text-shadow:0 0 24px #ff5a36}
+#gm .g3-tags{display:flex;gap:6px;justify-content:center;margin:8px 0 12px;font-size:12px;font-weight:800}
+#gm .g3-tags span{padding:5px 10px;border-radius:99px;background:#ffffff18}
+#gm .g3-wide{display:block;width:100%;padding:15px;font-size:17px}
+#gm .g3-locks{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#gm .g3-locks div{padding:34px 0;text-align:center;border-radius:22px;border:1px dashed #ffffff22;background:#151822;color:#8b93a7;font-weight:800}
+#gm .g3-box{border-radius:22px;padding:16px;margin-bottom:10px;background:#171a25;border:1px solid #ffffff12}
+#gm .g3-head{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#8b93a7;font-weight:800}
+#gm input.g3-bet{display:block;width:100%;margin:6px 0 10px;padding:4px;border:0;background:none;box-shadow:none;text-align:center;font-size:46px;font-weight:900;color:#ffcf66;outline:0}
+#gm .g3-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#gm .g3-chips button{padding:9px 0;font-size:13px;border-radius:99px}
+#gm .g3-count{font-size:28px;color:#fff}
+#gm .g3-slide{display:grid;grid-template-columns:44px 1fr 44px;gap:10px;align-items:center;margin-top:10px}
+#gm .g3-slide button{padding:8px 0;font-size:20px}
+#gm input[type=range]{width:100%;margin:0;padding:0;border:0;background:none;accent-color:#ff6a3d;height:32px}
+#gm .g3-go{margin-bottom:8px;border-radius:18px}
+#gm .g3-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:14px 0 10px;border-radius:18px;background:#171a25}
+#gm .g3-tabs button{border:0}
+#gm .g3-it{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;border-radius:18px;background:#171a25;border:1px solid #ffffff12}
+#gm .g3-txt{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#gm .g3-empty{text-align:center;color:#8b93a7;padding:24px}
+</style>`);
+const g3pics=(()=>{let a=FILES.filter(f=>/legend/i.test(f));if(a.length<3)a=a.concat(FILES.filter(f=>/epic/i.test(f)));return a.sort(()=>Math.random()-.5).slice(0,3)})();
+hub=function(){
+ view='hub';
+ const o=data?data.open.length:0,w=data?data.history.filter(b=>b.winner===data.me).length:0;
+ if($('#g3Hub')){$('#g3Open').textContent=o;$('#g3Wins').textContent=w;if(data)$('#gmCoins').textContent='\u25CF '+num(data.coins);return}
+ box.innerHTML=top('Games')+`<div id="g3Hub"><div class="g3-poster" data-a="arena">${g3pics.map((f,i)=>`<img class="g3-fan g3-f${i}" src="${f.split('/').map(encodeURIComponent).join('/')}">`).join('')}
+ <div class="g3-info"><h1>АРЕНА</h1><div class="mut">Дуэль карт. Победитель забирает банк!</div>
+ <div class="g3-tags"><span>\u2694\uFE0F PvP</span><span>\uD83D\uDD25 Боёв: <b id="g3Open">${o}</b></span><span>\uD83C\uDFC6 Побед: <b id="g3Wins">${w}</b></span></div>
+ <button class="pri g3-wide">ИГРАТЬ</button></div></div>
+ <div class="g3-locks"><div>\uD83D\uDD12 Скоро</div><div>\uD83D\uDD12 Скоро</div></div></div>`;
+};
+const g3sync=()=>{if($('#g3Count'))$('#g3Count').textContent=n};
+document.addEventListener('click',g3sync);
+arena=function(){
+ view='arena';armed=0;
+ n=Math.min(20,Math.max(1,n||1));
+ box.innerHTML=top('Арена',1)+`<div class="g3-box"><div class="g3-head"><span>СТАВКА</span><span>монеты</span></div>
+ <input class="g3-bet" id="gmBet" inputmode="numeric" value="${bet}">
+ <div class="g3-chips">${[1,100,500,1000].map(v=>`<button data-a="bet" data-v="${v}">${v}</button>`).join('')}<button data-a="bet" data-v="all">Всё</button></div></div>
+ <div class="g3-box"><div class="g3-head"><span>КАРТ В БОЮ</span><b class="g3-count" id="g3Count">${n}</b></div>
+ <div class="g3-slide"><button data-a="dec">\u2212</button><input type="range" id="gmN" min="1" max="20" value="${n}"><button data-a="inc">+</button></div></div>
+ <button class="pri g3-wide g3-go" data-a="create" id="gmGo"></button>
+ <div class="mut" style="text-align:center">Очки: обычная 1 \u00b7 редкая 3 \u00b7 эпик 7 \u00b7 легенда 10</div>
+ <div class="g3-tabs"><button data-a="tab" data-v="open">Открытые бои</button><button data-a="tab" data-v="mine">Мои бои</button></div><div id="gmList"></div>`;
+ $('#gmBet').oninput=e=>{bet=+e.target.value.replace(/\D/g,'')||0;e.target.value=bet||'';label()};
+ $('#gmN').oninput=e=>{n=+e.target.value;g3sync();label()};
+ label();lists();
+};
+lists=function(){
+ const list=$('#gmList');if(!data||!list)return;
+ $('#gmCoins').textContent='\u25CF '+num(data.coins);
+ box.querySelectorAll('[data-a=tab]').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+ const me=data.me,av=s=>`<div class="ava">${esc([...String(s||'?')][0])}</div>`,empty=t=>`<div class="g3-empty">${t}</div>`;
+ let h=fresh?`<div class="g3-it">${av('!')}<div class="g3-txt"><b>Твой бой сыгран!</b></div><button class="pri" data-a="fresh">Смотреть</button></div>`:'';
+ if(tab==='open')h+=data.open.map(b=>`<div class="g3-it">${av(b.name)}<div class="g3-txt"><b>${esc(b.name)}</b><div class="mut">${num(b.bet)} монет \u00b7 карт: ${b.cards}</div></div>${b.creator===me?`<button data-a="cancel" data-v="${b.id}">Отменить</button>`:`<button class="pri" data-a="join" data-v="${b.id}">${armed===b.id?'Точно?':'В бой'}</button>`}</div>`).join('')||empty('Пока никого. Создай первый бой!');
+ else h+=data.history.map((b,i)=>{const w=b.winner===me,o=b.creator===me?b.opp_name:b.creator_name;return `<div class="g3-it">${av(o)}<div class="g3-txt"><b style="color:${w?'#4ade80':'#ff6b6b'}">${w?'Победа +'+num(prize(b.bet)-b.bet):'Поражение \u2212'+num(b.bet)}</b><div class="mut">${esc(o)}</div></div><button data-a="replay" data-v="${i}">\u25B6</button></div>`}).join('')||empty('Боёв ещё не было');
+ if(list.g3h!==h){list.g3h=h;list.innerHTML=h}
+};
+/*ORDER*/
+let ordTries=0;
+const ordTimer=setInterval(()=>{
+  if(++ordTries>40)clearInterval(ordTimer);
+  const m=navBtns.find(b=>b.textContent.trim()==='Market');
+  if(!m||!tabBtn)return;
+  if(tabBtn.nextElementSibling!==m)m.parentElement.insertBefore(tabBtn,m);
+  navBtns.forEach((b,i)=>b.style.setProperty('order',i*2+2,'important'));
+  tabBtn.style.setProperty('order',navBtns.indexOf(m)*2+1,'important');
+},300);
 mount(0);
-})();
-/*SWAP*/
-(function(){
-  var tries=0;
-  var t=setInterval(function(){
-    if(++tries>60)clearInterval(t);
-    var all=document.querySelectorAll('body *');
-    for(var i=0;i<all.length;i++){
-      if(all[i].textContent.trim()!=='Market')continue;
-      var m=all[i];
-      while(m.parentElement&&!(m.parentElement.children.length>=4&&/Roll/i.test(m.parentElement.textContent)))m=m.parentElement;
-      var nav=m.parentElement;
-      if(!nav||nav===document.documentElement)continue;
-      var g=nav.lastElementChild;
-      if(g===m)continue;
-      var w=document.createTreeWalker(g,4),x;
-      while((x=w.nextNode()))if(/[A-Za-zА-Яа-я]/.test(x.nodeValue))x.nodeValue='Games';
-      nav.insertBefore(g,m);
-      clearInterval(t);
-      return;
-    }
-  },500);
 })();
