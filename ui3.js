@@ -350,3 +350,25 @@ function mount(tries){
 }
 mount(0);
 })();
+/*SWAP*/
+(function(){
+  var tries=0;
+  var t=setInterval(function(){
+    if(++tries>60)clearInterval(t);
+    var all=document.querySelectorAll('body *');
+    for(var i=0;i<all.length;i++){
+      if(all[i].textContent.trim()!=='Market')continue;
+      var m=all[i];
+      while(m.parentElement&&!(m.parentElement.children.length>=4&&/Roll/i.test(m.parentElement.textContent)))m=m.parentElement;
+      var nav=m.parentElement;
+      if(!nav||nav===document.documentElement)continue;
+      var g=nav.lastElementChild;
+      if(g===m)continue;
+      var w=document.createTreeWalker(g,4),x;
+      while((x=w.nextNode()))if(/[A-Za-zА-Яа-я]/.test(x.nodeValue))x.nodeValue='Games';
+      nav.insertBefore(g,m);
+      clearInterval(t);
+      return;
+    }
+  },500);
+})();
