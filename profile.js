@@ -1,126 +1,272 @@
 (()=>{
+'use strict';
 const URL_P='https://mfkahnqikxdvjqlqgqiw.supabase.co/functions/v1/clever-service';
-let data=null, mine=true, picked=[], armed='';
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const img=id=>encodeURI('cards/'+id);
-const cardName=id=>id.split('/').pop().replace(/\.\w+$/,'');
-
-const css=document.createElement('style');
-css.textContent=`
-#pfBtn{position:fixed;right:12px;bottom:110px;z-index:50;width:48px;height:48px;border-radius:50%;border:2px solid #ff7a45;background:#1b1f2a;font-size:22px}
-#pf{position:fixed;inset:0;z-index:99999;background:#10131b;color:#fff;overflow:auto;padding:16px 16px 40px;display:none}
-#pf button{background:#262b39;color:#fff;border:0;border-radius:10px;padding:10px 14px;font:inherit}
-#pf .main{background:#ff6b3d}
-#pf input[type=text]{width:100%;box-sizing:border-box;background:#1b1f2a;color:#fff;border:1px solid #333a4d;border-radius:10px;padding:10px;margin:6px 0;font:inherit}
-#pf .box{background:#181c26;border-radius:14px;padding:12px;margin-top:12px}
-#pf .ava{width:92px;height:92px;border-radius:50%;object-fit:cover;background:#333;display:block;margin:0 auto}
-#pf .grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-#pf .grid img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:6px;border:2px solid transparent;box-sizing:border-box}
-#pf .grid img.on{border-color:#ff7a45}
-#pf .row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0}
-#pfMsg{position:fixed;left:16px;right:16px;top:16px;z-index:100000;background:#2b3040;color:#fff;padding:12px;border-radius:12px;text-align:center;display:none}`;
-document.head.appendChild(css);
-document.body.insertAdjacentHTML('beforeend','<button id="pfBtn">👤</button><div id="pf"></div><div id="pfMsg"></div>');
-const box=document.getElementById('pf'), msgEl=document.getElementById('pfMsg');
-let timer;
-function msg(t){msgEl.textContent=t;msgEl.style.display='block';clearTimeout(timer);timer=setTimeout(()=>msgEl.style.display='none',2500)}
+const user=tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user;
+const MYID=user?String(user.id):'';
+const TGPHOTO=ME.avatar;
+const isImg=u=>/^(https?:\/\/|data:image\/)/.test(u||'');
 
 async function api(op,value){
-  try{
-    const r=await fetch(URL_P,{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({initData:window.Telegram?.WebApp?.initData||'',op,value})});
-    const j=await r.json();
-    if(!j.ok)msg(j.error||j.message||'Ошибка сервера');
-    return j;
-  }catch(e){msg('Нет связи с сервером');return{ok:false}}
-}
-async function load(op,value){
-  const j=await api(op,value);
-  if(!j.ok)return false;
-  data=j.profile;mine=j.mine;draw();
-  if(j.reward)msg('+'+j.reward+' монет!');
-  return true;
-}
-function refreshGame(){try{if(typeof sync==='function')sync()}catch(e){}}
-
-function draw(){
-  const p=data, xp=p.rolls+p.cards*20, lvl=1+Math.floor(Math.sqrt(xp/10));
-  const title=lvl>=30?'Легенда':lvl>=20?'Мастер':lvl>=10?'Коллекционер':lvl>=5?'Охотник':'Новичок';
-  box.innerHTML=`
-  <div class="row"><button data-a="close">✕ Закрыть</button><button data-a="${mine?'top':'me'}">${mine?'🏆 Топ':'👤 Мой профиль'}</button></div>
-  <img class="ava" src="${esc(p.avatar||'')}">
-  <h2 style="text-align:center;margin:8px 0 0">${esc(p.name)}</h2>
-  <div style="text-align:center;opacity:.7">${title} · уровень ${lvl}</div>
-  <div style="text-align:center;margin-top:6px">${esc(p.bio)}</div>
-  <div class="box"><b>Витрина</b><div class="grid" style="margin-top:8px">${p.favs.map(id=>`<img src="${img(id)}" title="${esc(cardName(id))}">`).join('')||'<span style="grid-column:1/-1;opacity:.6">Пусто</span>'}</div>
-    ${mine?'<button data-a="pick" style="margin-top:8px">Выбрать карты</button>':''}</div>
-  <div class="box">
-    <div class="row">Коллекция<b>${p.cards} / ${p.total}</b></div>
-    <div class="row">Круток<b>${p.rolls}</b></div>
-    <div class="row">Продано / куплено<b>${p.sold} / ${p.bought}</b></div></div>
-  ${mine?`
-  <div class="box"><div class="row">Серия: ${p.streak} дн.<button class="main" data-a="daily">${p.daily?'🎁 Забрать награду':'Приходи завтра'}</button></div></div>
-  <div class="box"><b>Аватарка</b><br><input type="file" id="pfFile" accept="image/*" style="margin-top:8px"></div>
-  <div class="box"><b>Никнейм</b><input type="text" id="pfNick" maxlength="16" placeholder="Новый ник">
-    <button class="main" data-a="nick">Сменить за ${p.price} 💎</button></div>
-  <div class="box"><b>О себе</b><input type="text" id="pfBio" maxlength="80" value="${esc(p.bio)}"><button data-a="bio">Сохранить</button></div>`:''}`;
-  const f=document.getElementById('pfFile');
-  if(f)f.onchange=()=>avatar(f.files[0]);
+ try{
+  const r=await fetch(URL_P,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg?tg.initData:'',op,value})});
+  const j=await r.json();
+  return j&&j.ok?j:{ok:false,error:(j&&j.error)||'Ошибка сервера'};
+ }catch(e){return{ok:false,error:'Нет связи'}}
 }
 
-function avatar(file){
-  if(!file)return;
-  const i=new Image();
-  i.onload=async()=>{
-    const c=document.createElement('canvas');c.width=c.height=128;
-    const s=Math.min(i.width,i.height), g=c.getContext('2d');
-    g.fillStyle='#000';g.fillRect(0,0,128,128);
-    g.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,128,128);
-    URL.revokeObjectURL(i.src);
-    if(await load('avatar',c.toDataURL('image/jpeg',.8))){msg('Аватарка обновлена');refreshGame()}
-  };
-  i.onerror=()=>msg('Не получилось открыть картинку');
-  i.src=URL.createObjectURL(file);
-}
+/* аватарки из галереи видны во всей игре */
+const oldAva=avaHTML;
+avaHTML=function(name,url,sz){
+ if(!/^data:image\//.test(url||''))return oldAva(name,url,sz);
+ const s=sz||28;
+ return `<span class="av" style="width:${s}px;height:${s}px;background-size:cover;background-position:center;background-image:url(&quot;${esc(url)}&quot;)"></span>`};
 
-function picker(){
-  box.innerHTML=`<div class="row"><button data-a="me">← Назад</button><b>${picked.length} / 5</b><button class="main" data-a="save">Сохранить</button></div>
-  <div class="grid">${data.owned.map(id=>`<img loading="lazy" data-a="card" data-id="${esc(id)}" class="${picked.includes(id)?'on':''}" src="${img(id)}">`).join('')}</div>`;
-}
+function applyMe(pr){
+ ME.name=pr.name||ME.name;
+ ME.avatar=pr.avatar||TGPHOTO;
+ $('#nick').textContent=ME.name;
+ const a=$('#ava');
+ if(isImg(ME.avatar)){a.style.backgroundImage=`url("${ME.avatar}")`;a.style.backgroundSize='cover';a.style.backgroundPosition='center'}
+ renderMarket(false)}
 
-async function top(){
-  const j=await api('top');
-  if(!j.ok)return;
-  box.innerHTML=`<div class="row"><button data-a="me">← Назад</button><b>Топ коллекционеров</b></div>
-  ${j.top.map((u,n)=>`<div class="box row" data-a="view" data-id="${esc(u.id)}"><span>${n+1}. ${esc(u.name)}</span><b>${u.cards} карт</b></div>`).join('')}`;
-}
+document.head.insertAdjacentHTML('beforeend',`<style>
+.who{cursor:pointer}
+#modal .seller{cursor:pointer}
+#modal .seller .si small::after{content:' · профиль ›';color:var(--ice)}
+#pf{position:absolute;inset:0;z-index:65;display:none;flex-direction:column;background:radial-gradient(120% 50% at 50% 0,#2a1b2b,transparent 70%),var(--bg)}
+#pf.on{display:flex}
+.pf-top{display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
+.pf-x{flex:none;width:38px;height:38px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:18px}
+.pf-tabs{flex:1;display:flex;gap:4px;padding:4px;border-radius:14px;background:#0e1017;border:1px solid var(--line)}
+.pf-tabs button{flex:1;height:32px;border-radius:10px;font-size:13px;font-weight:800;color:var(--mut)}
+.pf-tabs button.on{color:#fff;background:linear-gradient(135deg,#ff8a4c,#e8441b)}
+.pf-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:0 12px calc(env(safe-area-inset-bottom) + 20px)}
+.pf-box{margin-bottom:10px;padding:14px;border-radius:18px;background:var(--panel);border:1px solid var(--line)}
+.pf-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--mut)}
+.pf-h button{font-size:12px;font-weight:800;color:var(--acc2);letter-spacing:0}
+.pf-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px}
+.pf-avw{position:relative}
+.pf-av{display:grid;place-items:center;border-radius:50%;background-size:cover;background-position:center;font-weight:800;border:3px solid var(--acc);box-shadow:0 0 22px rgba(255,100,55,.4);background-color:#2a3042;flex:none}
+.pf-pen{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:50%;background:var(--acc);border:3px solid var(--panel);font-size:14px}
+.pf-name{display:flex;align-items:center;justify-content:center;gap:8px;max-width:100%}
+.pf-name b{font-size:22px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-name button{flex:none;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.07);font-size:13px}
+.pf-fire{flex:none;padding:3px 9px;border-radius:99px;font-size:13px;font-weight:800;background:rgba(255,120,40,.16);border:1px solid rgba(255,140,60,.4)}
+.pf-bio{font-size:13px;color:var(--mut);line-height:1.5;overflow-wrap:anywhere}
+.pf-btn{width:100%;height:46px;border-radius:14px;font-weight:800;background:linear-gradient(135deg,#ff8a4c,#e8441b)}
+.pf-btn:disabled{opacity:.45}
+.pf-day{margin-bottom:10px}
+.pf-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.pf-stats div{padding:11px 4px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-align:center}
+.pf-stats b{display:block;font-family:'JetBrains Mono',monospace;font-size:15px}
+.pf-stats small{font-size:10px;color:var(--mut)}
+.pf-rar{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;align-items:center;gap:8px;margin-top:7px;font-size:12px;font-weight:700}
+.pf-rar span{height:6px;border-radius:9px;background:rgba(0,0,0,.45);overflow:hidden}
+.pf-rar i{display:block;height:100%;background:var(--rc)}
+.pf-rar em{font-style:normal;text-align:right;color:var(--mut);font-family:'JetBrains Mono',monospace;font-size:11px}
+.pf-show{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.pf-card{position:relative;aspect-ratio:2/3;border-radius:9px;overflow:hidden;display:grid;place-items:center;color:var(--mut);background:#10131b;border:1px dashed rgba(255,255,255,.14)}
+.pf-card.f{border:1.5px solid var(--rc)}
+.pf-card img{width:100%;height:100%;object-fit:cover}
+.pf-com{display:flex;gap:9px;padding:10px 0;border-top:1px solid var(--line)}
+.pf-com>div{flex:1;min-width:0}
+.pf-com b{font-size:13px}
+.pf-com small{font-size:10px;color:var(--mut);margin-left:6px}
+.pf-com p{font-size:13px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-wrap}
+.pf-del{align-self:start;color:var(--mut);padding:2px 6px}
+.pf-inp{display:block;width:100%;padding:11px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:14px;resize:none;outline:none}
+.pf-send{display:flex;align-items:center;justify-content:space-between;margin:8px 0;font-size:11px;color:var(--mut)}
+.pf-send button{height:34px;padding:0 16px;border-radius:10px;background:var(--acc);color:#fff;font-weight:800}
+.pf-pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end;margin:8px 0 12px}
+.pf-pl{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;min-width:0;border-radius:18px 18px 12px 12px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 28%,#161922),#161922);border:1px solid var(--c)}
+.pf-pl.p1{min-height:190px;justify-content:center}
+.pf-pl.p2{min-height:164px;justify-content:center}
+.pf-pl.p3{min-height:148px;justify-content:center}
+.pf-pl .pf-av{border-color:var(--c);box-shadow:0 0 14px var(--c)}
+.pf-pl b{width:100%;text-align:center;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-pl small{font-size:11px;color:var(--mut)}
+.pf-pl strong{font-size:24px;line-height:1}
+.pf-li{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:6px;padding:9px 12px;border-radius:14px;background:var(--panel);border:1px solid var(--line);text-align:left}
+.pf-li.me{border-color:var(--acc);background:#2a1c1c}
+.pf-li i{width:28px;font-style:normal;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--mut)}
+.pf-li b{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf-li em{font-style:normal;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--ice)}
+.pf-my{position:sticky;bottom:0;margin-top:10px;box-shadow:0 -8px 20px var(--bg)}
+.pf-msg{padding:40px 10px;text-align:center;color:var(--mut);font-size:13px}
+#pf-sheet{position:absolute;inset:0;z-index:3;display:none;align-items:flex-end;background:rgba(5,6,9,.75)}
+#pf-sheet.on{display:flex}
+.pf-dlg{width:100%;max-height:85%;overflow-y:auto;padding:16px 14px calc(env(safe-area-inset-bottom) + 14px);border-radius:20px 20px 0 0;background:var(--panel);display:flex;flex-direction:column;gap:10px}
+.pf-dlg h3{font-size:19px}
+.pf-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.pf-grid .pf-card.sel{outline:3px solid var(--ice)}
+.pf-grid .pf-card.sel::after{content:'✓';position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:var(--ice);color:#071018;font-weight:800;display:grid;place-items:center}
+.pf-big{width:100%;max-height:65dvh;object-fit:contain}
+</style>`);
 
-document.getElementById('pfBtn').onclick=async e=>{e.stopPropagation();if(await load('get'))box.style.display='block'};
+$('#app').insertAdjacentHTML('beforeend',`<div id="pf">
+<div class="pf-top"><button class="pf-x" data-pf="back">‹</button><div class="pf-tabs"><button data-pf="me">Профиль</button><button data-pf="top">Лидеры</button></div></div>
+<div class="pf-body" id="pf-body"></div><div id="pf-sheet"></div><input type="file" id="pf-file" accept="image/*" hidden></div>`);
+const root=$('#pf'),body=$('#pf-body'),sheet=$('#pf-sheet'),file=$('#pf-file');
 
-box.addEventListener('click',async e=>{
-  e.stopPropagation();
-  const t=e.target.closest('[data-a]');
-  if(!t)return;
-  const a=t.dataset.a, id=t.dataset.id;
-  if(a==='close')box.style.display='none';
-  if(a==='me')load('get');
-  if(a==='top')top();
-  if(a==='view')load('view',id);
-  if(a==='pick'){picked=[...data.favs];picker()}
-  if(a==='card'){
-    if(picked.includes(id))picked=picked.filter(x=>x!==id);
-    else if(picked.length<5)picked.push(id);
-    else return msg('Максимум 5 карт');
-    const y=box.scrollTop;picker();box.scrollTop=y;
-  }
-  if(a==='save')load('favs',picked);
-  if(a==='daily'&&data.daily&&await load('daily'))refreshGame();
-  if(a==='bio'&&await load('bio',document.getElementById('pfBio').value))msg('Сохранено');
-  if(a==='nick'){
-    const v=document.getElementById('pfNick').value.trim();
-    if(armed!==v){armed=v;return msg('Нажми ещё раз: спишется '+data.price+' 💎')}
-    armed='';
-    if(await load('nick',v)){msg('Ник изменён');refreshGame()}
-  }
+let view='me',target=MYID,data=null,fromTop=false,seq=0,picks=[],busy=false;
+
+const av=(name,url,s)=>isImg(url)
+ ?`<span class="pf-av" style="width:${s}px;height:${s}px;background-image:url(&quot;${esc(url)}&quot;)"></span>`
+ :`<span class="pf-av" style="width:${s}px;height:${s}px;font-size:${Math.round(s*.4)}px">${esc(String(name||'?').charAt(0).toUpperCase())}</span>`;
+const ago=t=>{const s=Date.now()/1000-t;return s<60?'сейчас':s<3600?Math.floor(s/60)+' мин':s<86400?Math.floor(s/3600)+' ч':Math.floor(s/86400)+' дн'};
+const msg=t=>{body.innerHTML=`<div class="pf-msg">${esc(t)}</div>`};
+const tabs=()=>root.querySelectorAll('.pf-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.pf===(view==='top'||fromTop?'top':view==='me'?'me':'')));
+
+function open(){
+ closeModal();stopAuto();root.classList.add('on');
+ if(tg&&tg.BackButton)tg.BackButton.show()}
+function close(){
+ root.classList.remove('on');sheet.classList.remove('on');seq++;
+ if(tg&&tg.BackButton)tg.BackButton.hide()}
+function back(){
+ if(sheet.classList.contains('on')){sheet.classList.remove('on');return}
+ if(view==='user'&&fromTop){showTop();return}
+ close()}
+
+async function showProfile(op,value,keep){
+ const my=++seq,y=keep?body.scrollTop:0;
+ if(!keep){view=op==='get'?'me':'user';tabs();msg('Загрузка…')}
+ const r=await api(op,value);
+ if(my!==seq)return;
+ if(!r.ok){msg(r.error);return}
+ data=r;target=r.target;view=target===MYID?'me':'user';tabs();
+ if(view==='me')applyMe(r.profile);
+ render();body.scrollTop=y;loadComments(my)}
+const reload=()=>showProfile(view==='me'?'get':'view',view==='me'?undefined:target,true);
+
+function cardBtn(id){
+ const c=CARD_BY_ID[id];
+ return c?`<button class="pf-card f" style="--rc:${RCOL[c.rarity]}" data-pf="zoom" data-id="${esc(id)}"><img src="${esc(imgUrl(c))}" alt="${esc(c.name)}"></button>`:'<div class="pf-card">+</div>'}
+
+function render(){
+ const p=data.profile,mine=view==='me',ids=new Set((data.ids||[]).filter(i=>CARD_BY_ID[i]));
+ const favs=(p.favs||[]).filter(i=>ids.has(i)).slice(0,5);
+ const rar=RARS.map(r=>{const all=CARDS.filter(c=>c.rarity===r),n=all.filter(c=>ids.has(c.id)).length;
+  return `<div class="pf-rar" style="--rc:${RCOL[r]}">${RNAME[r]}<span><i style="width:${all.length?n/all.length*100:0}%"></i></span><em>${n}/${all.length}</em></div>`}).join('');
+ body.innerHTML=`
+ <div class="pf-box pf-hero">
+  <div class="pf-avw">${av(p.name,p.avatar,108)}${mine?'<button class="pf-pen" data-pf="photo">✏️</button>':''}</div>
+  <div class="pf-name"><b>${esc(p.name)}</b>${mine?'<button data-pf="nick">✏️</button>':''}<span class="pf-fire">🔥 ${data.fire||0}</span></div>
+  <div class="pf-bio">${esc(p.bio||(mine?'Расскажи о себе':''))}${mine?' <button data-pf="bio">✏️</button>':''}</div>
+ </div>
+ ${mine?`<button class="pf-btn pf-day" data-pf="daily"${data.can_daily?'':' disabled'}>${data.can_daily?'🎁 Забрать ежедневную награду':'Награда получена · приходи завтра'}</button>`:''}
+ <div class="pf-stats">
+  <div><b>${ids.size}/${CARDS.length}</b><small>Карты</small></div>
+  <div><b>${Math.floor(ids.size/CARDS.length*100)}%</b><small>Коллекция</small></div>
+  <div><b>${fmt(p.rolls||0)}</b><small>Крутки</small></div>
+  <div><b>${fmt(p.sold||0)}</b><small>Продано</small></div>
+  <div><b>${fmt(p.bought||0)}</b><small>Куплено</small></div>
+  <div><b>🔥 ${data.fire||0}</b><small>Серия дней</small></div>
+ </div>
+ <div class="pf-box"><div class="pf-h">ВИТРИНА ${mine?'<button data-pf="favs">Изменить</button>':''}</div>
+  <div class="pf-show">${[0,1,2,3,4].map(i=>cardBtn(favs[i])).join('')}</div></div>
+ <div class="pf-box"><div class="pf-h">РЕДКОСТИ</div>${rar}</div>
+ <div class="pf-box"><div class="pf-h">КОММЕНТАРИИ</div>
+  <textarea class="pf-inp" id="pf-text" rows="2" maxlength="200" placeholder="Написать комментарий…"></textarea>
+  <div class="pf-send"><span id="pf-len">0/200</span><button data-pf="send">Отправить</button></div>
+  <div id="pf-coms"><div class="pf-msg">Загрузка…</div></div></div>`}
+
+async function loadComments(my){
+ const r=await api('comments',target),box=$('#pf-coms');
+ if(my!==seq||!box)return;
+ if(!r.ok){box.innerHTML=`<div class="pf-msg">${esc(r.error)}</div>`;return}
+ box.innerHTML=r.list.length?r.list.map(c=>`<div class="pf-com">
+  <button data-pf="user" data-id="${esc(c.author)}">${av(c.name,c.avatar,34)}</button>
+  <div><b>${esc(c.name||'Player')}</b><small>${ago(c.t)}</small><p>${esc(c.body)}</p></div>
+  ${c.author===MYID||target===MYID?`<button class="pf-del" data-pf="del" data-id="${c.id}">✕</button>`:''}</div>`).join(''):'<div class="pf-msg">Пока нет комментариев</div>'}
+
+async function showTop(){
+ const my=++seq;view='top';fromTop=false;tabs();msg('Загрузка…');
+ const r=await api('board');
+ if(my!==seq)return;
+ if(!r.ok){msg(r.error);return}
+ const col=['#f5b83d','#b9c4d6','#d08a55'];
+ const pod=[1,0,2].map(i=>{const u=r.list[i];if(!u)return '<div></div>';
+  return `<button class="pf-pl p${i+1}" style="--c:${col[i]}" data-pf="user" data-id="${esc(u.id)}"><strong>${['🥇','🥈','🥉'][i]}</strong>${av(u.name,u.avatar,i?54:68)}<b>${esc(u.name)}</b><small>${u.cards} карт</small></button>`}).join('');
+ const row=(u,cls='')=>`<button class="pf-li${cls}" data-pf="user" data-id="${esc(u.id)}"><i>${u.rank}</i>${av(u.name,u.avatar,34)}<b>${esc(u.name)}</b><em>${u.cards}/${CARDS.length}</em></button>`;
+ body.innerHTML=`<div class="pf-pod">${pod}</div>${r.list.slice(3).map(u=>row(u,u.id===MYID?' me':'')).join('')}
+ ${r.me?`<div class="pf-my">${row({id:MYID,rank:r.me.rank,name:ME.name+' (ты)',avatar:ME.avatar,cards:r.me.cards},' me')}</div>`:''}`;
+ body.scrollTop=0}
+
+function dialog(html){sheet.innerHTML=`<div class="pf-dlg">${html}</div>`;sheet.classList.add('on')}
+const cancel='<button data-pf="shut" style="height:36px;color:var(--mut)">Отмена</button>';
+
+function drawPicker(){
+ const list=(data.ids||[]).filter(i=>CARD_BY_ID[i]).sort((a,b)=>RI[CARD_BY_ID[b].rarity]-RI[CARD_BY_ID[a].rarity]);
+ const d=sheet.querySelector('.pf-dlg'),y=d?d.scrollTop:0;
+ dialog(`<h3>Витрина · ${picks.length}/5</h3><div class="pf-grid">${list.map(i=>`<button class="pf-card f${picks.includes(i)?' sel':''}" style="--rc:${RCOL[CARD_BY_ID[i].rarity]}" data-pf="pick" data-id="${esc(i)}"><img loading="lazy" src="${esc(imgUrl(CARD_BY_ID[i]))}" alt=""></button>`).join('')}</div>${list.length?'':'<div class="pf-msg">Сначала выбей карты</div>'}<button class="pf-btn" data-pf="savefavs">Сохранить</button>${cancel}`);
+ sheet.querySelector('.pf-dlg').scrollTop=y}
+
+async function save(op,value,done){
+ if(busy)return false;busy=true;
+ const r=await api(op,value);busy=false;
+ if(!r.ok){toast(r.error);SFX.error();return false}
+ sheet.classList.remove('on');haptic('notify');
+ if(done)toast(done);
+ await reload();return r}
+
+root.addEventListener('click',async e=>{
+ if(e.target===sheet){sheet.classList.remove('on');return}
+ const t=e.target.closest('[data-pf]');if(!t)return;
+ const a=t.dataset.pf,id=t.dataset.id;
+ if(a==='back')back();
+ else if(a==='shut')sheet.classList.remove('on');
+ else if(a==='me'){fromTop=false;showProfile('get')}
+ else if(a==='top')showTop();
+ else if(a==='user'){fromTop=view==='top'||fromTop;showProfile('view',id)}
+ else if(a==='photo')file.click();
+ else if(a==='nick'){
+  const price=data.profile.price;
+  dialog(`<h3>Новый ник</h3><input class="pf-inp" id="pf-nick" maxlength="16" value="${esc(data.profile.name)}"><small style="color:var(--mut)">3–16 символов. Цена: 💎 ${price}</small><button class="pf-btn" data-pf="savenick">Сменить за 💎 ${price}</button>${cancel}`)}
+ else if(a==='savenick'){if(await save('nick',$('#pf-nick').value.trim(),'Ник изменён'))sync()}
+ else if(a==='bio')dialog(`<h3>О себе</h3><textarea class="pf-inp" id="pf-bio" rows="3" maxlength="80">${esc(data.profile.bio||'')}</textarea><button class="pf-btn" data-pf="savebio">Сохранить</button>${cancel}`);
+ else if(a==='savebio')save('bio',$('#pf-bio').value.trim(),'Сохранено');
+ else if(a==='favs'){picks=(data.profile.favs||[]).filter(i=>(data.ids||[]).includes(i));drawPicker()}
+ else if(a==='pick'){
+  if(picks.includes(id))picks=picks.filter(x=>x!==id);
+  else if(picks.length<5)picks.push(id);
+  else{toast('Максимум 5 карт');return}
+  drawPicker()}
+ else if(a==='savefavs')save('favs',picks,'Витрина обновлена');
+ else if(a==='zoom'){const c=CARD_BY_ID[id];dialog(`<img class="pf-big" src="${esc(imgUrl(c))}" alt=""><h3 style="text-align:center">${esc(c.name)}</h3>${cancel.replace('Отмена','Закрыть')}`)}
+ else if(a==='daily'){t.disabled=true;const r=await save('daily');if(r){toast('Получено 🪙 '+(r.reward||''));sync()}}
+ else if(a==='send'){
+  const text=$('#pf-text').value.trim();if(!text||busy)return;busy=true;
+  const r=await api('comment_add',target+'|'+text);busy=false;
+  if(!r.ok){toast(r.error);return}
+  $('#pf-text').value='';$('#pf-len').textContent='0/200';loadComments(seq)}
+ else if(a==='del'){
+  if(t.textContent!=='Удалить?'){t.textContent='Удалить?';return}
+  const r=await api('comment_del',id);
+  if(!r.ok){toast(r.error);return}
+  loadComments(seq)}
 });
+root.addEventListener('input',e=>{if(e.target.id==='pf-text')$('#pf-len').textContent=e.target.value.length+'/200'});
+
+file.addEventListener('change',()=>{
+ const f=file.files[0];file.value='';if(!f)return;
+ const url=URL.createObjectURL(f),img=new Image();
+ img.onerror=()=>{URL.revokeObjectURL(url);toast('Эта картинка не открывается')};
+ img.onload=()=>{
+  const c=document.createElement('canvas'),x=c.getContext('2d'),m=Math.min(img.width,img.height);
+  c.width=c.height=192;x.fillStyle='#161922';x.fillRect(0,0,192,192);
+  x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,192,192);
+  URL.revokeObjectURL(url);
+  let q=.88,out=c.toDataURL('image/jpeg',q);
+  while(out.length>40000&&q>.3){q-=.1;out=c.toDataURL('image/jpeg',q)}
+  save('avatar',out,'Аватар обновлён')};
+ img.src=url});
+
+$('.who').addEventListener('click',()=>{open();fromTop=false;showProfile('get')});
+$('#modal').addEventListener('click',e=>{
+ if(!e.target.closest('.seller')||!inspect||!inspect.ctx.lid)return;
+ const lid=inspect.ctx.lid;open();fromTop=false;showProfile('view_listing',lid)});
+if(tg&&tg.BackButton)tg.BackButton.onClick(back);
+
+api('get').then(r=>{if(r.ok)applyMe(r.profile)});
 })();
