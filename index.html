@@ -1435,7 +1435,8 @@ gemCoins=async function(id){
  disarm();const r=await srv('exchange',{pack:id});
  if(!r.ok){toast(r.error);SFX.error();return}
  await sync();SFX.buy();toast('Получено 💎')};
-gemStars=function(){toast('Покупка за Stars скоро появится')};
+PAY.endpoint='https://mfkahnqikxdvjqlqgqiw.supabase.co/functions/v1/smart-action';
+gemStars=async function(id){const t=window.Telegram&&Telegram.WebApp;if(!t||!t.initData)return toast('Открой игру в Telegram');try{const r=await fetch(PAY.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pack:id,initData:t.initData})}),j=await r.json();if(!j.link)return toast('Ошибка оплаты');t.openInvoice(j.link,s=>{if(s==='paid'){toast('Оплачено! Начисляем гемы...');setTimeout(()=>location.reload(),2500)}else if(s==='failed')toast('Платёж не прошёл')})}catch(e){toast('Ошибка оплаты')}};
 listConfirm=async function(){
  const I=inspect;if(!I)return;const c=I.c,pr=Math.floor(+$('#lfPrice').value);
  if(!(pr>=1&&pr<=PRICE_MAX)){toast('Price 1–'+PRICE_MAX);return}
