@@ -173,7 +173,7 @@ const byPath={},byName={};FILES.forEach(f=>{byPath[f.toLowerCase()]=f;byName[key
 const src=id=>{const f=byPath[id.toLowerCase()]||byName[key(id)];return f?f.split('/').map(encodeURIComponent).join('/'):''};
 const nameOf=id=>id.split('/').pop().replace(/\.[^.]+$/,'');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const num=n=>Number(n).toLocaleString('ru-RU');
+const num=n=>Number(n).toLocaleString('en-US');
 const prize=b=>b*2-Math.floor(b*2/10);
 const ERR={'Not enough coins':'Не хватает монет','You already have an open battle':'У тебя уже есть открытый бой','Battle not found':'Бой уже занят или отменён','Bad bet':'Неверная ставка','Bad cards':'Карт должно быть от 1 до 20',auth:'Открой игру заново через Telegram'};
 let box,data,view='hub',tab='open',bet=100,n=5,busy=false,startCoins=null,timers=[],poll,armed=0,seen=null,fresh=null,tabBtn,navBtns=[],snap,finish;
@@ -231,7 +231,7 @@ async function call(op,d,quiet){
   else if(view==='hub')hub();
  }catch(e){msg('Нет связи')}finally{busy=false}
 }
-const top=(title,back)=>`<div class="top">${back?'<button data-a="hub">\u2039</button>':''}<h2>${title}</h2><span class="pill" id="gmCoins">\u25CF ${data?num(data.coins):'...'}</span></div><div id="gmMsg" style="color:#ff8a4c;text-align:center;min-height:18px"></div>`;
+const top=(title,back)=>`<div class="top">${back?'<button data-a="hub">\u2039</button>':''}<h2>${title}</h2><span class="pill" id="gmCoins">${data?num(data.coins):'...'}</span></div><div id="gmMsg" style="color:#ff8a4c;text-align:center;min-height:18px"></div>`;
 function hub(){
  view='hub';
  box.innerHTML=top('Игры')+`<div class="hero" data-a="arena"><b>\u2694\uFE0F Арена</b>Дуэль карт на монеты. Забери банк соперника!<div style="margin-top:12px;font-weight:800">Играть \u203A</div></div><div class="panel soon"><b>Новые игры скоро</b></div>`;
@@ -253,7 +253,7 @@ function arena(){
 const label=()=>{$('#gmGo').textContent=`Создать бой \u00b7 приз ${num(prize(bet))}`};
 function lists(){
  if(!data||!$('#gmList'))return;
- $('#gmCoins').textContent='\u25CF '+num(data.coins);
+ $('#gmCoins').textContent=''+num(data.coins);
  box.querySelectorAll('[data-a=tab]').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
  const me=data.me,av=s=>`<div class="ava">${esc([...String(s||'?')][0])}</div>`;
  let h=fresh?`<div class="panel it" style="border-color:#4ade80">${av('!')}<div><b>Твой бой сыгран!</b></div><button class="pri" data-a="fresh">Смотреть</button></div>`:'';
@@ -474,7 +474,7 @@ const g3pics=(()=>{let a=FILES.filter(f=>/legend/i.test(f));if(a.length<3)a=a.co
 hub=function(){
  view='hub';
  const o=data?data.open.length:0,w=data?data.history.filter(b=>b.winner===data.me).length:0;
- if($('#g3Hub')){$('#g3Open').textContent=o;$('#g3Wins').textContent=w;if(data)$('#gmCoins').textContent='\u25CF '+num(data.coins);return}
+ if($('#g3Hub')){$('#g3Open').textContent=o;$('#g3Wins').textContent=w;if(data)$('#gmCoins').textContent=''+num(data.coins);return}
  box.innerHTML=top('Games')+`<div id="g3Hub"><div class="g3-poster" data-a="arena">${g3pics.map((f,i)=>`<img class="g3-fan g3-f${i}" src="${f.split('/').map(encodeURIComponent).join('/')}">`).join('')}
  <div class="g3-info"><h1>АРЕНА</h1><div class="mut">Дуэль карт. Победитель забирает банк!</div>
  <div class="g3-tags"><span>\u2694\uFE0F PvP</span><span>\uD83D\uDD25 Боёв: <b id="g3Open">${o}</b></span><span>\uD83C\uDFC6 Побед: <b id="g3Wins">${w}</b></span></div>
@@ -500,7 +500,7 @@ arena=function(){
 };
 lists=function(){
  const list=$('#gmList');if(!data||!list)return;
- $('#gmCoins').textContent='\u25CF '+num(data.coins);
+ $('#gmCoins').textContent=''+num(data.coins);
  box.querySelectorAll('[data-a=tab]').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
  const me=data.me,av=s=>`<div class="ava">${esc([...String(s||'?')][0])}</div>`,empty=t=>`<div class="g3-empty">${t}</div>`;
  let h=fresh?`<div class="g3-it">${av('!')}<div class="g3-txt"><b>Твой бой сыгран!</b></div><button class="pri" data-a="fresh">Смотреть</button></div>`:'';
@@ -518,5 +518,67 @@ const ordTimer=setInterval(()=>{
   navBtns.forEach((b,i)=>b.style.setProperty('order',i*2+2,'important'));
   tabBtn.style.setProperty('order',navBtns.indexOf(m)*2+1,'important');
 },300);
+/*GM4*/
+document.head.insertAdjacentHTML('beforeend',`<style>
+#gm .pill{display:inline-flex;align-items:center;gap:8px;color:#fff}
+#gm .pill::before,#gm .g4-coin{content:'';display:inline-block;width:15px;height:15px;flex:none;border-radius:50%;background:#ffd45a;border:2px solid #e5a82e;box-shadow:0 0 8px #ffc846aa}
+#gm .g4-hero{position:relative;height:150px;overflow:hidden;border-radius:24px;margin-bottom:12px;border:1px solid #ff7a4577;background:radial-gradient(90% 100% at 75% 40%,#ff5a3677,#3a0f2b 60%,#170a18)}
+#gm .g4-hero h1{position:absolute;left:18px;top:38px;margin:0;font-size:30px;letter-spacing:3px;text-shadow:0 0 20px #ff5a36}
+#gm .g4-hero small{position:absolute;left:18px;top:82px;color:#e8c9d0;font-weight:700}
+#gm .g4-hero img{position:absolute;top:22px;width:76px;height:106px;object-fit:cover;border-radius:11px;border:2px solid #ffcf66;box-shadow:0 8px 18px #000b}
+#gm .g4-c0{right:96px;transform:rotate(-13deg)}
+#gm .g4-c1{right:54px;z-index:1;transform:translateY(-7px)}
+#gm .g4-c2{right:12px;transform:rotate(13deg)}
+#gm .g4-field{display:flex;align-items:center;justify-content:center;gap:10px;margin:10px 0;padding:4px 14px;border-radius:18px;background:#0b0d14;border:2px solid #ffcf6655}
+#gm .g4-field:focus-within{border-color:#ffcf66;box-shadow:0 0 18px #ffc84655}
+#gm .g4-field .g4-coin{width:24px;height:24px}
+#gm .g4-field input.g3-bet{flex:1;margin:0;font-size:40px}
+#gm .g4-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#gm .g4-chips button{padding:10px 0;font-size:13px;border-radius:12px;background:#222737}
+#gm .g4-warn{min-height:18px;margin-top:8px;text-align:center;font-size:12px;color:#ff7b7b;font-weight:800}
+#gm .g4-prize{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;text-align:center;padding:14px;margin-bottom:10px;border-radius:20px;background:linear-gradient(135deg,#2b2112,#171a25);border:1px solid #ffcf6644}
+#gm .g4-prize b{display:block;font-size:22px}
+#gm .g4-prize div:last-child b{color:#4ade80}
+#gm .g3-go{padding:17px;font-size:18px}
+#gm .g3-go:disabled{opacity:.4;box-shadow:none;cursor:default}
+#gm .g3-it{background:linear-gradient(120deg,#1d2130,#151822);border-color:#ff7a4533}
+#gm .g3-empty{border:1px dashed #ffffff22;border-radius:20px;padding:30px}
+#gm .g3-empty::before{content:'\\2694';display:block;font-size:38px;margin-bottom:8px;color:#ff7a45}
+</style>`);
+const g4sync=()=>{
+ if(!box||!$('#g4Warn'))return;
+ const low=data&&bet>data.coins;
+ $('#gmGo').disabled=bet<1||low;
+ $('#g4Warn').textContent=low?'Не хватает монет':bet<1?'Введи ставку':'';
+ $('#g4Bet').textContent=num(bet);
+ $('#g4Win').textContent=num(prize(bet));
+};
+document.addEventListener('click',g4sync);
+const g4lists=lists;
+lists=function(){g4lists();g4sync()};
+arena=function(){
+ view='arena';armed=0;
+ n=Math.min(20,Math.max(1,n||1));
+ box.innerHTML=top('Арена',1)+`<div class="g4-hero"><h1>АРЕНА</h1><small>Победитель берёт банк</small>${g3pics.map((f,i)=>`<img class="g4-c${i}" src="${f.split('/').map(encodeURIComponent).join('/')}">`).join('')}</div>
+ <div class="g3-box"><div class="g3-head"><span>ТВОЯ СТАВКА</span><span>\u270E любая сумма</span></div>
+ <label class="g4-field"><span class="g4-coin"></span><input class="g3-bet" id="gmBet" inputmode="numeric" placeholder="0" value="${bet||''}"></label>
+ <div class="g4-chips">${[['min','Мин'],['half','\u00BD'],['x2','\u00D72'],['100','+100'],['1000','+1000'],['all','Всё']].map(([q,t])=>`<button data-q="${q}">${t}</button>`).join('')}</div>
+ <div class="g4-warn" id="g4Warn"></div></div>
+ <div class="g3-box"><div class="g3-head"><span>КАРТ В БОЮ</span><b class="g3-count" id="g3Count">${n}</b></div>
+ <div class="g3-slide"><button data-a="dec">\u2212</button><input type="range" id="gmN" min="1" max="20" value="${n}"><button data-a="inc">+</button></div></div>
+ <div class="g4-prize"><div><span class="mut">Ставка</span><b id="g4Bet"></b></div><b>\u2192</b><div><span class="mut">Приз победителю</span><b id="g4Win"></b></div></div>
+ <button class="pri g3-wide g3-go" data-a="create" id="gmGo"></button>
+ <div class="mut" style="text-align:center">Очки: обычная 1 \u00b7 редкая 3 \u00b7 эпик 7 \u00b7 легенда 10</div>
+ <div class="g3-tabs"><button data-a="tab" data-v="open">Открытые бои</button><button data-a="tab" data-v="mine">Мои бои</button></div><div id="gmList"></div>`;
+ const input=$('#gmBet');
+ input.oninput=()=>{bet=Number(input.value.replace(/\D/g,'').slice(0,12));input.value=bet||'';label();g4sync()};
+ box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{
+  const q=b.dataset.q,max=data?data.coins:Infinity;
+  const v=q==='min'?1:q==='half'?Math.floor(bet/2):q==='x2'?bet*2:q==='all'?(data?data.coins:bet):bet+Number(q);
+  bet=Math.max(1,Math.min(v,max));input.value=bet;label();g4sync();
+ });
+ $('#gmN').oninput=e=>{n=+e.target.value;g3sync();label()};
+ label();lists();
+};
 mount(0);
 })();
