@@ -580,5 +580,47 @@ arena=function(){
  $('#gmN').oninput=e=>{n=+e.target.value;g3sync();label()};
  label();lists();
 };
+/*GM5*/
+document.head.insertAdjacentHTML('beforeend',`<style>
+#gm .ava,#gm .g5-ava{background-size:cover;background-position:center}
+#gm .g5-ava{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 6px;border-radius:50%;border:2px solid #ff8a4c;background-color:#6d4aff;font-weight:800;font-size:22px}
+</style>`);
+const g5cache=new Map();
+const g5get=id=>{
+ if(String(id)===String(data.me))return Promise.resolve(ME.avatar);
+ if(!g5cache.has(id))g5cache.set(id,fetch('https://mfkahnqikxdvjqlqgqiw.supabase.co/functions/v1/clever-service',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:window.Telegram?.WebApp?.initData||'',op:'public',value:id})}).then(r=>r.json()).then(r=>{if(!r.ok)throw 0;return r.avatar}).catch(()=>{g5cache.delete(id);return ''}));
+ return g5cache.get(id);
+};
+const g5set=(el,id)=>{
+ if(!el||!id)return;
+ g5get(id).then(a=>{
+  const url=a&&CARD_BY_ID[a]?imgUrl(CARD_BY_ID[a]):/^(https?:|data:image)/.test(a||'')?a:'';
+  if(!url)return;
+  const img=new Image();
+  img.onload=()=>{el.style.backgroundImage='url('+JSON.stringify(url)+')';el.textContent=''};
+  img.src=url;
+ });
+};
+const g5other=b=>b.creator!==data.me?b.creator:b.opponent??b.opp??b.opp_id??b.opponent_id??(b.winner!==data.me?b.winner:null);
+const g5lists=lists;
+lists=function(){
+ g5lists();
+ const list=$('#gmList');if(!data||!list)return;
+ const items=[...list.querySelectorAll('.g3-it')];
+ if(fresh)items.shift();
+ const rows=tab==='open'?data.open:data.history;
+ items.forEach((el,i)=>{if(rows[i])g5set(el.querySelector('.ava'),tab==='open'?rows[i].creator:g5other(rows[i]))});
+};
+const g5play=play;
+play=function(b){
+ g5play(b);
+ box.querySelectorAll('.duel>div').forEach((col,i)=>{
+  const el=document.createElement('span');
+  el.className='g5-ava';
+  el.textContent=[...col.querySelector('b').textContent][0]||'?';
+  col.prepend(el);
+  g5set(el,i?g5other(b):data.me);
+ });
+};
 mount(0);
 })();
