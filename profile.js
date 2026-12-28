@@ -147,7 +147,7 @@ function render(){
  const p=data.profile,mine=view==='me',ids=new Set((data.ids||[]).filter(i=>CARD_BY_ID[i]));
  const favs=(p.favs||[]).filter(i=>ids.has(i)).slice(0,15);
  const rar=RARS.map(r=>{const all=CARDS.filter(c=>c.rarity===r),n=all.filter(c=>ids.has(c.id)).length;
-  return `<div class="pf-rar" style="--rc:${RCOL[r]}">${RNAME[r]}<span><i style="width:${all.length?n/all.length*100:0}%"></i></span><em>${n}/${all.length}</em></div>`}).join('');
+  return `<div class="pf-rar" data-pf="rar" data-id="${r}" style="--rc:${RCOL[r]}">${RNAME[r]}<span><i style="width:${all.length?n/all.length*100:0}%"></i></span><em>${n}/${all.length}</em></div>`}).join('');
  body.innerHTML=`
  <div class="pf-box pf-hero">
   <div class="pf-avw">${av(p.name,p.avatar,108)}${mine?'<button class="pf-pen" data-pf="photo">✏️</button>':''}</div>
@@ -202,6 +202,20 @@ function drawPicker(){
  dialog(`<h3>Витрина · ${picks.length}/15</h3><div class="pf-grid">${list.map(i=>`<button class="pf-card f${picks.includes(i)?' sel':''}" style="--rc:${RCOL[CARD_BY_ID[i].rarity]}" data-pf="pick" data-id="${esc(i)}"><img loading="lazy" src="${esc(imgUrl(CARD_BY_ID[i]))}" alt=""></button>`).join('')}</div>${list.length?'':'<div class="pf-msg">Сначала выбей карты</div>'}<button class="pf-btn" data-pf="savefavs">Сохранить</button>${cancel}`);
  sheet.querySelector('.pf-dlg').scrollTop=y}
 
+document.head.insertAdjacentHTML('beforeend',`<style>
+#app #pf #pf-sheet{z-index:10}
+.pf-lock img{filter:grayscale(1) brightness(.3)}
+.pf-lock::after{content:'\\1F512';position:absolute;font-size:20px}
+</style>`);
+function drawRar(r){
+ const ids=new Set(data.ids||[]),all=CARDS.filter(c=>c.rarity===r),have=all.filter(c=>ids.has(c.id));
+ const list=have.concat(all.filter(c=>!ids.has(c.id)));
+ dialog(`<h3 style="color:${RCOL[r]}">${RNAME[r]} · ${have.length}/${all.length}</h3><div class="pf-grid">${list.map(c=>ids.has(c.id)
+  ?`<button class="pf-card f" style="--rc:${RCOL[r]}" data-pf="rzoom" data-id="${esc(c.id)}"><img loading="lazy" src="${esc(imgUrl(c))}" alt="${esc(c.name)}"></button>`
+  :`<div class="pf-card pf-lock"><img loading="lazy" src="${esc(imgUrl(c))}" alt=""></div>`).join('')}</div><button class="pf-btn" data-pf="shut">Закрыть</button>`)}
+function rarZoom(id){
+ const c=CARD_BY_ID[id];
+ dialog(`<img class="pf-big" src="${esc(imgUrl(c))}" alt=""><h3 style="text-align:center">${esc(c.name)}</h3><button class="pf-btn" data-pf="rar" data-id="${c.rarity}">Назад</button>`)}
 async function save(op,value,done){
  if(busy)return false;busy=true;
  const r=await api(op,value);busy=false;
@@ -233,7 +247,7 @@ root.addEventListener('click',async e=>{
   else{toast('Максимум 15 карт');return}
   drawPicker()}
  else if(a==='savefavs')save('favs',picks,'Витрина обновлена');
- else if(a==='zoom'){const c=CARD_BY_ID[id];dialog(`<img class="pf-big" src="${esc(imgUrl(c))}" alt=""><h3 style="text-align:center">${esc(c.name)}</h3>${cancel.replace('Отмена','Закрыть')}`)}
+ else if(a==='rar')drawRar(id); else if(a==='rzoom')rarZoom(id); else if(a==='zoom'){const c=CARD_BY_ID[id];dialog(`<img class="pf-big" src="${esc(imgUrl(c))}" alt=""><h3 style="text-align:center">${esc(c.name)}</h3>${cancel.replace('Отмена','Закрыть')}`)}
  else if(a==='daily'){t.disabled=true;const r=await save('daily');if(r){toast('Получено 🪙 '+(r.reward||''));sync()}}
  else if(a==='send'){
   const text=$('#pf-text').value.trim();if(!text||busy)return;busy=true;
