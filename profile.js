@@ -212,7 +212,7 @@ function drawRar(r){
  const list=have.concat(all.filter(c=>!ids.has(c.id)));
  dialog(`<h3 style="color:${RCOL[r]}">${RNAME[r]} · ${have.length}/${all.length}</h3><div class="pf-grid">${list.map(c=>ids.has(c.id)
   ?`<button class="pf-card f" style="--rc:${RCOL[r]}" data-pf="rzoom" data-id="${esc(c.id)}"><img loading="lazy" src="${esc(imgUrl(c))}" alt="${esc(c.name)}"></button>`
-  :`<div class="pf-card pf-lock"><img loading="lazy" src="${esc(imgUrl(c))}" alt=""></div>`).join('')}</div><button class="pf-btn" data-pf="shut">Закрыть</button>`)}
+  :`<div class="pf-card pf-lock"></div>`).join('')}</div><button class="pf-btn" data-pf="shut">Закрыть</button>`)}
 function rarZoom(id){
  const c=CARD_BY_ID[id];
  dialog(`<img class="pf-big" src="${esc(imgUrl(c))}" alt=""><h3 style="text-align:center">${esc(c.name)}</h3><button class="pf-btn" data-pf="rar" data-id="${c.rarity}">Назад</button>`)}
