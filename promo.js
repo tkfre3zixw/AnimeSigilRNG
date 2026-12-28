@@ -61,13 +61,15 @@ tg.openInvoice(j.link,r=>{if(r==='paid'){tg.showAlert('Риас теперь в�
 document.body.appendChild(w)};
 const p=document.createElement('button');p.className='wn-p';p.onclick=open;
 p.innerHTML=`<img src="${img}"><small></small>`;
-document.body.appendChild(p);
+p.onclick=e=>{e.stopPropagation();open()};
 const place=()=>{
 p.querySelector('small').textContent=left()[0]+' дн';
+if(p.isConnected)return;
 const row=[...document.querySelectorAll('body div')].find(n=>{const t=n.textContent;if(!/classic/i.test(t)||!/winter/i.test(t)||t.length>120)return false;const r=n.getBoundingClientRect();return r.width>200&&r.height>30&&r.height<140});
-let show=false;
-if(row){const r=row.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/4,r.top+r.height/2);show=!!h&&row.contains(h);
-p.style.left=(r.right-26)+'px';p.style.top=(r.bottom+14)+'px'}
-p.style.display=show?'flex':'none'};
+if(!row)return;
+if(getComputedStyle(row).position==='static')row.style.position='relative';
+row.style.overflow='visible';
+p.style.cssText='position:absolute;display:flex;right:0;left:auto;top:calc(100% + 14px);transform:none;z-index:5';
+row.appendChild(p)};
 place();setInterval(place,500)}).catch(()=>{});
 })();
