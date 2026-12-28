@@ -254,8 +254,8 @@ file.addEventListener('change',()=>{
  img.onerror=()=>{URL.revokeObjectURL(url);toast('Эта картинка не открывается')};
  img.onload=()=>{
   const c=document.createElement('canvas'),x=c.getContext('2d'),m=Math.min(img.width,img.height);
-  c.width=c.height=192;x.fillStyle='#161922';x.fillRect(0,0,192,192);
-  x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,192,192);
+  c.width=c.height=320;x.fillStyle='#161922';x.fillRect(0,0,320,320);
+  x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,320,320);
   URL.revokeObjectURL(url);
   let q=.88,out=c.toDataURL('image/jpeg',q);
   while(out.length>40000&&q>.3){q-=.1;out=c.toDataURL('image/jpeg',q)}

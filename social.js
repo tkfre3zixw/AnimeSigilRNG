@@ -248,3 +248,57 @@ api('ping');
 #pf .so-acts button{min-height:46px;transition:transform .12s,filter .12s}
 #pf .so-acts button:active{transform:scale(.96);filter:brightness(1.25)}
 </style>`);
+;document.head.insertAdjacentHTML('beforeend',`<style id="tl-v2">
+.tl-card{position:relative;overflow:hidden}
+.tl-card>*{position:relative;z-index:1}
+.tl-card::before{content:'';position:absolute;top:-35px;width:130px;height:130px;border-radius:50%;background:radial-gradient(var(--c),transparent 68%);opacity:.22}
+.tl-card .ic{width:58px;height:64px;font-size:28px;border:0;border-radius:0;box-shadow:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(160deg,var(--c),#171a24 75%)}
+.tl-card.lock .ic{filter:saturate(.35);opacity:.75}
+.tl-card em::before{display:block;font-size:11px;margin-bottom:2px;content:'★'}
+.tl-card.rare em::before{content:'★★'}
+.tl-card.epic em::before{content:'★★★'}
+.tl-card.legendary em::before{content:'★★★★'}
+.tl-card.mythic em::before{content:'★★★★★'}
+.tl-card.divine em::before{content:'✦✦✦✦✦✦'}
+.tl-card:is(.legendary,.mythic,.divine)::after{content:'';position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#ffffff24,transparent);animation:tl-shine 3.5s infinite;pointer-events:none}
+@keyframes tl-shine{60%,100%{left:130%}}
+.tl-hero{padding:24px 14px;box-shadow:inset 0 0 30px color-mix(in srgb,var(--c) 25%,transparent)}
+.tl-hero b{font-size:27px}
+.tl-hero b::before,.tl-hero b::after{content:' ✦ ';font-size:15px}
+</style>`);
+;document.head.insertAdjacentHTML('beforeend',`<style id="skin-v3">
+#pf{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;background:radial-gradient(90% 40% at 0 0,#3b1d4a,transparent),radial-gradient(90% 40% at 100% 25%,#132f55,transparent),#0c0d14!important}
+#pf .pf-tabs{background:#ffffff0a;border:1px solid #ffffff14;border-radius:18px;padding:4px}
+#pf .pf-tabs button{border-radius:14px;transition:.2s}
+#pf .pf-tabs button.on{background:linear-gradient(135deg,#ff8a4c,#ff3d6e)!important;box-shadow:0 6px 18px #ff4d5e55}
+#pf .pf-box,#pf .pf-day{border:1px solid #ffffff17!important;border-radius:24px!important;box-shadow:inset 0 1px 0 #ffffff12,0 10px 30px #0006!important}
+#pf .pf-box{background:linear-gradient(165deg,#1d2030,#12141e)}
+#pf .pf-hero{overflow:hidden}
+#pf .so-ban{height:160px;box-shadow:inset 0 -80px 60px -20px #191c2a!important}
+#pf .pf-avw .pf-av{border:4px solid #12141e!important;box-shadow:0 0 0 3px #ff6a4d,0 0 28px #ff4d6e99!important;background-size:cover}
+#pf .pf-pen{border:3px solid #12141e;box-shadow:0 4px 12px #0008}
+#pf .pf-name b{font-size:26px;letter-spacing:-.3px}
+#pf .pf-hero .tt{padding:6px 18px;font-size:12px;letter-spacing:.5px}
+#pf .pf-bio{max-width:320px;margin-left:auto;margin-right:auto;line-height:1.55;color:#aab1c5}
+#pf .so-acts{flex-wrap:nowrap;width:100%}
+#pf .so-acts button{flex:1;min-height:50px;border-radius:16px!important;border:1px solid #ffffff26!important;background:linear-gradient(180deg,#ffffff1c,#ffffff08)!important;box-shadow:inset 0 1px 0 #ffffff22!important}
+#pf .so-ban+*{position:relative}
+#pf .pf-stats.u2 .u2-coll{border-color:#8b7dff55;background:radial-gradient(100% 140% at 100% 0,#5b2d8a88,transparent),linear-gradient(135deg,#152c52,#171a2a)}
+#pf .u2-coll b{font-size:34px;letter-spacing:-1px}
+#pf .u2-bar{height:12px}
+#pf .u2-bar i{box-shadow:0 0 14px #b76cff}
+#pf .pf-stats.u2 .u2-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#pf .pf-stats.u2 .u2-tile{gap:12px;padding:14px;border-radius:20px;box-shadow:inset 0 1px 0 #ffffff12}
+#pf .u2-tile span{flex:none;width:42px;height:42px;font-size:0;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--c) 22%,transparent)}
+#pf .u2-tile span::before{content:'';width:24px;height:24px;background:var(--c);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+#pf .u2-tile b{font-size:20px}
+#pf .u2-tile:nth-child(1){--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><rect x='3' y='3' width='18' height='18' rx='5'/><path d='M8 8h0M16 8h0M12 12h0M8 16h0M16 16h0' stroke-width='3'/></svg>")}
+#pf .u2-tile:nth-child(2){--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M13 2c1 5 7 7 7 13a8 7 0 0 1-16 0c0-3 2-5 3-6 0 2 1 3 2 3 2-3 1-7 4-10z'/></svg>")}
+#pf .u2-tile:nth-child(3){--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'><circle cx='12' cy='12' r='9'/><path d='M15 9c-1-2-6-2-6 .5s6 2 6 5-5 3-6 1M12 5.500v13'/></svg>")}
+#pf .u2-tile:nth-child(4){--i:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M3 4h3l2 11h10l3-8H7M9 20h0M17 20h0'/></svg>")}
+#pf .pf-show .pf-card{border-radius:14px;overflow:hidden;box-shadow:0 8px 18px #0008;transition:transform .15s}
+#pf .pf-show .pf-card:active{transform:scale(.95)}
+#pf .pf-show img{image-rendering:auto}
+#pf .pf-body>*{animation:sk-in .4s ease-out both}
+@keyframes sk-in{from{opacity:0;transform:translateY(12px)}}
+</style>`);
