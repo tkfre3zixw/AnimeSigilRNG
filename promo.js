@@ -63,7 +63,7 @@ const p=document.createElement('button');p.className='wn-p';p.onclick=open;
 p.innerHTML=`<img src="${img}"><small></small>`;
 p.onclick=e=>{e.stopPropagation();open()};
 p.className='wn-card';
-p.innerHTML=`<img src="${img}"><span><b>Rias Gremory</b>Артефакт + титул<small></small></span><em>⭐ ${o.stars}</em>`;
+p.innerHTML=`<img src="${img}"><span><i>ARTIFACT · ЗИМА</i><b>Rias<br>Gremory</b><u>+ эксклюзивный титул</u><small></small><em>⭐ ${o.stars}</em></span>`;
 const place=()=>{
 p.querySelector('small').textContent='Осталось '+left()[0]+' дн';
 const box=document.getElementById('shopPromo');
