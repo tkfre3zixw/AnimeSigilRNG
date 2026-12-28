@@ -1,6 +1,6 @@
 (()=>{
 const API='https://mfkahnqikxdvjqlqgqiw.supabase.co/functions/v1/clever-service';
-const LOOK={sakura:['#ff8fc7','#ffe0f0'],neon:['#35f0ff','#8b5cff'],demon:['#ff3b1f','#ffb020'],dragon:['#5ab8ff','#ffffff'],artifact:['#2ff5d0','#ffd75e']};
+const LOOK={sakura:['#ff8fc7','#ffe0f0'],neon:['#35f0ff','#8b5cff'],demon:['#ff3b1f','#ffb020'],dragon:['#5ab8ff','#ffffff'],artifact:['#ff2b3f','#ffd75e']};
 const ring=([a,b])=>`0 0 0 3px ${a},0 0 0 6px ${b},0 0 18px 7px ${a}`;
 const st=document.createElement('style');
 st.textContent=`html body #pf .pf-ava,html body #app #pf .pf-ava{border-color:transparent!important;box-shadow:none!important;outline:0!important}
@@ -24,7 +24,7 @@ function paint(){
   if((a.dataset.fr||'')!==(active||''))a.dataset.fr=active||'';
   const hero=document.querySelector('#pf .pf-hero'),btn=document.querySelector('#pf .fr-btn');
   if(cur){btn?.remove();return}
-  if(hero&&!btn){const b=document.createElement('button');b.className='fr-btn';b.textContent='🖼 Рамки профиля';b.onclick=shop;hero.after(b)}
+  if(hero&&!btn){const b=document.createElement('button');b.className='fr-btn';b.textContent='🖼 Рамки профиля';b.onclick=shop;hero.append(b)}
 }
 const later=()=>{if(!queued){queued=true;requestAnimationFrame(paint)}};
 function load(){const c=cur;api(c?'frame_of':'frames',c).then(d=>{if(c===cur&&d.ok){active=c?d.frame:d.active;later()}}).catch(()=>{})}

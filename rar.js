@@ -1,5 +1,5 @@
 (()=>{
-const R=[['common','Common','#9aa3b5','◆'],['rare','Rare','#4c8dff','◈'],['epic','Epic','#b36bff','✦'],['legendary','Legendary','#ffb020','★'],['mythic','Mythic','#ff2d75','✹'],['artifact','Artifact','#2ff5d0','⬢']];
+const R=[['common','Common','#9aa3b5','◆'],['rare','Rare','#4c8dff','◈'],['epic','Epic','#b36bff','✦'],['legendary','Legendary','#ffb020','★'],['mythic','Mythic','#ff2d75','✹'],['artifact','Artifact','#ff2b3f','⬢']];
 let ids=null,ver=0,queued=false;
 const of=k=>CARDS.filter(c=>c.rarity===k);
 const have=l=>l.filter(c=>ids.has(c.id)).length;
