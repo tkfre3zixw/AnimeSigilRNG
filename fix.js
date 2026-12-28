@@ -62,7 +62,7 @@ const st=document.createElement('style');
 st.textContent=`
 html body #pf .fr-btn,html body #pf .ed-gear,html body #pf [data-pf="photo"],html body #pf [data-pf="nick"],html body #pf [data-pf="bio"],html body #pf [data-pf="favs"]{display:none!important}
 html body #pf .pf-hero{position:relative}
-html body #pf .pf-hero button.ed-btn{position:absolute!important;right:12px!important;top:12px!important;left:auto!important;width:auto!important;height:36px!important;margin:0!important;padding:0 16px!important;flex:none!important;border:0!important;border-radius:12px!important;background:#fff!important;color:#141622!important;font-size:13px;font-weight:800;box-shadow:0 6px 18px #0008!important;z-index:6}
+html body #pf .pf-name button.ed-btn{display:inline-grid!important;place-items:center;flex:none!important;width:30px!important;height:30px!important;min-width:0!important;margin:0!important;padding:0!important;border:1px solid #a78bfa66!important;border-radius:10px!important;background:#7c5cff33!important;color:#c4b5fd!important;box-shadow:none!important}
 html body #pf .pf-ava,html body #pf .pf-ava img{border-radius:24px!important}
 .edm{position:fixed;inset:0;z-index:99990;display:flex;align-items:flex-end;background:#05060bcc}
 .edm>div{width:100%;max-height:88%;overflow-y:auto;box-sizing:border-box;padding:10px 14px calc(env(safe-area-inset-bottom) + 18px);border-radius:28px 28px 0 0;background:#151825;color:#fff;animation:edu .22s ease-out}
@@ -109,11 +109,11 @@ function menu(){
 }
 
 function paint(){
-  const gear=by(/Баннер/);if(gear)gear.classList.add('ed-gear');
+  const gear=by(/Баннер/);if(gear){gear.classList.add('ed-gear');gear.style.setProperty('display','none','important')}
   const hero=document.querySelector('#pf .pf-hero'),mine=document.querySelector('#pf [data-pf="photo"]');
   let b=document.querySelector('#pf .ed-btn');
   if(!mine){b?.remove()}
-  else if(hero&&!b){b=document.createElement('button');b.className='ed-btn';b.textContent='✏️ Изменить';b.onclick=e=>{e.stopPropagation();menu()};hero.append(b)}
+  else{const nm=document.querySelector('#pf .pf-name b');if(nm&&!b){b=document.createElement('button');b.className='ed-btn';b.title='Изменить';b.innerHTML='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';b.onclick=e=>{e.stopPropagation();menu()};nm.after(b)}}
   const w=document.querySelector('.frw'),title=w&&w.querySelector('h3');
   if(!title)return;
   const a=document.querySelector('#pf .pf-ava');if(!a)return;
