@@ -63,7 +63,7 @@ const p=document.createElement('button');p.className='wn-p';p.onclick=open;
 p.innerHTML=`<img src="${img}"><small></small>`;
 p.onclick=e=>{e.stopPropagation();open()};
 p.className='wn-card';
-p.innerHTML=`<img src="${img}"><span><i>ARTIFACT · ЗИМА</i><b>Rias<br>Gremory</b><u>+ эксклюзивный титул</u><small></small><em>⭐ ${o.stars}</em></span>`;
+p.innerHTML=`<img src="${img}"><span><i>❄ ЗИМНИЙ АРТЕФАКТ</i><b>Rias<br>Gremory</b><u>Карта + титул<br>«Избранник Риас»</u><em>⭐ ${o.stars}</em></span><small></small>`;
 const place=()=>{
 p.querySelector('small').textContent='Осталось '+left()[0]+' дн';
 const box=document.getElementById('shopPromo');
