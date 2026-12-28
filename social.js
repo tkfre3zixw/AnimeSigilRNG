@@ -83,16 +83,50 @@ function paintRequests(){
  body.innerHTML=part('ВХОДЯЩИЕ','incoming',p=>btn('friend_accept',p.id,'✓')+btn('friend_remove',p.id,'✕','alt'))
   +part('ОТПРАВЛЕННЫЕ','sent',p=>btn('friend_remove',p.id,'Отмена','alt'));
 }
+let titleCat='all';
+document.head.insertAdjacentHTML('beforeend',`<style>
+#so-body .ui-sum{display:none}
+.tl-hero{--c:#ffc43d;text-align:center;padding:18px 14px;border-radius:22px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:radial-gradient(90% 100% at 50% 0,color-mix(in srgb,var(--c) 28%,transparent),#161922)}
+.tl-hero b{display:block;font-size:22px;color:var(--c);text-shadow:0 0 16px var(--c);margin:4px 0 10px}
+.tl-hero small{color:var(--mut);font-size:11px}
+.tl-bar{display:block;height:5px;border-radius:9px;background:#0008;overflow:hidden;margin:6px 0}
+.tl-bar i{display:block;height:100%;background:var(--c);box-shadow:0 0 8px var(--c)}
+.tl-chips{display:flex;gap:6px;overflow-x:auto;margin:10px 0;scrollbar-width:none}
+.tl-chips button{flex:none;padding:8px 12px;border-radius:99px;background:var(--panel);border:1px solid var(--line);font-size:12px;font-weight:800;color:var(--mut)}
+.tl-chips button.on{background:var(--acc);color:#fff}
+.tl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.tl-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:5px;padding:14px 10px 10px;border-radius:18px;border:1px solid color-mix(in srgb,var(--c) 50%,transparent);background:linear-gradient(170deg,color-mix(in srgb,var(--c) 22%,#171a24),#171a24 65%)}
+.tl-card .ic{font-size:24px;width:48px;height:48px;display:grid;place-items:center;border-radius:50%;background:#0006;border:2px solid var(--c);box-shadow:0 0 14px color-mix(in srgb,var(--c) 60%,transparent)}
+.tl-card b{font-size:13px;line-height:1.25;overflow-wrap:anywhere;min-height:33px;display:grid;place-items:center}
+.tl-card em{font-style:normal;font-size:9px;font-weight:800;letter-spacing:1px;color:var(--c)}
+.tl-card .ft{margin-top:auto;width:100%;font-size:11px;color:var(--mut)}
+.tl-card .so-b{width:100%}
+.tl-card.lock .ic{filter:grayscale(1);opacity:.6;box-shadow:none}
+.tl-card.act{box-shadow:0 0 18px var(--c);border:2px solid var(--c)}
+.tl-card.mythic{animation:tl-glow 2s ease-in-out infinite}
+.tl-card.divine{border:2px solid transparent;background:linear-gradient(#171a24,#171a24) padding-box,linear-gradient(90deg,#ff5e5e,#ffd75e,#5effa0,#5ec8ff,#c45eff,#ff5e5e) border-box;background-size:100% 100%,300% 100%;animation:tl-flow 3s linear infinite}
+@keyframes tl-glow{50%{box-shadow:0 0 18px var(--c)}}
+@keyframes tl-flow{to{background-position:0 0,-300% 0}}
+</style>`);
 function paintTitles(){
- const names={packs:'Крутки',unique:'Уникальные карты',sales:'Продажи',friends:'Друзья',streak:'Серия дней'};
- const all=titleData.titles,got=all.filter(t=>t.owned).length;
- const items=all.filter(t=>t.owned===titleTab).sort((a,b)=>titleTab?b.need-a.need:(b.have/b.need)-(a.have/a.need));
- body.innerHTML=`<div class="so-seg"><button class="${titleTab?'on':''}" data-so="got">Полученные · ${got}</button><button class="${titleTab?'':'on'}" data-so="locked">Не полученные · ${all.length-got}</button></div>
- <div class="so-list">${items.map(t=>{const act=t.id===titleData.active;return `<div class="so-title${act?' act':''}"><div class="so-who">${badge(t)}<br>
-  <small>${names[t.type]}: ${Math.min(t.have,t.need)} / ${t.need}</small>${t.owned?'':`<progress max="${t.need}" value="${Math.min(t.have,t.need)}"></progress>`}</div>
-  ${!t.owned?'🔒':act?btn('set_title','','Снять','alt'):btn('set_title',t.id,'Надеть')}</div>`}).join('')||note('Пусто')}</div>`;
+ const R={common:['#9ca3af','ОБЫЧНЫЙ',1],rare:['#4ea8ff','РЕДКИЙ',2],epic:['#b76cff','ЭПИЧЕСКИЙ',3],legendary:['#ffc43d','ЛЕГЕНДАРНЫЙ',4],mythic:['#ff2d55','МИФИЧЕСКИЙ',5],divine:['#5effc8','БОЖЕСТВЕННЫЙ',6]};
+ const T={packs:['🎲','Крутки'],unique:['🎴','Карты'],sales:['💰','Продажи'],friends:['👥','Друзья'],streak:['🔥','Серия']};
+ const rk=t=>R[t.rank]||R.common,tp=t=>T[t.type]||['🏆','Другое'];
+ const all=titleData.titles,got=all.filter(t=>t.owned).length,cur=all.find(t=>t.id===titleData.active);
+ const items=all.filter(t=>t.owned===titleTab&&(titleCat==='all'||t.type===titleCat))
+  .sort((a,b)=>titleTab?rk(b)[2]-rk(a)[2]:b.have/b.need-a.have/a.need);
+ const card=t=>{const act=t.id===titleData.active,have=Math.min(t.have,t.need);
+  return `<div class="tl-card ${esc(t.rank)}${act?' act':''}${t.owned?'':' lock'}" style="--c:${rk(t)[0]}">
+  <span class="ic">${tp(t)[0]}</span><b>${esc(t.name)}</b><em>${rk(t)[1]}</em>
+  <div class="ft">${t.owned?(act?btn('set_title','','Снять','alt'):btn('set_title',t.id,'Надеть'))
+   :`<span class="tl-bar"><i style="width:${have/t.need*100}%"></i></span>🔒 ${have} / ${t.need}`}</div></div>`};
+ body.innerHTML=`<div class="tl-hero" style="--c:${cur?rk(cur)[0]:'#ffc43d'}"><small>ТВОЙ ТИТУЛ</small><b>${cur?esc(cur.name):'Не выбран'}</b>
+  <span class="tl-bar"><i style="width:${all.length?got/all.length*100:0}%"></i></span><small>Открыто ${got} из ${all.length}</small></div>
+ <div class="tl-chips">${[['all','✨ Все'],...Object.entries(T).map(([k,v])=>[k,v.join(' ')])].map(([k,n])=>`<button class="${titleCat===k?'on':''}" data-tcat="${k}">${n}</button>`).join('')}</div>
+ <div class="so-seg"><button class="${titleTab?'on':''}" data-so="got">Полученные</button><button class="${titleTab?'':'on'}" data-so="locked">Не полученные</button></div>
+ <div class="tl-grid">${items.map(card).join('')}</div>${items.length?'':note('Пусто')}`;
 }
-
+body.addEventListener('click',e=>{const t=e.target.closest('[data-tcat]');if(t){titleCat=t.dataset.tcat;paintTitles()}});
 /* открываем обычный экран профиля из profile.js */
 function pfClick(a,id){
  const b=document.createElement('button');b.dataset.pf=a;if(id)b.dataset.id=id;
