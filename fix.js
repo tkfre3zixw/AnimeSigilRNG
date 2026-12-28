@@ -42,3 +42,16 @@ function ava(){document.querySelectorAll('#pf .pf-ava').forEach(a=>{const f=F[a.
 new MutationObserver(ava).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-fr']});
 ava();
 })();
+
+/*AVA*/
+(()=>{
+function mark(){
+  const hero=document.querySelector('#pf .pf-hero');if(!hero)return;
+  const list=[...hero.querySelectorAll('*')].filter(e=>{const w=e.offsetWidth,h=e.offsetHeight;return w>=56&&w<=150&&Math.abs(w-h)<=10});
+  if(!list.length)return;
+  if(!list[0].classList.contains('pf-ava'))list[0].classList.add('pf-ava');
+  list.slice(1).forEach(e=>{e.style.setProperty('border-color','transparent','important');e.style.setProperty('box-shadow','none','important')});
+}
+new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
+setInterval(mark,500);
+})();
