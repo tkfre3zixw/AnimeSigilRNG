@@ -28,25 +28,64 @@
     return m[1];
   }
 
+  const shown = {}, target = {};
+
+  function animateTo(name, value) {
+    if (target[name] === value) return;
+    const from = shown[name];
+    target[name] = value;
+    if (from === undefined) { shown[name] = value; return; }
+    const start = performance.now();
+    (function step(now) {
+      if (target[name] !== value) return;
+      const p = Math.max(0, Math.min(1, (now - start) / 700));
+      shown[name] = Math.round(from + (value - from) * (1 - Math.pow(1 - p, 3)));
+      paint(name);
+      if (p < 1) requestAnimationFrame(step);
+    })(start);
+  }
+
+  function paint(name) {
+    document.querySelectorAll('.pity-badge[data-pack="' + name + '"] b').forEach(b => {
+      const text = shown[name] === undefined ? '\u2014' : shown[name].toLocaleString('en-US');
+      if (b.textContent === text) return;
+      const first = b.textContent === '';
+      b.textContent = text;
+      if (!first) b.animate(
+        [{ transform: 'translateY(6px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }],
+        { duration: 250, easing: 'ease-out' });
+    });
+  }
+
+  function hidePrice(tab) {
+    const price = [...tab.querySelectorAll('*')].find(e =>
+      !e.closest('.pity-badge') &&
+      e.textContent.replace(/[^\d\/A-Za-z]/g, '') === '100');
+    if (price) price.style.setProperty('display', 'none', 'important');
+  }
+
   function draw() {
     const s = load();
     document.querySelectorAll('button, div').forEach(el => {
       const name = tabName(el);
       if (!name || tabName(el.parentElement) === name) return;
-      let badge = el.querySelector('.pity-badge');
-      if (!badge) {
+      if (name === 'Winter') hidePrice(el);
+      if (!el.querySelector('.pity-badge')) {
         if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-        badge = document.createElement('span');
+        const badge = document.createElement('span');
         badge.className = 'pity-badge';
-        badge.style.cssText = 'position:absolute;top:6px;right:8px;z-index:2;pointer-events:none;' +
-          'padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.45);color:#ffd36a;' +
-          'font:700 10px/1.3 monospace';
+        badge.dataset.pack = name;
+        badge.style.cssText = 'position:absolute;right:10px;bottom:10px;z-index:2;pointer-events:none;' +
+          'display:flex;gap:4px;overflow:hidden;padding:2px 8px;border-radius:999px;' +
+          'background:rgba(0,0,0,.35);border:1px solid rgba(255,211,106,.35);color:#ffd36a;' +
+          'font:700 11px/1.4 monospace';
+        badge.innerHTML = '<span>\u2605</span><b style="display:inline-block"></b>';
         el.appendChild(badge);
       }
       const n = s[limits[name]];
-      const text = '\u2605 ' + (typeof n === 'number' ? (limits[name] - n).toLocaleString('en-US') : '\u2014');
-      if (badge.textContent !== text) badge.textContent = text;
+      if (typeof n === 'number') animateTo(name, limits[name] - n);
+      paint(name);
     });
   }
-  setInterval(draw, 500);
+  setInterval(draw, 200);
 })();
