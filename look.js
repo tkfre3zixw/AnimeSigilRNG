@@ -72,7 +72,7 @@ function photo(){
   if(a){for(const e of [a,...a.querySelectorAll('*')]){if(e.tagName==='IMG'&&e.src)return `url("${e.src}")`;const b=getComputedStyle(e).backgroundImage;if(b.includes('url('))return b}}
   return saved?`url("${saved}")`:'';
 }
-const ring=id=>{
+let ring=id=>{
   if(!F[id])return '';
   const u='lk'+Math.random().toString(36).slice(2,8);
   const C={sakura:['#fff0f7','#ff8fc7','#d9468f'],neon:['#35f0ff','#8b5cff','#ff4de3'],demon:['#ffb020','#ff2a1f','#5c0008'],dragon:['#f0fdff','#63b3ff','#2449c9'],artifact:['#fff2b8','#f0b23a','#9a5b0a']}[id];
@@ -121,27 +121,92 @@ function ranks(n){
   +K.map((k,i)=>`<div class="node ${i===r.i?'now':n<k[0]?'no':''}" style="--c:${k[3]}"><i>${k[2]}</i><div><b>${k[1]}</b><small>${k[0]} карт</small></div><span>${i===r.i?'Ты здесь':n>=k[0]?'✓':'🔒'}</span></div>`).join('')+'</div>';
 }
 
+/*SHOP*/
+Object.assign(F,{moon:['#fff,#5a63c9','🌙','#a9b8ff'],leaf:['#e8ffb0,#146b3a','🍃','#4fd06a'],gold:['#fff7c2,#8a4b00','⚔️','#f2b632'],void:['#e0c8ff,#14002e','🌀','#9b4dff'],angel:['#fff,#d9a441','🪽','#ffe9a8']});
+const base=ring;
+ring=id=>{
+  const C={moon:['#ffffff','#a9b8ff','#4b50b8'],leaf:['#eaffb8','#4fd06a','#0f5f33'],gold:['#fff7c2','#f2b632','#8a4b00'],void:['#e6d2ff','#8b3dff','#1b003d'],angel:['#ffffff','#ffe9a8','#d9a441']}[id];
+  if(!C)return base(id);
+  const u='lx'+Math.random().toString(36).slice(2,8),G=`url(#${u})`;
+  const P=(d,f=G,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
+  const both=s=>s+`<g transform="matrix(-1 0 0 1 140 0)">${s}</g>`;
+  const star=(x,y,s,f='#fff')=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 -9L2.2 -2.2L9 0L2.2 2.2L0 9L-2.2 2.2L-9 0L-2.2 -2.2Z" fill="${f}"/>`;
+  const gem=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s})">`+P('M0 -9L7 0L0 9L-7 0Z',f,'stroke="#fff"')+P('M0 -9L0 9L-7 0Z','#ffffff55')+'</g>';
+  const edge='stroke="#fff" stroke-width=".8"';
+  let deco='';
+  if(id==='moon')deco=P('M40 -6C10 0 0 34 20 50C16 28 30 14 56 16C46 12 40 4 40 -6Z',G,edge)+star(112,16,1.2)+star(128,40,.6)+star(100,2,.5)+star(116,122,.9)+star(20,112,.6)+star(70,124,1.1,'#dfe5ff');
+  if(id==='leaf'){const L=(x,y,r,s)=>P('M0 0C8 -11 22 -10 28 0C21 11 8 11 0 0Z',G,`transform="translate(${x} ${y}) rotate(${r}) scale(${s})" stroke="#d9ffb0" stroke-width=".8"`);
+    deco='<rect x="12" y="12" width="116" height="116" rx="35" fill="none" stroke="#4fd06a" stroke-width="2" stroke-dasharray="40 18"/>'+L(27,27,-170,1)+L(27,27,-100,.95)+L(29,25,-135,1.2)+L(113,113,10,1)+L(113,113,80,.95)+L(111,115,45,1.2)+'<circle cx="31" cy="30" r="4.5" fill="#ffe27a"/><circle cx="110" cy="111" r="4.5" fill="#ffe27a"/>';}
+  if(id==='gold')deco=both(P('M64 17C40 16 24 4 22 -16C36 0 50 4 68 6Z',G,edge)+P('M13 40L13 13L40 13L30 22L22 30Z',G,edge)+P('M13 100L13 127L40 127L30 118L22 110Z',G,edge))+'<circle cx="70" cy="12" r="11" fill="#d91e36" stroke="#fff2b8" stroke-width="3"/>'+P('M58 122H82L78 130L70 146L62 130Z',G,edge)+gem(70,124,.8,'#d91e36');
+  if(id==='void')deco=[-28,28].map(a=>`<ellipse cx="70" cy="70" rx="72" ry="24" transform="rotate(${a} 70 70)" fill="none" stroke="#b47bff" stroke-width="1.4" stroke-dasharray="44 130" />`).join('')+'<circle cx="70" cy="14" r="13" fill="#05000d" stroke="#c99bff" stroke-width="3"/><ellipse cx="70" cy="14" rx="24" ry="6" fill="none" stroke="#e6d2ff" stroke-width="1.4"/>'+both(P('M14 92L-2 112L22 106Z',G,edge)+P('M16 48L2 38L18 34Z',G,edge))+star(118,8,.7,'#c99bff')+star(24,4,.5,'#c99bff')+gem(70,124,1.1,'#8b3dff');
+  if(id==='angel')deco='<ellipse cx="70" cy="-1" rx="28" ry="7" fill="none" stroke="#fff2b0" stroke-width="4"/>'+both(P('M19 56C-4 48 -18 28 -20 6C-8 24 6 30 22 32Z',G,'stroke="#d9a441"')+P('M19 74C-2 70 -14 54 -18 36C-6 50 6 54 21 54Z',G,'stroke="#d9a441"')+P('M20 92C2 90 -8 78 -12 64C0 74 10 76 21 74Z',G,'stroke="#d9a441"'))+gem(70,17,1,'#5ab8ff')+star(70,124,1.3,'#fff2b0');
+  return `<span class="fg"><svg viewBox="0 0 140 140"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".5" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient></defs><g style="filter:drop-shadow(0 0 5px ${F[id][2]})"><rect x="17" y="17" width="106" height="106" rx="31" fill="none" stroke="${G}" stroke-width="7"/><rect x="20.5" y="20.5" width="99" height="99" rx="28" fill="none" stroke="#fff" stroke-opacity=".65"/>${deco}</g></svg></span>`;
+};
+const st3=document.createElement('style');
+st3.textContent=`
+html body .sc.lks{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0;background:radial-gradient(120% 50% at 50% 0,color-mix(in srgb,var(--c,#6d4aff) 30%,#0a0b12),#0a0b12)}
+html body .sc.lks>div:last-child{flex:1;min-height:0;display:flex;flex-direction:column}
+.lx-show{position:relative;flex:none;height:clamp(232px,36vh,300px);overflow:hidden;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c) 55%,transparent),#11131f 68%)}
+.lx-rays{position:absolute;left:50%;top:42%;width:520px;height:520px;margin:-260px;border-radius:50%;background:repeating-conic-gradient(#ffffff10 0 7deg,transparent 7deg 22deg);-webkit-mask:radial-gradient(#000,#0000 62%);mask:radial-gradient(#000,#0000 62%);animation:lxr 26s linear infinite}
+.lx-p{position:absolute;bottom:-8px;width:6px;height:6px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);animation:lxp 3.6s linear infinite;opacity:0}
+.lx-show .pic{margin:6px 0 0;flex:none;animation:lxf 3.4s ease-in-out infinite;z-index:2}
+.lx-name{position:relative;margin-top:30px;font-size:22px;font-weight:800;text-shadow:0 2px 10px #000}
+.lx-tier{position:relative;margin-top:5px;padding:3px 14px;border-radius:99px;font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;background:var(--c);color:#0a0b12}
+html body .sc .lx-show>button{position:absolute;top:42%;width:38px;height:38px;margin-top:-19px;border:1px solid #ffffff25;border-radius:50%;background:#0007;color:#fff;font-size:22px;z-index:3}
+.lx-l{left:10px}.lx-r{right:10px}
+.lx-bar{flex:none;display:flex;gap:6px;margin:10px 0}
+html body .sc .lx-bar button{flex:1;height:34px;padding:0;border:0;border-radius:12px;background:#ffffff0d;color:#9aa1b8;font-weight:800;font-size:12px}
+html body .sc .lx-bar button.on{background:#fff;color:#0a0b12}
+.lx-grid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:max-content;gap:9px;padding:2px 2px 14px}
+html body .sc .lx-grid button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:24px 4px 9px;border-radius:20px;border:2px solid #ffffff0d;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 22%,#151826),#151826 75%);color:#fff}
+html body .sc .lx-grid button.on{border-color:var(--c);box-shadow:inset 0 0 16px color-mix(in srgb,var(--c) 55%,transparent)}
+.lx-grid .pic{margin:0}
+.lx-grid b{margin-top:19px;min-height:28px;display:grid;place-items:center;font-size:11px;line-height:14px}
+.lx-grid small{font-size:11px;font-weight:800;color:var(--c)}
+.lx-foot{flex:none;margin:0 -14px;padding:10px 14px calc(env(safe-area-inset-bottom) + 14px);background:#11131f;border-top:1px solid #ffffff14}
+.lx-info{display:flex;justify-content:space-between;margin-bottom:7px;font-size:12px;color:#9aa1b8}
+html body .sc .lx-foot button{width:100%;height:50px;border:0;border-radius:16px;background:linear-gradient(135deg,#6d4aff,#d04dff);color:#fff;font-size:16px;font-weight:800}
+html body .sc .lx-foot button:disabled{background:#252a40;color:#8d93a8}
+@keyframes lxr{to{transform:rotate(360deg)}}
+@keyframes lxf{50%{transform:translateY(-6px)}}
+@keyframes lxp{15%{opacity:1}100%{transform:translateY(-240px);opacity:0}}`;
+document.head.append(st3);
 function shop(){
   const w=screen('Рамки','<div class="lk-gems">💎 …</div>'),body=w.lastElementChild;
-  body.textContent='Загрузка...';
-  const TIER={sakura:'Редкая',neon:'Эпическая',demon:'Легендарная',dragon:'Мифическая',artifact:'Artifact'};
-  let d,sel,sure,busy;
+  w.classList.add('lks');body.textContent='Загрузка...';
+  const TIER={sakura:'Редкая',moon:'Редкая',leaf:'Редкая',neon:'Эпическая',demon:'Легендарная',gold:'Легендарная',dragon:'Мифическая',void:'Мифическая',angel:'Божественная',artifact:'Artifact'};
+  const col=id=>F[id]?.[2]||'#7a819e';
+  let d,sel,tab='all',sure=false,busy=false,y=0;
   const draw=msg=>{
-    const list=[{id:'',name:'Без рамки'},...d.frames.sort((a,b)=>(a.gems??1e6+a.stars)-(b.gems??1e6+b.stars))];
-    const f=list.find(x=>x.id===sel)||list[0];
-    const col=id=>F[id]?.[2]||'#6d7390';
-    const own=!f.id||d.owned.includes(f.id),on=(d.active||'')===f.id;
+    const all=[{id:'',name:'Без рамки'},...d.frames.slice().sort((a,b)=>(a.gems??1e6+a.stars)-(b.gems??1e6+b.stars))];
+    const own=x=>!x.id||d.owned.includes(x.id);
+    const list=all.filter(x=>tab==='all'||(tab==='my'?own(x):tab==='gems'?x.gems:x.stars));
+    const f=all.find(x=>x.id===sel)||all[0],on=(d.active||'')===f.id;
+    const pick=id=>{sel=id;sure=false;window.Telegram?.WebApp?.HapticFeedback?.selectionChanged();draw()};
+    const step=n=>{const i=list.findIndex(x=>x.id===f.id);if(list.length)pick(list[(i+n+list.length)%list.length].id)};
+    y=body.querySelector('.lx-grid')?.scrollTop??y;
+    w.style.setProperty('--c',col(f.id));
     w.querySelector('.lk-gems').textContent='💎 '+d.gems;
-    body.innerHTML=`<div class="lk-stage" style="--c:${col(f.id)}"><div class="lk-name">${f.name}</div><div class="lk-tier">${TIER[f.id]||'Обычная'}</div><div class="lk-err">${msg||''}</div></div><div class="lk-grid">`
-     +list.map(x=>`<button data-id="${x.id}" class="${x.id===f.id?'on':''}" style="--c:${col(x.id)}"><b>${x.name}</b><small>${(d.active||'')===x.id?'✓ Надета':!x.id?'Обычная':d.owned.includes(x.id)?'Куплена':x.gems?'💎 '+x.gems:'⭐ '+x.stars}</small></button>`).join('')
-     +`</div><button class="act" ${busy||on||(!own&&!f.gems)?'disabled':''}>${on?'Уже надета':own?'Надеть':!f.gems?'⭐ '+f.stars+' · скоро':sure?'Нажми ещё раз, чтобы купить':'Купить за 💎 '+f.gems}</button>`;
-    body.querySelector('.lk-stage').prepend(pic(136,f.id));
-    body.querySelectorAll('.lk-grid button').forEach((b,i)=>{b.prepend(pic(72,list[i].id));b.onclick=()=>{sel=b.dataset.id;sure=false;draw();w.scrollTo({top:0,behavior:'smooth'})}});
-    body.querySelector('.act').onclick=async()=>{
-      if(!own&&!sure){sure=true;return draw()}
+    body.innerHTML=`<div class="lx-show" style="--c:${col(f.id)}"><div class="lx-rays"></div>${Array.from({length:10},(_,i)=>`<span class="lx-p" style="left:${6+i*9.5}%;animation-delay:-${(i*7%10)*.36}s"></span>`).join('')}<div class="lx-name">${f.name}</div><div class="lx-tier">${TIER[f.id]||'Обычная'}</div><button class="lx-l">‹</button><button class="lx-r">›</button></div>`
+     +`<div class="lx-bar">${[['all','Все'],['my','Мои'],['gems','💎'],['stars','⭐']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`
+     +`<div class="lx-grid">${list.map(x=>`<button data-id="${x.id}" class="${x.id===f.id?'on':''}" style="--c:${col(x.id)}"><b>${x.name}</b><small>${(d.active||'')===x.id?'✓ Надета':own(x)?'Открыта':x.gems?'💎 '+x.gems:'⭐ '+x.stars}</small></button>`).join('')}</div>`
+     +`<div class="lx-foot"><div class="lx-info"><span>Коллекция: ${d.owned.length}/${d.frames.length}</span><span style="color:#ff8a8a">${msg||''}</span></div><button ${busy||on||(!own(f)&&!f.gems)?'disabled':''}>${busy?'Подожди...':on?'✓ Уже надета':own(f)?'Надеть':!f.gems?'⭐ '+f.stars+' · скоро':sure?'Нажми ещё раз, чтобы купить':'Купить за 💎 '+f.gems}</button></div>`;
+    const show=body.querySelector('.lx-show');
+    show.querySelector('.lx-name').before(pic(112,f.id));
+    show.querySelector('.lx-l').onclick=()=>step(-1);
+    show.querySelector('.lx-r').onclick=()=>step(1);
+    let x0=0;
+    show.ontouchstart=e=>{x0=e.touches[0].clientX};
+    show.ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>45)step(dx<0?1:-1)};
+    body.querySelectorAll('.lx-bar button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;y=0;body.querySelector('.lx-grid').scrollTop=0;draw()});
+    body.querySelectorAll('.lx-grid button').forEach((b,i)=>{b.prepend(pic(58,list[i].id));b.onclick=()=>pick(b.dataset.id)});
+    body.querySelector('.lx-grid').scrollTop=y;
+    body.querySelector('.lx-foot button').onclick=async()=>{
+      const mine=own(f);
+      if(!mine&&!sure){sure=true;return draw()}
       busy=true;draw();
       let err='';
-      try{const r=await api(own?'frame_set':'frame_buy',f.id||null);if(r.ok){d=r;active=r.active;later()}else err=r.error}catch(e){err='Нет связи'}
+      try{const r=await api(mine?'frame_set':'frame_buy',f.id||null);if(r.ok){d=r;active=r.active;later()}else err=r.error}catch(e){err='Нет связи'}
       busy=false;sure=false;draw(err);
     };
   };
