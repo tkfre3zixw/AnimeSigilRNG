@@ -75,9 +75,9 @@
         const badge = document.createElement('span');
         badge.className = 'pity-badge';
         badge.dataset.pack = name;
-        badge.style.cssText = 'position:absolute;right:10px;bottom:10px;z-index:2;pointer-events:none;' +
+        badge.style.cssText = 'position:absolute;right:10px;bottom:10px;z-index:10;pointer-events:none;' +
           'display:flex;gap:4px;overflow:hidden;padding:2px 8px;border-radius:999px;' +
-          'background:rgba(0,0,0,.35);border:1px solid rgba(255,211,106,.35);color:#ffd36a;' +
+          'background:#17130f;border:1px solid rgba(255,211,106,.35);color:#ffd36a;' +
           'font:700 11px/1.4 monospace';
         badge.innerHTML = '<span>\u2605</span><b style="display:inline-block"></b>';
         el.appendChild(badge);
