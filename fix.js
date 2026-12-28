@@ -86,22 +86,55 @@ document.head.append(st);
 
 const all=()=>[...document.querySelectorAll('#pf button')];
 const by=re=>all().find(b=>re.test(b.textContent)&&!b.classList.contains('ed-btn'));
-const items=[
- ['🖼️','Аватарка','Своё фото','#5b3df5',()=>document.querySelector('#pf [data-pf="photo"]')],
- ['🌄','Баннер','Фон профиля','#1f7ae0',()=>document.querySelector('#pf .ed-gear')],
- ['✏️','Ник','Сменить имя','#e0702a',()=>document.querySelector('#pf [data-pf="nick"]')],
- ['📝','О себе','Описание','#1f9d74',()=>document.querySelector('#pf [data-pf="bio"]')],
- ['🃏','Витрина','Выбрать карты','#c23b8a',()=>document.querySelector('#pf [data-pf="favs"]')],
- ['✨','Рамка','Для аватарки','#8b3fd1',()=>document.querySelector('#pf .fr-btn')],
- ['🏆','Титул','Звание в профиле','#b8860b',()=>by(/Титулы/)]
+const st2=document.createElement('style');
+st2.textContent=`
+.em2{position:fixed;inset:0;z-index:99990;overflow-y:auto;background:#0f111a;color:#fff;box-sizing:border-box;padding:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 12px) 14px 24px}
+.em2 *{box-sizing:border-box}
+.em2 header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:18px;font-weight:800}
+.em2 header button{padding:8px 16px;border:0;border-radius:99px;background:#7c5cff;color:#fff;font-weight:800;font-size:13px}
+.em2 .pv{border-radius:20px;overflow:hidden;background:#181b28}
+.em2 .bn{height:84px;background:linear-gradient(120deg,#3b2a78,#16324f) center/cover}
+.em2 .who2{display:flex;align-items:flex-end;gap:12px;margin-top:-30px;padding:0 14px 14px}
+.em2 .av2{width:66px;height:66px;flex:none;border-radius:20px;background:#2a3042 center/cover}
+.em2 .who2 b{font-size:17px;padding-bottom:4px}
+.em2 h4{margin:16px 6px 6px;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#7f86a3}
+.em2 .grp{border-radius:18px;overflow:hidden;background:#181b28}
+.em2 .grp button{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:10px 14px;border:0;border-bottom:1px solid #ffffff0d;background:transparent;color:#fff;text-align:left}
+.em2 .grp button:last-child{border:0}
+.em2 .grp button:active{background:#ffffff0d}
+.em2 svg{width:38px;height:38px;flex:none;padding:9px;border-radius:12px;background:#7c5cff26;color:#b9a8ff;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.em2 span{flex:1;min-width:0;font-size:15px;font-weight:700}
+.em2 small{display:block;font-size:12px;font-weight:500;color:#8d93a8}
+.em2 u{text-decoration:none;font-size:22px;color:#565d7a}`;
+document.head.append(st2);
+const q=s=>document.querySelector('#pf '+s);
+const gearBtn=()=>{const l=all().filter(b=>b.classList.contains('ed-gear'));return l.find(b=>b.textContent.includes('📷'))||l[0]};
+const groups=[
+ ['Внешний вид',[
+  ['Аватарка','Загрузить своё фото','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',()=>q('[data-pf="photo"]')],
+  ['Баннер','Фон в шапке профиля','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 17l5-5 4 4 3-3 6 6"/>',gearBtn],
+  ['Рамка аватарки','Выбрать или купить','<rect x="3" y="3" width="18" height="18" rx="5"/><rect x="8" y="8" width="8" height="8" rx="2"/>',()=>q('.fr-btn')]]],
+ ['О тебе',[
+  ['Ник','Сменить имя','<path d="M4 20h4L19 9l-4-4L4 16z"/>',()=>q('[data-pf="nick"]')],
+  ['О себе','Короткое описание','<path d="M4 6h16M4 12h16M4 18h10"/>',()=>q('[data-pf="bio"]')]]],
+ ['Коллекция',[
+  ['Витрина','Карты на показ','<rect x="8" y="4" width="11" height="15" rx="2"/><path d="M5 7v11a3 3 0 003 3h7"/>',()=>q('[data-pf="favs"]')],
+  ['Титул','Звание под ником','<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 21h8"/>',()=>by(/Титулы/)]]]
 ];
 function menu(){
-  const w=document.createElement('div');w.className='edm';
-  w.innerHTML='<div><hr><h3>Редактировать профиль</h3><div class="edg">'+items.map((x,n)=>`<button data-n="${n}"><i style="--c:${x[3]}">${x[0]}</i><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')+'</div><button class="edx">Закрыть</button></div>';
+  const flat=groups.flatMap(g=>g[1]);let n=0;
+  const w=document.createElement('div');w.className='em2';
+  w.innerHTML='<header>Мой профиль<button class="ok">Готово</button></header><div class="pv"><div class="bn"></div><div class="who2"><div class="av2"></div><b></b></div></div>'
+   +groups.map(g=>`<h4>${g[0]}</h4><div class="grp">`+g[1].map(x=>`<button data-n="${n++}"><svg viewBox="0 0 24 24">${x[2]}</svg><span>${x[0]}<small>${x[1]}</small></span><u>›</u></button>`).join('')+'</div>').join('');
+  const a=q('.pf-ava');
+  if(a){const img=a.tagName==='IMG'?a:a.querySelector('img');w.querySelector('.av2').style.backgroundImage=img?`url("${img.src}")`:getComputedStyle(a).backgroundImage}
+  const ban=q('.so-ban');
+  if(ban){const img=ban.querySelector('img'),bg=img?`url("${img.src}")`:getComputedStyle(ban).backgroundImage;if(bg!=='none')w.querySelector('.bn').style.backgroundImage=bg}
+  w.querySelector('.who2 b').textContent=q('.pf-name b')?.textContent||'';
   w.onclick=e=>{
-    if(e.target===w||e.target.closest('.edx'))return w.remove();
+    if(e.target.closest('.ok'))return w.remove();
     const b=e.target.closest('[data-n]');if(!b)return;
-    const t=items[b.dataset.n][4]();
+    const t=flat[b.dataset.n][3]();
     if(!t){b.querySelector('small').textContent='Открой профиль заново';return}
     w.remove();t.click();
   };
@@ -109,7 +142,7 @@ function menu(){
 }
 
 function paint(){
-  const gear=by(/Баннер/);if(gear){gear.classList.add('ed-gear');gear.style.setProperty('display','none','important')}
+  all().filter(b=>/Баннер/.test(b.textContent)&&!b.classList.contains('ed-btn')).forEach(b=>{b.classList.add('ed-gear');b.style.setProperty('display','none','important')});
   const hero=document.querySelector('#pf .pf-hero'),mine=document.querySelector('#pf [data-pf="photo"]');
   let b=document.querySelector('#pf .ed-btn');
   if(!mine){b?.remove()}
