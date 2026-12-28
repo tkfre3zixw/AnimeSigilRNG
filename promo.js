@@ -2,77 +2,65 @@
 const tg=window.Telegram&&Telegram.WebApp;if(!tg||!tg.initData)return;
 const api=m=>fetch('https://mfkahnqikxdvjqlqgqiw.supabase.co/functions/v1/smart-action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,promo:m})}).then(r=>r.json());
 document.head.insertAdjacentHTML('beforeend',`<style>
-.pr-bn{display:flex;align-items:center;gap:10px;box-sizing:border-box;width:calc(100% - 24px);margin:8px auto 0;padding:6px 10px 6px 6px;border:1px solid #ff4d6d80;border-radius:16px;background:linear-gradient(100deg,#4a0717,#1d0a12 60%,#3a1a08);color:#fff;text-align:left;font-family:inherit;box-shadow:0 0 16px #e0123f40;position:relative;overflow:hidden;flex:0 0 auto}
-.pr-bn img{width:32px;height:46px;object-fit:cover;border-radius:6px}
-.pr-bn span{flex:1;min-width:0}.pr-bn b{display:block;font-size:14px}.pr-bn small{font-size:11px;color:#ffb3c1}
-.pr-bn em{font-style:normal;font-weight:900;font-size:13px;color:#2a1500;background:linear-gradient(#ffe38a,#ffb52e);border-radius:11px;padding:7px 10px;white-space:nowrap}
-.pr-bn:after,.pr-art:after{content:'';position:absolute;top:0;bottom:0;width:35%;left:-60%;background:linear-gradient(100deg,transparent,#fff4,transparent);animation:prS 3.5s infinite}
-.pr-w{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;padding:14px 18px 18px;color:#fff;text-align:center;background:radial-gradient(circle at 50% 38%,#6b0a22 0,#1c060d 48%,#08070b 100%);animation:prIn .25s}
-.pr-x{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;border:1px solid #fff3;background:#0006;color:#fff;font-size:16px;z-index:2}
-.pr-tag{font-size:11px;font-weight:900;letter-spacing:2px;color:#ffd36b;border:1px solid #ffd36b66;border-radius:20px;padding:4px 12px}
-.pr-w h2{margin:8px 0 0;font-size:27px}
-.pr-stage{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;margin:12px 0;container-type:size}
-.pr-art{position:relative;overflow:hidden;width:min(100cqw,66cqh);aspect-ratio:2/3;border-radius:18px;box-shadow:0 0 40px #ff2a55aa;animation:prF 3s ease-in-out infinite}
-.pr-art img{width:100%;height:100%;object-fit:cover;display:block}
-.pr-title{font-weight:900;font-size:17px;background:linear-gradient(90deg,#ff5f6d,#ffc371,#7dffb0,#5ec8ff,#c77dff,#ff5f6d);background-size:200%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:prR 4s linear infinite}
-.pr-sub{font-size:11px;color:#b99aa3;margin-bottom:2px}
-.pr-time{display:flex;gap:8px;margin:10px 0}.pr-time div{width:58px;padding:6px 0;border-radius:12px;background:#ffffff12;font-size:19px;font-weight:900}.pr-time small{display:block;font-size:10px;font-weight:500;color:#b99aa3}
-.pr-buy{width:100%;max-width:340px;border:0;border-radius:16px;padding:15px;font-size:17px;font-weight:900;color:#2a1500;background:linear-gradient(#ffe38a,#ffae22);box-shadow:0 4px 0 #a65f00,0 8px 24px #ffae2255;font-family:inherit}
-@keyframes prS{60%,100%{left:130%}}@keyframes prF{50%{transform:translateY(-6px)}}@keyframes prR{to{background-position:200%}}@keyframes prIn{from{opacity:0}}
+.rg-i{position:fixed;z-index:50;width:54px;padding:0;border:0;background:none;color:#fff;font-family:inherit;display:none}
+.rg-i i{display:block;width:44px;height:64px;margin:0 auto;border-radius:8px;overflow:hidden;border:1.5px solid #ffcf6b;box-shadow:0 0 12px #ff2a5588;transform:rotate(5deg)}
+.rg-i img{width:100%;height:100%;object-fit:cover}
+.rg-i small{display:block;margin-top:5px;font-size:10px;font-weight:800;color:#ffcf6b}
+.rg{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;box-sizing:border-box;padding:16px 20px 14px;color:#fff;text-align:center;background:radial-gradient(ellipse 90% 55% at 50% 42%,#7a0c28,#22060e 60%,#09070a);animation:rgIn .25s}
+.rg-x{position:absolute;top:12px;right:12px;z-index:3;width:30px;height:30px;border:0;border-radius:50%;background:#ffffff18;color:#fff}
+.rg-k{font-size:10px;font-weight:800;letter-spacing:3px;color:#ffcf6b}
+.rg h2{margin:2px 0 0;font:700 30px Georgia,serif}
+.rg-st{flex:1;min-height:0;align-self:stretch;display:flex;align-items:center;justify-content:center;container-type:size;perspective:900px;touch-action:none;user-select:none;cursor:grab;margin:6px 0}
+.rg-f{width:min(80cqw,62cqh);aspect-ratio:2/3;animation:rgF 4s ease-in-out infinite}
+.rg-c{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.rg-s{position:absolute;inset:0;border-radius:16px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 50px #ff2a5599,0 18px 30px #000a}
+.rg-s img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.rg-g{position:absolute;inset:0;mix-blend-mode:soft-light;background:linear-gradient(115deg,transparent 25%,#fff 45%,#7df 52%,#f7d 59%,transparent 75%);background-size:260% 100%}
+.rg-b{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;font-size:60px;color:#ffcf6b;background:radial-gradient(#5a0a1e,#1c0409);border:2px solid #ffcf6b;box-sizing:border-box}
+.rg-p{font-size:12px;color:#c9a9b1}
+.rg-n{margin:5px 0 14px;font-size:16px;font-weight:800}
+.rg-n span{background:linear-gradient(90deg,#ff6b7d,#ffd36b,#7dffb0,#5ec8ff,#d18cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rg-buy{width:100%;max-width:340px;border:0;border-radius:30px;padding:15px;font:900 17px inherit;font-family:inherit;color:#fff;background:linear-gradient(90deg,#e0123f,#ff5a36);box-shadow:0 6px 24px #e0123f88}
+.rg-t{margin-top:9px;font-size:11px;color:#8f7880}
+@keyframes rgIn{from{opacity:0}}@keyframes rgF{50%{transform:translateY(-7px)}}
 </style>`);
 api('info').then(o=>{
-if(!o.card||!o.active||o.bought)return;
+if(!o.card||!o.active)return;
 const img='cards/'+o.card.split('/').map(encodeURIComponent).join('/');
-const left=()=>{const s=Math.max(0,Math.floor((new Date(o.ends)-Date.now())/1000));return [Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60]};
+const left=()=>{const s=Math.max(0,Math.floor((new Date(o.ends)-Date.now())/1000));return [Math.floor(s/86400),[Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,'0')).join(':')]};
 const open=()=>{
-if(!document.getElementById('pm-css'))document.head.insertAdjacentHTML('beforeend',`<style id="pm-css">
-.pm-bg{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:#000a;animation:prIn .2s}
-.pm{width:100%;max-width:420px;box-sizing:border-box;padding:12px 16px 16px;border-radius:24px 24px 0 0;border-top:1px solid #ff4d6d66;background:linear-gradient(#240a12,#0e0c11 65%);color:#fff;animation:pmUp .25s ease-out}
-.pm-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.pm-head b{display:block;font-size:19px}.pm-head small{color:#ff9db0;font-size:12px}
-.pm-x{width:30px;height:30px;border:0;border-radius:50%;background:#ffffff14;color:#fff;flex:0 0 auto}
-.pm-stage{height:min(40vh,300px);display:flex;align-items:center;justify-content:center;perspective:900px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;margin:8px 0 4px}
-.pm-card{position:relative;height:88%;aspect-ratio:2/3;transform-style:preserve-3d;will-change:transform}
-.pm-face{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 24px #ff2a5577}
-.pm-face img{width:100%;height:100%;object-fit:cover;pointer-events:none}
-.pm-back{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;font-size:54px;color:#ffd36b;border:2px solid #ffd36b88;box-sizing:border-box;background:repeating-linear-gradient(45deg,#3b0713 0 10px,#2a050d 10px 20px)}
-.pm-hint{text-align:center;font-size:11px;color:#8f7d84}
-.pm-gift{display:flex;justify-content:space-between;align-items:center;margin:10px 0;padding:9px 12px;border-radius:12px;background:#ffffff0d;font-size:12px;color:#b99aa3}
-.pm-gift .pr-title{font-size:14px}
-.pm-buy{width:100%;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:900;font-family:inherit;color:#2a1500;background:linear-gradient(#ffe38a,#ffae22)}
-@keyframes pmUp{from{transform:translateY(100%)}}
-</style>`);
-const w=document.createElement('div');w.className='pm-bg';
-w.innerHTML=`<div class="pm"><div class="pm-head"><div><b>Rias Gremory</b><small></small></div><button class="pm-x">✕</button></div><div class="pm-stage"><div class="pm-card"><div class="pm-face"><img src="${img}" draggable="false"></div><div class="pm-face pm-back">✦</div></div></div><div class="pm-hint">Крутите пальцем · щипком приближайте</div><div class="pm-gift"><span>Титул в подарок</span><span class="pr-title">«Избранник Риас»</span></div><button class="pm-buy">Купить за ⭐ ${o.stars}</button></div>`;
-const q=c=>w.querySelector(c),st=q('.pm-stage'),card=q('.pm-card');
-const tick=()=>{const t=left();q('.pm-head small').textContent=`Artifact · до конца ${t[0]} д ${t.slice(1).map(v=>String(v).padStart(2,'0')).join(':')}`};
+const w=document.createElement('div');w.className='rg';
+w.innerHTML=`<button class="rg-x">✕</button><div class="rg-k">ЕДИНСТВЕННЫЙ ARTIFACT</div><h2>Rias Gremory</h2><div class="rg-st"><div class="rg-f"><div class="rg-c"><div class="rg-s"><img src="${img}" draggable="false"><div class="rg-g"></div></div><div class="rg-s rg-b">✦</div></div></div></div><div class="rg-p">В подарок титул. Вот так он будет выглядеть:</div><div class="rg-n"><b></b> <span>«Избранник Риас»</span></div><button class="rg-buy">Забрать за ⭐ ${o.stars}</button><div class="rg-t"></div>`;
+const q=c=>w.querySelector(c),st=q('.rg-st'),f=q('.rg-f'),card=q('.rg-c'),glare=q('.rg-g');
+q('.rg-n b').textContent=(tg.initDataUnsafe.user||{}).first_name||'Вы';
+const tick=()=>{const t=left();q('.rg-t').textContent=`Зимнее предложение · ещё ${t[0]} д ${t[1]}`};
 tick();const timer=setInterval(tick,1000);
 let rx=0,ry=0,s=1,x=0,y=0,d=0,moved=0,tap=0;const pts=new Map();
 const lim=(v,m)=>Math.max(-m,Math.min(m,v));
-const draw=()=>{x=lim(x,card.offsetWidth*(s-1)/2);y=lim(y,card.offsetHeight*(s-1)/2);card.style.transform=`translate(${x}px,${y}px) scale(${s}) rotateX(${rx}deg) rotateY(${ry}deg)`};
-const zoom=v=>{s=Math.max(1,Math.min(3,v));draw()};
+const draw=()=>{x=lim(x,card.offsetWidth*(s-1)/2);y=lim(y,card.offsetHeight*(s-1)/2);card.style.transform=`translate(${x}px,${y}px) scale(${s}) rotateX(${rx}deg) rotateY(${ry}deg)`;glare.style.backgroundPosition=`${50+ry*1.5+rx}% 0`};
+const zoom=v=>{s=Math.max(1,Math.min(3,v));f.style.animation=s>1?'none':'';draw()};
+draw();
 st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);if(!pts.size)moved=0;pts.set(e.pointerId,[e.clientX,e.clientY]);d=0;card.style.transition=''};
 st.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
 if(pts.size>1){const [a,b]=[...pts.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d)zoom(s*n/d);d=n;return}
 if(s>1.05){x+=dx;y+=dy}else{ry+=dx*.7;rx=lim(rx-dy*.4,30)}draw()};
 st.onpointerup=st.onpointercancel=e=>{pts.delete(e.pointerId);d=0;if(e.type!=='pointerup'||pts.size||moved>8)return;
-if(Date.now()-tap<300){card.style.transition='transform .3s';if(s>1||rx||ry){rx=ry=x=y=0;s=1}else s=2.2;draw();tap=0}else tap=Date.now()};
+if(Date.now()-tap<300){card.style.transition='transform .3s';if(s>1||rx||ry){rx=ry=x=y=0;zoom(1)}else zoom(2.2);tap=0}else tap=Date.now()};
 st.onwheel=e=>{e.preventDefault();zoom(s*(e.deltaY<0?1.15:.87))};
 const swipes=tg.isVerticalSwipesEnabled;if(swipes&&tg.disableVerticalSwipes)tg.disableVerticalSwipes();
-const close=()=>{clearInterval(timer);w.remove();if(swipes&&tg.enableVerticalSwipes)tg.enableVerticalSwipes()};
-q('.pm-x').onclick=close;w.onclick=e=>{if(e.target===w)close()};
-q('.pm-buy').onclick=()=>api('buy').then(j=>{if(!j.link)return tg.showAlert(j.error||'Ошибка оплаты');
-tg.openInvoice(j.link,r=>{if(r==='paid'){tg.showAlert('Карта и титул твои!');setTimeout(()=>location.reload(),3000)}})});
+q('.rg-x').onclick=()=>{clearInterval(timer);w.remove();if(swipes&&tg.enableVerticalSwipes)tg.enableVerticalSwipes()};
+q('.rg-buy').onclick=()=>api('buy').then(j=>{if(!j.link)return tg.showAlert(j.error||'Ошибка оплаты');
+tg.openInvoice(j.link,r=>{if(r==='paid'){tg.showAlert('Риас теперь ваша!');setTimeout(()=>location.reload(),3000)}})});
 document.body.appendChild(w)};
-const bn=document.createElement('button');bn.className='pr-bn';bn.onclick=open;
-bn.innerHTML=`<img src="${img}"><span><b>Rias Gremory + титул</b><small></small></span><em>⭐ ${o.stars}</em>`;
+const ic=document.createElement('button');ic.className='rg-i';ic.onclick=open;
+ic.innerHTML=`<i><img src="${img}"></i><small></small>`;
+document.body.appendChild(ic);
 const place=()=>{
-const t=left();bn.querySelector('small').textContent=`Акция · осталось ${t[0]} д ${t[1]} ч`;
-const row=[...document.querySelectorAll('body div')].find(n=>{const s=n.textContent;if(!/classic/i.test(s)||!/winter/i.test(s)||s.length>120)return false;const r=n.getBoundingClientRect();return r.width>200&&r.height>30&&r.height<140});
+ic.querySelector('small').textContent=left()[0]+' дн';
+const row=[...document.querySelectorAll('body div')].find(n=>{const t=n.textContent;if(!/classic/i.test(t)||!/winter/i.test(t)||t.length>120)return false;const r=n.getBoundingClientRect();return r.width>200&&r.height>30&&r.height<140});
 let show=false;
 if(row){const r=row.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/4,r.top+r.height/2);show=!!h&&row.contains(h);
-bn.style.cssText=`position:fixed;margin:0;z-index:50;left:${r.left}px;width:${r.width}px;top:${r.bottom+8}px`}
-bn.style.display=show?'flex':'none';
-if(!bn.isConnected)document.body.appendChild(bn)};
-place();setInterval(place,700)}).catch(()=>{});
+ic.style.left=(r.right-58)+'px';ic.style.top=(r.bottom+14)+'px'}
+ic.style.display=show?'block':'none'};
+place();setInterval(place,500)}).catch(()=>{});
 })();
