@@ -705,6 +705,13 @@ input{font:inherit;color:inherit;outline:none}
   <button data-act="tab" data-v="market"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"></path><path d="M9 8a3 3 0 016 0"></path></svg>Market</button>
 </nav>
 <style id="fix-hero">#modal .sheet:has(.iv-nav) .m-hero{flex:none!important;height:calc(100dvh - 310px)!important;min-height:calc(100dvh - 310px)!important}</style>
+<style id="big-card">
+#modal .sheet:has(.iv-nav) .m-hero{flex:none!important;height:calc(100dvh - 90px)!important;min-height:calc(100dvh - 90px)!important}
+#modal .sheet:has(.iv-nav) .m-tilt{width:min(90vw,calc((100dvh - 110px)*.667))!important}
+</style>
+<script>
+new MutationObserver(()=>{document.querySelectorAll('#modalCard .m-hero *').forEach(e=>{if(!e.children.length&&e.textContent.trim().startsWith('\u041A\u0440\u0443\u0442\u0438'))e.style.display='none'})}).observe(document.documentElement,{childList:true,subtree:true});
+</script>
 <div id="modal" class=""><div class="backdrop" id="modalBackdrop" data-act="close"></div><div class="sheet" id="modalCard"></div></div>
 <div id="toast"></div>
 </div>
