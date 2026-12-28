@@ -28,7 +28,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .wn-buy:after{content:'';position:absolute;top:0;bottom:0;left:-40%;width:25%;transform:skewX(-20deg);background:#ffffffaa;filter:blur(6px);animation:wnShine 2.8s infinite}
 .wn-buy:active{transform:translateY(3px);box-shadow:0 1px 0 #9c5a08}
 .wn-tm{margin-top:12px;font-size:11px;color:#b3969f}.wn-tm b{color:#ffd98a;font-variant-numeric:tabular-nums}
-@keyframes wnGlow{50%{box-shadow:0 0 18px #ffb84d66}}@keyframes wnIn{from{opacity:0}}@keyframes wnSnow{to{transform:translate(30px,105vh)}}@keyframes wnSpin{to{transform:rotate(360deg)}}@keyframes wnFloat{50%{transform:translateY(-8px)}}@keyframes wnHue{to{background-position:200%}}@keyframes wnShine{55%,100%{left:130%}}
+/*wn-mini*/.wn-p{flex-direction:column;justify-content:center;gap:3px;width:52px;height:auto;padding:5px 0;border-radius:14px}.wn-p img{width:38px;height:38px}.wn-p small{border:0;padding:0;font-size:10px}@keyframes wnGlow{50%{box-shadow:0 0 18px #ffb84d66}}@keyframes wnIn{from{opacity:0}}@keyframes wnSnow{to{transform:translate(30px,105vh)}}@keyframes wnSpin{to{transform:rotate(360deg)}}@keyframes wnFloat{50%{transform:translateY(-8px)}}@keyframes wnHue{to{background-position:200%}}@keyframes wnShine{55%,100%{left:130%}}
 </style>`);
 api('info').then(o=>{
 if(!o.card||!o.active)return;
@@ -60,14 +60,14 @@ q('.wn-buy').onclick=()=>api('buy').then(j=>{if(!j.link)return tg.showAlert(j.er
 tg.openInvoice(j.link,r=>{if(r==='paid'){tg.showAlert('Риас теперь ваша!');setTimeout(()=>location.reload(),3000)}})});
 document.body.appendChild(w)};
 const p=document.createElement('button');p.className='wn-p';p.onclick=open;
-p.innerHTML=`<img src="${img}"><b>Зимняя Риас</b><small></small>`;
+p.innerHTML=`<img src="${img}"><small></small>`;
 document.body.appendChild(p);
 const place=()=>{
 p.querySelector('small').textContent=left()[0]+' дн';
 const row=[...document.querySelectorAll('body div')].find(n=>{const t=n.textContent;if(!/classic/i.test(t)||!/winter/i.test(t)||t.length>120)return false;const r=n.getBoundingClientRect();return r.width>200&&r.height>30&&r.height<140});
 let show=false;
 if(row){const r=row.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/4,r.top+r.height/2);show=!!h&&row.contains(h);
-p.style.left=(r.left+r.width/2)+'px';p.style.top=(r.bottom+14)+'px'}
+p.style.left=(r.right-26)+'px';p.style.top=(r.bottom+14)+'px'}
 p.style.display=show?'flex':'none'};
 place();setInterval(place,500)}).catch(()=>{});
 })();
