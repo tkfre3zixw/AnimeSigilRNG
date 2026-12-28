@@ -25,7 +25,7 @@ const which=e=>{const t=e.textContent.toLowerCase();if(t.length>40||!/\d+\s*\/\s
 setInterval(()=>{
 const groups=new Map();
 document.querySelectorAll('div,button').forEach(e=>{
-if(e.closest('.rr'))return;const r=which(e);if(!r||which(e.parentElement))return;
+if(e.closest('.rr,[data-view="inventory"]'))return;const r=which(e);if(!r||which(e.parentElement))return;
 if(!groups.has(e.parentElement))groups.set(e.parentElement,[]);groups.get(e.parentElement).push([r,e])});
 groups.forEach((list,grid)=>{
 if(list.length<4)return;
