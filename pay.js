@@ -23,14 +23,14 @@ if(!foot)return;
 let box=sc.querySelector('.pay-box');
 const own=f&&(data.owned||[]).some(o=>(o.frame||o.id||o)===f.id);
 const have=data.gems||0,key=f&&!own?f.id+':'+have:'';
-if(box&&box.dataset.k===key&&box.parentElement===foot.parentElement)return;
+const main=[...sc.querySelectorAll('button')].filter(b=>/Купить|Надеть|надета/.test(b.textContent)).pop();if(box&&box.dataset.k===key&&(main?box.previousElementSibling===main:box.parentElement===foot.parentElement))return;
 if(box)box.remove();
-box=document.createElement('div');box.className='pay-box';box.dataset.k=key;box.style.cssText='display:flex;gap:8px;margin-top:8px';
+box=document.createElement('div');box.className='pay-box';box.dataset.k=key;box.style.cssText='display:flex;gap:8px;margin-top:8px;width:100%;flex:0 0 100%;grid-column:1/-1';
 if(key){const add=(text,mix)=>{const b=document.createElement('button');b.textContent=text;
-b.style.cssText='flex:1;border:0;border-radius:14px;padding:13px 6px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff5a36,#ff8a3d)';
+b.style.cssText='flex:1 1 0;min-width:0;white-space:nowrap;font-size:15px;border:0;border-radius:14px;padding:12px 4px;font-weight:800;color:#fff;background:linear-gradient(135deg,#ff5a36,#ff8a3d)';
 b.onclick=()=>buy(f.id,mix);box.appendChild(b)};
 add('⭐ '+Math.ceil(f.gems/5),false);
 if(have>0&&have<f.gems)add('💎 '+have+' + ⭐ '+Math.ceil((f.gems-have)/5),true)}
-foot.parentElement.appendChild(box);
+if(main)main.after(box);else foot.parentElement.appendChild(box);
 },400);
 })();
