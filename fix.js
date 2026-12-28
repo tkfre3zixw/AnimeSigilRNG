@@ -55,3 +55,41 @@ function mark(){
 new MutationObserver(mark).observe(document.body,{childList:true,subtree:true});
 setInterval(mark,500);
 })();
+
+/*EDIT*/
+(()=>{
+const st=document.createElement('style');
+st.textContent=`
+html body #pf .pf-hero{position:relative}
+html body #pf .pf-hero button.fr-btn{position:absolute!important;left:12px!important;top:12px!important;width:auto!important;height:34px!important;margin:0!important;padding:0 14px!important;border-radius:99px!important;background:#0b0d16cc!important;border:1px solid #ffffff30!important;font-size:12px!important;z-index:5;flex:none!important}
+html body #pf .pf-ava,html body #pf .pf-ava img{border-radius:24px!important}
+html body .frw{background:radial-gradient(circle at 50% 0,#33215e,#0d0f18 55%)!important}
+.frw h3{margin:0 0 16px;font-size:22px}
+.frp{width:128px;height:128px;margin:14px auto 26px;border-radius:36px;background:#2a3042 center/cover}
+.frw .frc{border:1px solid #ffffff14;border-radius:22px!important;background:#171a29cc!important}
+.frw .frc i{width:76px!important;height:76px!important;border-radius:24px!important;background:#2a3042 center/cover}
+.frw .frg button{background:linear-gradient(135deg,#5b3df5,#a14dff)}
+.frw .frg button:disabled{background:#262b40}
+.frw>button{background:#23273a!important}`;
+document.head.append(st);
+const F={sakura:['#ff8fc7','#ffe0f0'],neon:['#35f0ff','#8b5cff'],demon:['#ff3b1f','#ffb020'],dragon:['#5ab8ff','#ffffff'],artifact:['#ff2b3f','#ffd75e']};
+function photo(){
+  const a=document.querySelector('#pf .pf-ava');if(!a)return '';
+  const img=a.tagName==='IMG'?a:a.querySelector('img');
+  if(img)return `url("${img.src}")`;
+  const bg=getComputedStyle(a).backgroundImage;return bg==='none'?'':bg;
+}
+function preview(){
+  const b=document.querySelector('#pf button.fr-btn');
+  if(b&&b.textContent!=='✨ Оформление')b.textContent='✨ Оформление';
+  const w=document.querySelector('.frw'),title=w&&w.querySelector('h3');if(!title)return;
+  if(title.textContent!=='Оформление')title.textContent='Оформление';
+  let p=w.querySelector('.frp');
+  const url=photo();
+  if(!p){p=document.createElement('div');p.className='frp';title.after(p);if(url){p.style.backgroundImage=url;w.querySelectorAll('.frc i').forEach(i=>i.style.backgroundImage=url)}}
+  const f=F[document.querySelector('#pf .pf-ava')?.dataset.fr];
+  p.style.boxShadow=f?`0 0 0 4px ${f[0]},0 0 0 9px ${f[1]},0 0 32px 12px ${f[0]}`:'none';
+}
+new MutationObserver(preview).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-fr']});
+preview();
+})();
