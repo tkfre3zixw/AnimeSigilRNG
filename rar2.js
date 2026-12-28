@@ -18,13 +18,18 @@ s.textContent=`
 .rr-bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--c),#fff)}
 .rr-info{font-size:11px;color:#8f98b3}
 .rr-legendary:after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-90px;transform:skewX(-20deg);background:linear-gradient(90deg,transparent,#ffe7a055,transparent);animation:rrs 3s infinite}
+.rr-epic:after,.rr-artifact:after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-90px;transform:skewX(-20deg);pointer-events:none}
+.rr-epic:after{background:linear-gradient(90deg,transparent,#d9a8ff30,transparent);animation:rrs 5s infinite}
+.rr-artifact:after{background:linear-gradient(90deg,transparent,#ff8a9566,transparent);animation:rrs 2s infinite}
+.rr-row.rr-artifact{animation:rrp 2s ease-in-out infinite}
+@keyframes rrp{0%,100%{box-shadow:inset 3px 0 0 var(--c),0 0 4px #ff2b3f40}50%{box-shadow:inset 3px 0 0 var(--c),0 0 16px #ff2b3fb0}}
 @keyframes rrs{60%,100%{left:120%}}`;
 document.head.appendChild(s);
 const gem=(c,lock)=>`<svg class="rr-gem" viewBox="0 0 50 56"><path d="M25 1L48 15V41L25 55L2 41V15Z" fill="${c}"/><path d="M25 1L48 15L36 21L25 14L14 21L2 15Z" fill="#fff" opacity=".55"/><path d="M2 15L14 21V35L2 41Z" fill="#fff" opacity=".2"/><path d="M48 15L36 21V35L48 41Z" fill="#000" opacity=".2"/><path d="M2 41L14 35L25 42L36 35L48 41L25 55Z" fill="#000" opacity=".35"/><path d="M25 14L36 21V35L25 42L14 35V21Z" fill="#fff" opacity=".18"/>${lock?'<path d="M18 26H32V37H18ZM21 26V22a4 4 0 0 1 8 0V26" fill="#fff" stroke="#fff" stroke-width="2"/>':'<path d="M25 19L27.5 25.5L34 28L27.5 30.5L25 37L22.5 30.5L16 28L22.5 25.5Z" fill="#fff"/>'}</svg>`;
 const which=e=>{const t=e.textContent.toLowerCase();if(t.length>40||!/\d+\s*\/\s*\d+|скоро/.test(t))return null;const f=R.filter(r=>t.includes(r[0]));return f.length===1?f[0]:null};
 setInterval(()=>{
 const groups=new Map();
-document.querySelectorAll('div,button').forEach(e=>{
+document.querySelectorAll('#pf div,#pf button').forEach(e=>{
 if(e.closest('.rr'))return;const r=which(e);if(!r||which(e.parentElement))return;
 if(!groups.has(e.parentElement))groups.set(e.parentElement,[]);groups.get(e.parentElement).push([r,e])});
 groups.forEach((list,grid)=>{
