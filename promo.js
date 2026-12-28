@@ -62,14 +62,14 @@ document.body.appendChild(w)};
 const p=document.createElement('button');p.className='wn-p';p.onclick=open;
 p.innerHTML=`<img src="${img}"><small></small>`;
 p.onclick=e=>{e.stopPropagation();open()};
+let seenAt=0;
+p.style.cssText='position:fixed;display:none;left:auto;right:8px;transform:none;z-index:40';
+document.body.appendChild(p);
 const place=()=>{
 p.querySelector('small').textContent=left()[0]+' дн';
-if(p.isConnected)return;
-const row=[...document.querySelectorAll('body div')].find(n=>{const t=n.textContent;if(!/classic/i.test(t)||!/winter/i.test(t)||t.length>120)return false;const r=n.getBoundingClientRect();return r.width>200&&r.height>30&&r.height<140});
-if(!row)return;
-if(getComputedStyle(row).position==='static')row.style.position='relative';
-row.style.overflow='visible';
-p.style.cssText='position:absolute;display:flex;right:0;left:auto;top:calc(100% + 14px);transform:none;z-index:5';
-row.appendChild(p)};
-place();setInterval(place,500)}).catch(()=>{});
+const st=document.getElementById('stage'),r=st&&st.getBoundingClientRect();
+if(r&&r.width&&r.height){const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+if(e&&st.contains(e)){seenAt=Date.now();p.style.top=Math.round(r.top)+'px'}}
+p.style.display=Date.now()-seenAt<300?'flex':'none'};
+place();setInterval(place,100)}).catch(()=>{});
 })();
