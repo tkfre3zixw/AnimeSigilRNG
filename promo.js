@@ -62,14 +62,11 @@ document.body.appendChild(w)};
 const p=document.createElement('button');p.className='wn-p';p.onclick=open;
 p.innerHTML=`<img src="${img}"><small></small>`;
 p.onclick=e=>{e.stopPropagation();open()};
-let seenAt=0;
-p.style.cssText='position:fixed;display:none;left:auto;right:8px;transform:none;z-index:40';
-document.body.appendChild(p);
+p.className='wn-card';
+p.innerHTML=`<img src="${img}"><span><b>Rias Gremory</b>Артефакт + титул<small></small></span><em>⭐ ${o.stars}</em>`;
 const place=()=>{
-p.querySelector('small').textContent=left()[0]+' дн';
-const st=document.getElementById('stage'),r=st&&st.getBoundingClientRect();
-if(r&&r.width&&r.height){const e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
-if(e&&st.contains(e)){seenAt=Date.now();p.style.top=Math.round(r.top)+'px'}}
-p.style.display=Date.now()-seenAt<300?'flex':'none'};
-place();setInterval(place,100)}).catch(()=>{});
+p.querySelector('small').textContent='Осталось '+left()[0]+' дн';
+const box=document.getElementById('shopPromo');
+if(box&&!p.isConnected)box.appendChild(p)};
+place();setInterval(place,500)}).catch(()=>{});
 })();
