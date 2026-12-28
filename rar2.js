@@ -1,5 +1,5 @@
 (()=>{
-const R=[['common','Common','#a9b4c8','68,995%'],['rare','Rare','#3f8cff','30%'],['epic','Epic','#b45cff','1%'],['legendary','Legendary','#ffb21e','0,005%'],['mythic','Mythic','#ff5fa8',''],['artifact','Artifact','#ff2b3f','']];
+const R=[['common','Common','#a9b4c8','68,9945%'],['rare','Rare','#3f8cff','30%'],['epic','Epic','#b45cff','1%'],['legendary','Legendary','#ffb21e','0,005%'],['mythic','Mythic','#ff5fa8',''],['artifact','Artifact','#ff2b3f','0,0005%']];
 const s=document.createElement('style');
 s.textContent=`
 .rr{display:flex;flex-direction:column;gap:8px;width:100%;grid-column:1/-1}

@@ -485,7 +485,7 @@ input{font:inherit;color:inherit;outline:none}
 @supports (width:1cqw){.tilt{width:min(88cqw,calc(88cqh*.667))}}
 .sheet .m-tilt{width:min(84vw,390px,calc((100dvh - 290px)*.667))}
 #modal .sheet:has(.iv-nav) .m-tilt{width:min(84vw,390px,calc((100dvh - 350px)*.667))}
-</style></head>
+</style><style>.tile.r-artifact,.od-card.r-artifact{box-shadow:inset 0 0 0 2px #ff2b3f,0 0 22px #ff2b3f99;animation:art-glow 2s ease-in-out infinite}@keyframes art-glow{50%{box-shadow:inset 0 0 0 2px #ffd75e,0 0 32px #ff2b3f}}</style></head>
 <body>
 <!--LOADER-->
 <script id="ld-once">try{if(sessionStorage.getItem("ldShown"))document.documentElement.classList.add("ld-seen");else sessionStorage.setItem("ldShown","1")}catch(e){}</script><style>html.ld-seen #ld{display:none!important}</style>
@@ -562,7 +562,7 @@ input{font:inherit;color:inherit;outline:none}
  };
  addEventListener('load',()=>{
   ready=true;last=Date.now();
-  const rank={legendary:0,epic:1,rare:2,common:3};
+  const rank={artifact:-1,legendary:0,epic:1,rare:2,common:3};
   let queue=[];
   try{queue=[...CARDS].sort((a,b)=>rank[a.rarity]-rank[b.rarity]).map(c=>imgUrl(c))}catch(e){console.error(e)}
   total=queue.length;draw();
@@ -712,18 +712,18 @@ input{font:inherit;color:inherit;outline:none}
 /* ============ 1 DATA ============ */
 const IMG_BASE='cards/';
 const START_COINS=10,START_GEMS=0;
-const RARS=['common','rare','epic','legendary'];
+const RARS=['common','rare','epic','legendary','artifact'];
 /* mythic: только оформление (цвет/авто-пауза), в RARS и шансы не входит */
-const RI={common:0,rare:1,epic:2,legendary:3,mythic:4};
-const RCOL={common:'#8E95A5',rare:'#3B82F6',epic:'#A855F7',legendary:'#F59E0B',mythic:'#FF2D75'};
-const RNAME={common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary',mythic:'Mythic'};
-const RARITY_CHANCE={common:68.995,rare:30,epic:1,legendary:.005};
-const SELL_PRICE={common:3,rare:5,epic:15,legendary:50};
-const GEM_PRICE={common:10,rare:25,epic:100,legendary:400};
+const RI={common:0,rare:1,epic:2,legendary:3,mythic:4,artifact:5};
+const RCOL={common:'#8E95A5',rare:'#3B82F6',epic:'#A855F7',legendary:'#F59E0B',artifact:'#ff2b3f',mythic:'#FF2D75'};
+const RNAME={common:'Common',rare:'Rare',epic:'Epic',legendary:'Legendary',artifact:'Artifact',mythic:'Mythic'};
+const RARITY_CHANCE={common:68.9945,rare:30,epic:1,legendary:.005,artifact:.0005};
+const SELL_PRICE={common:3,rare:5,epic:15,legendary:50,artifact:250};
+const GEM_PRICE={common:10,rare:25,epic:100,legendary:400,artifact:2000};
 const LIMITED_MULT=1.5;
 const MARKET_FEE=.05,PRICE_MAX=99999;
 const netOf=p=>Math.max(1,Math.floor(p*(1-MARKET_FEE)));
-const FALLBACK={common:['#3a4150','#232833','◆'],rare:['#2c4f9a','#182446','✦'],epic:['#6d2fa3','#2a1544','❖'],legendary:['#b9760a','#4a2c08','★'],mythic:['#a3164f','#3d0a22','✺']};
+const FALLBACK={artifact:['#a3101f','#3d050b','A'],common:['#3a4150','#232833','◆'],rare:['#2c4f9a','#182446','✦'],epic:['#6d2fa3','#2a1544','❖'],legendary:['#b9760a','#4a2c08','★'],mythic:['#a3164f','#3d0a22','✺']};
 const GEM_PACKS=[
  {id:'g1',name:'Handful',gems:30,coins:480,stars:10,tag:'',icon:30},
  {id:'g2',name:'Pouch',gems:90,coins:1300,stars:28,tag:'POPULAR',icon:38},
@@ -1462,10 +1462,11 @@ PACKS[0].list=[
  ...G('epic','C.C.png|Coco.png|Elfaria Albis Serfort.png|Esdeath.png|Fikichi Onizuka.png|Hestia.png|Joe Yabuki.png|Oguri Cap.png|Tanya Degurechaff.png'),
  ...G('legendary','David Martinez.png|Krul Tepes.png')];
 PACKS[1].list=[
- ...G('common','Akane Kurokawa.png|Akihito Kanbara.png|Amane Fujimiya.png|Catherine Ward.png|Chisato Nishikigi.png|Chobei Aza.png|Hyakkimaru Daigo.png|Isaac Foster.png|Li Shiya.png|Lina Inverse.png|Princess Tutu.png|Rika Kawai.png|Riko Aida.png|Rory Mercury.png|Takina Inoue.png|Tinasha Meyer.png|Toji Fushiguro.png|Wise Wolf.png|Yami Sukehiro.png|Yumeko Jabami.png'),
- ...G('rare','Alice Nakiri.png|Asuna Yuuki.png|Eris Greyrat.png|Kenzo Tenma.jpg|Misato Katsuragi.jpg|Nana Hiiragi.jpg|photo_2026-12-26_09-52-14.jpg|Roronoa Zoro.png|Roxy Miguardia.png|Ruby Hoshino.png|Shinoa Hiirahi.png'),
- ...G('epic','Hanabi Hyuga.png|Hinata Hyuga.png|Ken Kaneki.png|Reze.png'),
- ...G('legendary','Guts.png|Miku Nakano.png')];
+ ...G('common','Akane Kurokawa.png|Akihito Kanbara.png|Amane Fujimiya.png|Catherine Ward.png|Chisato Nishikigi.png|Chobei Aza.png|Hyakkimaru Daigo.png|Isaac Foster.png|Li Shiya.png|Lina Inverse.png|Princess Tutu.png|Rika Kawai.png|Riko Aida.png|Rory Mercury.png|Takina Inoue.png|Tinasha Meyer.png|Toji Fushiguro.png|Wise Wolf.png|Yami Sukehiro.png|Yumeko Jabami.png|Akame.png|Maomao.png|Motoko Kusanagi.png|Shinoby Kocho.png|Spike Spiegel.png|Violet Evergarden.png|Yoruichi Shihouin.png'),
+ ...G('rare','Alice Nakiri.png|Asuna Yuuki.png|Eris Greyrat.png|Kenzo Tenma.jpg|Misato Katsuragi.jpg|Nana Hiiragi.jpg|photo_2026-12-26_09-52-14.jpg|Roronoa Zoro.png|Roxy Miguardia.png|Ruby Hoshino.png|Shinoa Hiirahi.png|Haruhi Fujioka.png|Maki Zenin.png|Megumin.png|Shiki Ryougi.png|Tohru Honda.png|Tsunade.png'),
+ ...G('epic','Hanabi Hyuga.png|Hinata Hyuga.png|Ken Kaneki.png|Reze.png|Emilia.png|Homura Akemi.png|Saber.png'),
+ ...G('legendary','Guts.png|Miku Nakano.png|Zero Two.png'),
+ ...G('artifact','Rias Gremory.png')];
 CARDS.length=0;
 Object.keys(CARD_BY_ID).forEach(k=>delete CARD_BY_ID[k]);
 PACKS.forEach(p=>{
@@ -1591,7 +1592,7 @@ init();
 </script>
 
 
-<script src="profile.js?v=12281135"></script><script src="social.js?v=12281135"></script><script src="ui.js?v=9"></script><script src="ui2.js"></script><script src="ui3.js?v=27"></script><style id="chips-fix">.chips{position:static!important;background:none!important}</style>
+<script src="profile.js?v=12281135"></script><script src="social.js?v=12281135"></script><script src="ui.js?v=9"></script><script src="ui2.js"></script><script src="ui3.js?v=12281527"></script><style id="chips-fix">.chips{position:static!important;background:none!important}</style>
 <script src="memory.js?v=8"></script>
 <script src="music.js?v=7"></script>
 <script src="skin.js?v=1228121640"></script>
@@ -1599,5 +1600,5 @@ init();
 <script charset="utf-8" src="com.js?v=1228140356"></script>
 <script charset="utf-8" src="look.js?v=1228140944"></script>
 <script charset="utf-8" src="pay.js?v=1228144951"></script>
-<script charset="utf-8" src="rar2.js?v=1228145521"></script>
+<script charset="utf-8" src="rar2.js?v=12281511"></script>
 </body></html>
