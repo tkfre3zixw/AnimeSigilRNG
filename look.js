@@ -72,31 +72,71 @@ function photo(){
   if(a){for(const e of [a,...a.querySelectorAll('*')]){if(e.tagName==='IMG'&&e.src)return `url("${e.src}")`;const b=getComputedStyle(e).backgroundImage;if(b.includes('url('))return b}}
   return saved?`url("${saved}")`:'';
 }
-const ring=id=>F[id]?`<span class="fg" style="--g:${F[id][0]}"><i></i><em>${F[id][1]}</em></span>`:'';
+const ring=id=>{
+  if(!F[id])return '';
+  const u='lk'+Math.random().toString(36).slice(2,8);
+  const C={sakura:['#fff0f7','#ff8fc7','#d9468f'],neon:['#35f0ff','#8b5cff','#ff4de3'],demon:['#ffb020','#ff2a1f','#5c0008'],dragon:['#f0fdff','#63b3ff','#2449c9'],artifact:['#fff2b8','#f0b23a','#9a5b0a']}[id];
+  const G=`url(#${u})`;
+  const P=(d,f=G,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
+  const both=s=>s+`<g transform="matrix(-1 0 0 1 140 0)">${s}</g>`;
+  const flower=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">`+[0,72,144,216,288].map(a=>P('M0 0C-9 -4 -10 -14 -3 -15L0 -11L3 -15C10 -14 9 -4 0 0Z','#ffb6d9',`transform="rotate(${a})" stroke="#d9468f" stroke-width=".7"`)).join('')+'<circle r="3" fill="#ffe27a"/></g>';
+  const gem=(x,y,s,f)=>`<g transform="translate(${x} ${y}) scale(${s})">`+P('M0 -9L7 0L0 9L-7 0Z',f,'stroke="#fff" stroke-width="1"')+P('M0 -9L0 9L-7 0Z','#ffffff55')+'</g>';
+  let deco='';
+  if(id==='sakura')deco=flower(23,24,1.15)+flower(39,13,.6)+flower(117,117,1)+flower(103,127,.55)+[[122,34,30],[18,108,-40],[126,52,70]].map(p=>P('M0 -6C5 -3 5 4 0 6C-5 4 -5 -3 0 -6Z','#ff9fcd',`transform="translate(${p[0]} ${p[1]}) rotate(${p[2]})"`)).join('');
+  if(id==='neon')deco='<rect x="10" y="10" width="120" height="120" rx="36" fill="none" stroke="#35f0ff" stroke-width="1.6" stroke-dasharray="26 14" opacity=".9"/>'+gem(70,16,1.25,'#35f0ff')+gem(70,124,1,'#ff4de3')+gem(16,70,.8,'#8b5cff')+gem(124,70,.8,'#8b5cff');
+  if(id==='demon')deco=both(P('M36 21C18 22 8 12 11 -3C18 9 30 8 50 16Z',G,'stroke="#ffcf70" stroke-width="1"')+P('M18 104C6 96 8 82 15 74C14 88 24 90 26 100Z'))+P('M70 140C58 134 58 123 66 115C66 124 72 122 73 112C85 122 83 135 70 140Z',G,'stroke="#ffcf70" stroke-width="1"')+gem(70,17,.9,'#ff2a1f');
+  if(id==='dragon')deco=both(P('M17 40L4 12L28 24Z')+P('M27 22L30 2L44 17Z')+P('M17 100L2 120L27 117Z')+P('M17 62L5 70L17 80Z'))+P('M55 17L62 4L70 -8L78 4L85 17L70 24Z',G,'stroke="#fff" stroke-width="1"')+P('M58 123L70 142L82 123Z')+gem(70,11,.8,'#63b3ff');
+  if(id==='artifact')deco=P('M44 19L40 -6L56 6L70 -12L84 6L100 -6L96 19Z',G,'stroke="#fff6cf" stroke-width="1.2"')+[[40,-6],[70,-12],[100,-6]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="#ff2b3f" stroke="#fff6cf"/>`).join('')+gem(70,9,1,'#ff2b3f')+both(P('M17 45C2 50 2 90 17 95C10 82 10 58 17 45Z')+P('M30 119C16 126 8 118 10 108C15 116 22 114 24 108Z'))+gem(14,70,.9,'#ff2b3f')+gem(126,70,.9,'#ff2b3f')+gem(70,124,1.3,'#ff2b3f');
+  return `<span class="fg"><svg viewBox="0 0 140 140"><defs><linearGradient id="${u}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".5" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient></defs><g style="filter:drop-shadow(0 0 5px ${F[id][2]})"><rect x="17" y="17" width="106" height="106" rx="31" fill="none" stroke="${G}" stroke-width="7"/><rect x="20.5" y="20.5" width="99" height="99" rx="28" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="1"/>${deco}</g></svg></span>`;
+};
+const st2=document.createElement('style');
+st2.textContent=`
+html body .fg svg{position:absolute!important;left:-20%!important;top:-20%!important;width:140%!important;height:140%!important;max-width:none!important;max-height:none!important;overflow:visible;padding:0!important;background:none!important}
+html body .sc .lk-top{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:19px;font-weight:800}
+html body .sc .lk-gems{margin-left:auto;padding:7px 14px;border-radius:99px;background:#4ea8ff26;border:1px solid #4ea8ff55;font-size:14px}
+html body .sc .lk-top button{position:static!important;flex:none;width:36px;height:36px;margin:0 0 0 auto;border:0;border-radius:50%;background:#ffffff17;color:#fff}
+html body .sc .lk-gems+button{margin-left:0}
+html body .sc .ehero{position:relative;min-height:240px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:36px 0 14px}
+html body .sc .ehero .bn{position:absolute;inset:0;height:auto!important;background-size:cover;background-position:center}
+html body .sc .ehero .bn::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 35%,#0c0e16e6)}
+html body .sc .ehero>.pic{margin:0 auto;border:0;flex:none}
+html body .sc .ehero h3{position:relative;z-index:3;margin:24px 0 0;text-shadow:0 2px 8px #000}
+html body .sc .lk-stage{display:flex;flex-direction:column;align-items:center;padding:48px 12px 20px;border-radius:30px;text-align:center;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 45%,transparent),transparent 62%),repeating-conic-gradient(from 0deg at 50% 40%,#ffffff08 0 8deg,transparent 8deg 20deg),#131624}
+.lk-stage>.pic{flex:none;margin:0}
+.lk-name{margin-top:38px;font-size:23px;font-weight:800}
+.lk-tier{margin-top:6px;padding:4px 14px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#0c0e16;background:var(--c)}
+.lk-err{min-height:18px;margin-top:6px;color:#ff8a8a;font-size:13px}
+.lk-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0 96px}
+html body .sc .lk-grid button{display:flex;flex-direction:column;align-items:center;min-width:0;padding:30px 8px 12px;border-radius:24px;border:2px solid #ffffff0f;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--c) 28%,transparent),transparent 65%),#171a29;color:#fff}
+html body .sc .lk-grid button.on{border-color:var(--c);box-shadow:0 0 18px color-mix(in srgb,var(--c) 50%,transparent)}
+.lk-grid .pic{margin:0}
+.lk-grid b{margin-top:24px;font-size:13px}
+.lk-grid small{margin-top:7px;padding:4px 12px;border-radius:99px;background:#0007;font-size:12px}`;
+document.head.append(st2);
 const pic=(size,id)=>{const d=div('pic',ring(id));d.style.setProperty('--s',size+'px');const p=photo();if(p)d.style.backgroundImage=p;else d.prepend(($('.pf-name b')?.textContent||'?')[0]);return d};
-const screen=(title,extra='')=>{const w=div('sc',`<header>${title}${extra}<button class="x">✕</button></header><div></div>`);w.querySelector('.x').onclick=()=>w.remove();document.body.append(w);return w};
-
+const screen=(title,extra='')=>{const w=div('sc',`<div class="lk-top">${title}${extra}<button class="x">✕</button></div><div></div>`);w.querySelector('.x').onclick=()=>w.remove();document.body.append(w);return w};
 function ranks(n){
   const r=rank(n),w=screen('Путь коллекционера'),body=w.lastElementChild;
-  body.innerHTML=`<div class="stage" style="--c:${r.c[3]}"><div style="font-size:70px">${r.c[2]}</div><h3 style="margin:6px 0;color:${r.c[3]};font-size:28px">${r.c[1]}</h3><div>${n} карт${r.x?` · до «${r.x[1]}» ещё ${r.x[0]-n}`:''}</div></div><div class="road">`
+  body.innerHTML=`<div class="lk-stage" style="--c:${r.c[3]}"><div style="font-size:70px">${r.c[2]}</div><h3 style="margin:6px 0;color:${r.c[3]};font-size:28px">${r.c[1]}</h3><div>${n} карт${r.x?` · до «${r.x[1]}» ещё ${r.x[0]-n}`:''}</div></div><div class="road">`
   +K.map((k,i)=>`<div class="node ${i===r.i?'now':n<k[0]?'no':''}" style="--c:${k[3]}"><i>${k[2]}</i><div><b>${k[1]}</b><small>${k[0]} карт</small></div><span>${i===r.i?'Ты здесь':n>=k[0]?'✓':'🔒'}</span></div>`).join('')+'</div>';
 }
 
 function shop(){
-  const w=screen('Рамки','<span>💎 …</span>'),body=w.lastElementChild;
+  const w=screen('Рамки','<div class="lk-gems">💎 …</div>'),body=w.lastElementChild;
   body.textContent='Загрузка...';
+  const TIER={sakura:'Редкая',neon:'Эпическая',demon:'Легендарная',dragon:'Мифическая',artifact:'Artifact'};
   let d,sel,sure,busy;
   const draw=msg=>{
     const list=[{id:'',name:'Без рамки'},...d.frames.sort((a,b)=>(a.gems??1e6+a.stars)-(b.gems??1e6+b.stars))];
-    const f=list.find(x=>x.id===sel)||list[0],c=F[f.id]?.[2]||'#6d7390';
+    const f=list.find(x=>x.id===sel)||list[0];
+    const col=id=>F[id]?.[2]||'#6d7390';
     const own=!f.id||d.owned.includes(f.id),on=(d.active||'')===f.id;
-    w.querySelector('header span').textContent='💎 '+d.gems;
-    body.innerHTML=`<div class="stage" style="--c:${c}"><h3>${f.name}</h3><div style="color:#ff8a8a;min-height:18px">${msg||''}</div></div><div class="tiles">`
-     +list.map(x=>`<button data-id="${x.id}" class="${x.id===f.id?'on':''}" style="--c:${F[x.id]?.[2]||'#6d7390'}"><div></div><b>${x.name}</b><small>${(d.active||'')===x.id?'✓ надета':!x.id?'обычная':d.owned.includes(x.id)?'куплена':x.gems?'💎 '+x.gems:'⭐ '+x.stars}</small></button>`).join('')
+    w.querySelector('.lk-gems').textContent='💎 '+d.gems;
+    body.innerHTML=`<div class="lk-stage" style="--c:${col(f.id)}"><div class="lk-name">${f.name}</div><div class="lk-tier">${TIER[f.id]||'Обычная'}</div><div class="lk-err">${msg||''}</div></div><div class="lk-grid">`
+     +list.map(x=>`<button data-id="${x.id}" class="${x.id===f.id?'on':''}" style="--c:${col(x.id)}"><b>${x.name}</b><small>${(d.active||'')===x.id?'✓ Надета':!x.id?'Обычная':d.owned.includes(x.id)?'Куплена':x.gems?'💎 '+x.gems:'⭐ '+x.stars}</small></button>`).join('')
      +`</div><button class="act" ${busy||on||(!own&&!f.gems)?'disabled':''}>${on?'Уже надета':own?'Надеть':!f.gems?'⭐ '+f.stars+' · скоро':sure?'Нажми ещё раз, чтобы купить':'Купить за 💎 '+f.gems}</button>`;
-    body.querySelector('.stage').prepend(pic(132,f.id));
-    body.querySelectorAll('.tiles div').forEach((e,i)=>e.append(pic(58,list[i].id)));
-    body.querySelectorAll('.tiles button').forEach(b=>b.onclick=()=>{sel=b.dataset.id;sure=false;draw()});
+    body.querySelector('.lk-stage').prepend(pic(136,f.id));
+    body.querySelectorAll('.lk-grid button').forEach((b,i)=>{b.prepend(pic(72,list[i].id));b.onclick=()=>{sel=b.dataset.id;sure=false;draw();w.scrollTo({top:0,behavior:'smooth'})}});
     body.querySelector('.act').onclick=async()=>{
       if(!own&&!sure){sure=true;return draw()}
       busy=true;draw();
@@ -107,7 +147,6 @@ function shop(){
   };
   api('frames').then(r=>{if(!r.ok||!r.frames)throw 0;d=r;sel=r.active||'';draw()}).catch(()=>{body.textContent='Магазин не отвечает, попробуй позже'});
 }
-
 const banners=()=>[...document.querySelectorAll('#pf button')].filter(b=>/Баннер/.test(b.textContent));
 const E=[
  ['✨','Рамка аватарки','Выбрать или купить','#8b4dff',shop],
