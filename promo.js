@@ -25,21 +25,54 @@ if(!o.card||!o.active||o.bought)return;
 const img='cards/'+o.card.split('/').map(encodeURIComponent).join('/');
 const left=()=>{const s=Math.max(0,Math.floor((new Date(o.ends)-Date.now())/1000));return [Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60]};
 const open=()=>{
-const w=document.createElement('div');w.className='pr-w';
-w.innerHTML=`<button class="pr-x">✕</button><div class="pr-tag">ЛИМИТИРОВАННО</div><h2>Rias Gremory</h2><div class="pr-stage"><div class="pr-art"><img src="${img}"></div></div><div class="pr-sub">Artifact-карта + эксклюзивный титул</div><div class="pr-title">«Избранник Риас»</div><div class="pr-time"></div><button class="pr-buy">Купить за ⭐ ${o.stars}</button>`;
-const tick=()=>w.querySelector('.pr-time').innerHTML=left().map((v,i)=>`<div>${String(v).padStart(2,'0')}<small>${['дней','часов','мин','сек'][i]}</small></div>`).join('');
+if(!document.getElementById('pm-css'))document.head.insertAdjacentHTML('beforeend',`<style id="pm-css">
+.pm-bg{position:fixed;inset:0;z-index:9999;display:flex;align-items:flex-end;justify-content:center;background:#000a;animation:prIn .2s}
+.pm{width:100%;max-width:420px;box-sizing:border-box;padding:12px 16px 16px;border-radius:24px 24px 0 0;border-top:1px solid #ff4d6d66;background:linear-gradient(#240a12,#0e0c11 65%);color:#fff;animation:pmUp .25s ease-out}
+.pm-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pm-head b{display:block;font-size:19px}.pm-head small{color:#ff9db0;font-size:12px}
+.pm-x{width:30px;height:30px;border:0;border-radius:50%;background:#ffffff14;color:#fff;flex:0 0 auto}
+.pm-stage{height:min(40vh,300px);display:flex;align-items:center;justify-content:center;perspective:900px;overflow:hidden;touch-action:none;cursor:grab;user-select:none;margin:8px 0 4px}
+.pm-card{position:relative;height:88%;aspect-ratio:2/3;transform-style:preserve-3d;will-change:transform}
+.pm-face{position:absolute;inset:0;border-radius:14px;overflow:hidden;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 0 24px #ff2a5577}
+.pm-face img{width:100%;height:100%;object-fit:cover;pointer-events:none}
+.pm-back{transform:rotateY(180deg);display:flex;align-items:center;justify-content:center;font-size:54px;color:#ffd36b;border:2px solid #ffd36b88;box-sizing:border-box;background:repeating-linear-gradient(45deg,#3b0713 0 10px,#2a050d 10px 20px)}
+.pm-hint{text-align:center;font-size:11px;color:#8f7d84}
+.pm-gift{display:flex;justify-content:space-between;align-items:center;margin:10px 0;padding:9px 12px;border-radius:12px;background:#ffffff0d;font-size:12px;color:#b99aa3}
+.pm-gift .pr-title{font-size:14px}
+.pm-buy{width:100%;border:0;border-radius:14px;padding:13px;font-size:16px;font-weight:900;font-family:inherit;color:#2a1500;background:linear-gradient(#ffe38a,#ffae22)}
+@keyframes pmUp{from{transform:translateY(100%)}}
+</style>`);
+const w=document.createElement('div');w.className='pm-bg';
+w.innerHTML=`<div class="pm"><div class="pm-head"><div><b>Rias Gremory</b><small></small></div><button class="pm-x">✕</button></div><div class="pm-stage"><div class="pm-card"><div class="pm-face"><img src="${img}" draggable="false"></div><div class="pm-face pm-back">✦</div></div></div><div class="pm-hint">Крутите пальцем · щипком приближайте</div><div class="pm-gift"><span>Титул в подарок</span><span class="pr-title">«Избранник Риас»</span></div><button class="pm-buy">Купить за ⭐ ${o.stars}</button></div>`;
+const q=c=>w.querySelector(c),st=q('.pm-stage'),card=q('.pm-card');
+const tick=()=>{const t=left();q('.pm-head small').textContent=`Artifact · до конца ${t[0]} д ${t.slice(1).map(v=>String(v).padStart(2,'0')).join(':')}`};
 tick();const timer=setInterval(tick,1000);
-w.querySelector('.pr-x').onclick=()=>{clearInterval(timer);w.remove()};
-w.querySelector('.pr-buy').onclick=()=>api('buy').then(j=>{if(!j.link)return tg.showAlert(j.error||'Ошибка оплаты');
-tg.openInvoice(j.link,s=>{if(s==='paid'){tg.showAlert('Карта и титул твои!');setTimeout(()=>location.reload(),3000)}})});
+let rx=0,ry=0,s=1,x=0,y=0,d=0,moved=0,tap=0;const pts=new Map();
+const lim=(v,m)=>Math.max(-m,Math.min(m,v));
+const draw=()=>{x=lim(x,card.offsetWidth*(s-1)/2);y=lim(y,card.offsetHeight*(s-1)/2);card.style.transform=`translate(${x}px,${y}px) scale(${s}) rotateX(${rx}deg) rotateY(${ry}deg)`};
+const zoom=v=>{s=Math.max(1,Math.min(3,v));draw()};
+st.onpointerdown=e=>{st.setPointerCapture(e.pointerId);if(!pts.size)moved=0;pts.set(e.pointerId,[e.clientX,e.clientY]);d=0;card.style.transition=''};
+st.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+if(pts.size>1){const [a,b]=[...pts.values()],n=Math.hypot(a[0]-b[0],a[1]-b[1]);if(d)zoom(s*n/d);d=n;return}
+if(s>1.05){x+=dx;y+=dy}else{ry+=dx*.7;rx=lim(rx-dy*.4,30)}draw()};
+st.onpointerup=st.onpointercancel=e=>{pts.delete(e.pointerId);d=0;if(e.type!=='pointerup'||pts.size||moved>8)return;
+if(Date.now()-tap<300){card.style.transition='transform .3s';if(s>1||rx||ry){rx=ry=x=y=0;s=1}else s=2.2;draw();tap=0}else tap=Date.now()};
+st.onwheel=e=>{e.preventDefault();zoom(s*(e.deltaY<0?1.15:.87))};
+const swipes=tg.isVerticalSwipesEnabled;if(swipes&&tg.disableVerticalSwipes)tg.disableVerticalSwipes();
+const close=()=>{clearInterval(timer);w.remove();if(swipes&&tg.enableVerticalSwipes)tg.enableVerticalSwipes()};
+q('.pm-x').onclick=close;w.onclick=e=>{if(e.target===w)close()};
+q('.pm-buy').onclick=()=>api('buy').then(j=>{if(!j.link)return tg.showAlert(j.error||'Ошибка оплаты');
+tg.openInvoice(j.link,r=>{if(r==='paid'){tg.showAlert('Карта и титул твои!');setTimeout(()=>location.reload(),3000)}})});
 document.body.appendChild(w)};
 const bn=document.createElement('button');bn.className='pr-bn';bn.onclick=open;
 bn.innerHTML=`<img src="${img}"><span><b>Rias Gremory + титул</b><small></small></span><em>⭐ ${o.stars}</em>`;
 const place=()=>{
 const t=left();bn.querySelector('small').textContent=`Акция · осталось ${t[0]} д ${t[1]} ч`;
-if(bn.isConnected)return;
-let e=[...document.querySelectorAll('body *')].find(n=>!n.children.length&&/^limited$/i.test(n.textContent.trim()));
-while(e&&!/classic/i.test(e.textContent))e=e.parentElement;
-if(e&&e!==document.body&&e.textContent.length<120)e.after(bn)};
+const row=[...document.querySelectorAll('body div')].find(n=>{const s=n.textContent;if(!/classic/i.test(s)||!/winter/i.test(s)||s.length>120)return false;const r=n.getBoundingClientRect();return r.width>200&&r.height>30&&r.height<140});
+let show=false;
+if(row){const r=row.getBoundingClientRect(),h=document.elementFromPoint(r.left+r.width/4,r.top+r.height/2);show=!!h&&row.contains(h);
+bn.style.cssText=`position:fixed;margin:0;z-index:50;left:${r.left}px;width:${r.width}px;top:${r.bottom+8}px`}
+bn.style.display=show?'flex':'none';
+if(!bn.isConnected)document.body.appendChild(bn)};
 place();setInterval(place,700)}).catch(()=>{});
 })();
