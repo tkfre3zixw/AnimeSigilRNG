@@ -90,3 +90,35 @@ layout();
 #app #pf .pf-body>*{animation:none}
 #app #pf .pf-show img{content-visibility:auto}
 </style>`);
+;document.head.insertAdjacentHTML('beforeend',`<style id="skin-v8">
+#app #pf{background:repeating-conic-gradient(from 0deg at 50% 0,#ffffff08 0 2deg,transparent 2deg 9deg),radial-gradient(90% 45% at 50% 0,#6b1f6e,transparent),#0a0914}
+#app #pf .pf-body::after{content:'✦ v8'}
+#app #pf .pf-tabs button.on,#app #pf .v6-nav button.on{background:linear-gradient(100deg,#ff2e7e,#8a2eff);color:#fff;box-shadow:0 0 16px #ff2e7e88}
+#app #pf .v6-nav{background:#0d0a18}
+#app #pf .v6-nav button{transform:skewX(-10deg);border:1px solid #8a2eff55}
+#app #pf .pf-body .pf-hero{border:2px solid transparent;border-radius:26px;background:linear-gradient(#141125,#141125) padding-box,linear-gradient(135deg,#ff2e7e,#8a2eff 45%,#1ee6ff) border-box}
+#app #pf .pf-hero>.so-ban{height:165px;overflow:hidden;position:relative;box-shadow:inset 0 -55px 40px -20px #141125}
+#app #pf .so-ban::after{content:'';position:absolute;inset:0;background:radial-gradient(2px 2px at 12% 70%,#fff,transparent),radial-gradient(3px 3px at 33% 40%,#ff7ab8,transparent),radial-gradient(2px 2px at 58% 80%,#1ee6ff,transparent),radial-gradient(3px 3px at 76% 55%,#fff,transparent),radial-gradient(2px 2px at 91% 30%,#c99bff,transparent);animation:v8-spark 4s ease-in-out infinite}
+#app #pf .pf-hero>.pf-avw{margin-top:-46px}
+#app #pf .pf-avw::before{content:'';position:absolute;inset:-6px;z-index:-1;border-radius:50%;background:conic-gradient(#ff2e7e,#ffd75e,#1ee6ff,#8a2eff,#ff2e7e);animation:v8-spin 3s linear infinite}
+#app #pf .pf-avw .pf-av{border-radius:50%;border:4px solid #141125;box-shadow:none!important}
+#app #pf .pf-name b{font-size:25px;font-style:italic;font-weight:900;color:#fff;background:none;text-shadow:2px 2px 0 #ff2e7e,-2px -1px 0 #1ee6ff88}
+#app #pf .pf-hero>.pf-bio{border-left:3px solid #ff2e7e;border-radius:4px 14px 14px 4px;font-style:italic}
+#app #pf .so-acts button{position:relative;overflow:hidden;height:50px;border-radius:0;font-size:15px;font-style:italic;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+#app #pf .so-acts button::after{content:'';position:absolute;top:0;bottom:0;left:0;width:35%;background:linear-gradient(100deg,transparent,#fff6,transparent);transform:translateX(-130%);animation:v8-shine 3.5s infinite}
+#app #pf .pf-stats.u2 .u2-coll{overflow:hidden;border:1px solid #8a2eff88;background:linear-gradient(115deg,#3a1259,#141125 60%,#0f2b45)}
+#app #pf .u2-coll::before{content:'\\53CE\\96C6';position:absolute;right:70px;top:2px;font-size:72px;font-weight:900;color:#ffffff0d;pointer-events:none}
+#app #pf .u2-coll b{font-style:italic;font-size:38px;text-shadow:0 0 18px #b76cff}
+#app #pf .u2-coll em{color:#ffd75e;text-shadow:0 0 10px #ffb300}
+#app #pf .pf-stats.u2 .u2-grid{gap:7px;padding:0;background:none}
+#app #pf .pf-stats.u2 .u2-grid .u2-tile{padding:16px 2px;border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 40%,#141125),#141125);clip-path:polygon(50% 0,100% 14%,100% 86%,50% 100%,0 86%,0 14%)}
+#app #pf .u2-grid .u2-tile b{font-size:19px;color:#fff;text-shadow:0 0 10px var(--c)}
+#app #pf .pf-h{font-style:italic;text-shadow:0 0 10px #ff2e7e}
+#app #pf .pf-show .pf-card{box-shadow:0 0 10px color-mix(in srgb,var(--rc) 60%,transparent);transform:rotate(-2deg)}
+#app #pf .pf-show .pf-card:nth-child(even){transform:rotate(2deg) translateY(4px)}
+#app #pf .pf-show .pf-card:active{transform:scale(1.08)}
+@keyframes v8-spin{to{transform:rotate(360deg)}}
+@keyframes v8-spark{0%,100%{opacity:0;transform:translateY(14px)}50%{opacity:1;transform:translateY(-8px)}}
+@keyframes v8-shine{55%,100%{transform:translateX(400%)}}
+@media (prefers-reduced-motion:reduce){#app #pf *::before,#app #pf *::after{animation:none!important}}
+</style>`);
