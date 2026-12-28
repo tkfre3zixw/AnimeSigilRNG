@@ -471,6 +471,15 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #gm .g3-empty{text-align:center;color:#8b93a7;padding:24px}
 </style>`);
 const g3pics=(()=>{let a=FILES.filter(f=>/legend/i.test(f));if(a.length<3)a=a.concat(FILES.filter(f=>/epic/i.test(f)));return a.sort(()=>Math.random()-.5).slice(0,3)})();
+document.addEventListener('error',e=>{
+  const im=e.target;
+  if(!im||im.tagName!=='IMG'||!/\bg[34]-(f|c)\d/.test(im.className))return;
+  const used=[...document.images].map(x=>decodeURIComponent(x.getAttribute('src')||''));
+  const rest=FILES.filter(f=>/legend|epic|rare/i.test(f)&&!used.includes(f));
+  im.dataset.n=+(im.dataset.n||0)+1;
+  if(+im.dataset.n>5||!rest.length){im.remove();return}
+  im.src=rest[Math.floor(Math.random()*rest.length)].split('/').map(encodeURIComponent).join('/');
+},true);
 hub=function(){
  view='hub';
  const o=data?data.open.length:0,w=data?data.history.filter(b=>b.winner===data.me).length:0;
