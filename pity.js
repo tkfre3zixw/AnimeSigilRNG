@@ -1,5 +1,6 @@
 (function () {
   const limits = { Classic: 40000, Winter: 5000 };
+  const shown = {}, target = {};
   const key = () => 'pity_' + (window.Telegram?.WebApp?.initDataUnsafe?.user?.id || 0);
   const load = () => { try { return JSON.parse(localStorage.getItem(key())) || {}; } catch (e) { return {}; } };
 
@@ -23,12 +24,17 @@
   function tabName(el) {
     const t = (el?.textContent || '').trim();
     if (t.length > 60 || !/\d+\s*\/\s*\d+/.test(t)) return null;
+    if (t.includes('Classic') && t.includes('Winter')) return null;
     const m = t.match(/^(Classic|Winter)/);
-    if (!m || (t.includes('Classic') && t.includes('Winter'))) return null;
-    return m[1];
+    return m ? m[1] : null;
   }
 
-  const shown = {}, target = {};
+  function paint(name) {
+    const text = shown[name] === undefined ? '\u2014' : shown[name].toLocaleString('en-US');
+    document.querySelectorAll('.pity-badge[data-pack="' + name + '"] b').forEach(b => {
+      if (b.textContent !== text) b.textContent = text;
+    });
+  }
 
   function animateTo(name, value) {
     if (target[name] === value) return;
@@ -38,30 +44,11 @@
     const start = performance.now();
     (function step(now) {
       if (target[name] !== value) return;
-      const p = Math.max(0, Math.min(1, (now - start) / 700));
-      shown[name] = Math.round(from + (value - from) * (1 - Math.pow(1 - p, 3)));
+      const p = Math.max(0, Math.min(1, (now - start) / 500));
+      shown[name] = Math.round(from + (value - from) * p);
       paint(name);
       if (p < 1) requestAnimationFrame(step);
     })(start);
-  }
-
-  function paint(name) {
-    document.querySelectorAll('.pity-badge[data-pack="' + name + '"] b').forEach(b => {
-      const text = shown[name] === undefined ? '\u2014' : shown[name].toLocaleString('en-US');
-      if (b.textContent === text) return;
-      const first = b.textContent === '';
-      b.textContent = text;
-      if (!first) b.animate(
-        [{ transform: 'translateY(6px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }],
-        { duration: 250, easing: 'ease-out' });
-    });
-  }
-
-  function hidePrice(tab) {
-    const price = [...tab.querySelectorAll('*')].find(e =>
-      !e.closest('.pity-badge') &&
-      e.textContent.replace(/[^\d\/A-Za-z]/g, '') === '100');
-    if (price) price.style.setProperty('display', 'none', 'important');
   }
 
   function draw() {
@@ -69,17 +56,20 @@
     document.querySelectorAll('button, div').forEach(el => {
       const name = tabName(el);
       if (!name || tabName(el.parentElement) === name) return;
-      if (name === 'Winter') hidePrice(el);
+      if (name === 'Winter') {
+        const price = [...el.querySelectorAll('*')].find(e =>
+          !e.closest('.pity-badge') && e.textContent.replace(/[^\d\/A-Za-z]/g, '') === '100');
+        if (price && price.style.display !== 'none') price.style.setProperty('display', 'none', 'important');
+      }
       if (!el.querySelector('.pity-badge')) {
         if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
         const badge = document.createElement('span');
         badge.className = 'pity-badge';
         badge.dataset.pack = name;
         badge.style.cssText = 'position:absolute;right:10px;bottom:10px;z-index:10;pointer-events:none;' +
-          'display:flex;gap:4px;overflow:hidden;padding:2px 8px;border-radius:999px;' +
-          'background:#17130f;border:1px solid rgba(255,211,106,.35);color:#ffd36a;' +
-          'font:700 11px/1.4 monospace';
-        badge.innerHTML = '<span>\u2605</span><b style="display:inline-block"></b>';
+          'display:flex;gap:4px;padding:2px 8px;border-radius:999px;background:#17130f;' +
+          'border:1px solid rgba(255,211,106,.35);color:#ffd36a;font:700 11px/1.4 monospace';
+        badge.innerHTML = '<span>\u2605</span><b style="min-width:6ch;text-align:right"></b>';
         el.appendChild(badge);
       }
       const n = s[limits[name]];
@@ -87,5 +77,7 @@
       paint(name);
     });
   }
-  setInterval(draw, 200);
+
+  new MutationObserver(draw).observe(document.documentElement,
+    { childList: true, subtree: true, characterData: true });
 })();
