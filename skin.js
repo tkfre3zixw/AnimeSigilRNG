@@ -58,7 +58,7 @@ function mark(){
 }
 function layout(){
  const coll=body.querySelector('.u2-coll:not([data-pct])'),bar=coll&&coll.querySelector('.u2-bar i');
- if(bar){const p=parseInt(bar.style.width)||0;coll.dataset.pct=p+'%';coll.style.setProperty('--p',p)}
+ if(bar){const p=parseInt(bar.style.width)||0;coll.dataset.pct=p+'%';const sm=coll.querySelector('small');if(sm)sm.textContent='карт в коллекции';coll.style.setProperty('--p',p)}
  if(body.querySelector('.v6-nav'))return;
  const found={};
  body.querySelectorAll(':scope>.pf-box').forEach(box=>{
@@ -72,6 +72,21 @@ function layout(){
  mark();
 }
 body.addEventListener('click',e=>{const b=e.target.closest('[data-v6]');if(b){body.dataset.tab=b.dataset.v6;mark()}});
-new MutationObserver(layout).observe(body,{childList:true,subtree:true});
+let q=0;new MutationObserver(()=>{q=q||requestAnimationFrame(()=>{q=0;layout()})}).observe(body,{childList:true,subtree:true});
 layout();
 })();
+;document.head.insertAdjacentHTML('beforeend',`<style id="skin-v7">
+#app #pf .pf-body::after{content:'✦ v7'}
+#app #pf button:focus,#app #pf button:focus-visible{outline:none}
+#app #pf .pf-avw .pf-av{border:3px solid #ff5c7a;box-shadow:0 0 0 4px #151722,0 8px 20px #000c!important}
+#app #pf .pf-hero>.so-ban{box-shadow:inset 0 -36px 30px -20px #151722}
+#app #pf .pf-hero>.pf-bio{color:#d3d8e8}
+#app #pf .so-acts [data-so="titles"]{background:linear-gradient(135deg,#ff8a4c,#ff3d77)!important}
+#app #pf .so-acts [data-so="titles"]~button{background:linear-gradient(135deg,#2f8cff,#6a4dff)!important}
+#app #pf .u2-coll small,#app #pf .u2-grid .u2-tile small{opacity:1;color:#aeb5ca}
+#app #pf .u2-grid .u2-tile small{font-size:11px}
+#app #pf .v6-nav button{color:#b4bacd}
+#app #pf .v6-nav button.on{color:#fff}
+#app #pf .pf-body>*{animation:none}
+#app #pf .pf-show img{content-visibility:auto}
+</style>`);
