@@ -102,7 +102,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .tl-card .ft{margin-top:auto;width:100%;font-size:11px;color:var(--mut)}
 .tl-card .so-b{width:100%}
 .tl-card.lock .ic{filter:grayscale(1);opacity:.6;box-shadow:none}
-.tl-card.act{box-shadow:0 0 18px var(--c);border:2px solid var(--c)}
+.tl-card.tl-on{box-shadow:0 0 18px var(--c);border:2px solid var(--c)}
 .tl-card.mythic{animation:tl-glow 2s ease-in-out infinite}
 .tl-card.divine{border:2px solid transparent;background:linear-gradient(#171a24,#171a24) padding-box,linear-gradient(90deg,#ff5e5e,#ffd75e,#5effa0,#5ec8ff,#c45eff,#ff5e5e) border-box;background-size:100% 100%,300% 100%;animation:tl-flow 3s linear infinite}
 @keyframes tl-glow{50%{box-shadow:0 0 18px var(--c)}}
@@ -116,7 +116,7 @@ function paintTitles(){
  const items=all.filter(t=>t.owned===titleTab&&(titleCat==='all'||t.type===titleCat))
   .sort((a,b)=>titleTab?rk(b)[2]-rk(a)[2]:b.have/b.need-a.have/a.need);
  const card=t=>{const act=t.id===titleData.active,have=Math.min(t.have,t.need);
-  return `<div class="tl-card ${esc(t.rank)}${act?' act':''}${t.owned?'':' lock'}" style="--c:${rk(t)[0]}">
+  return `<div class="tl-card ${esc(t.rank)}${act?' tl-on':''}${t.owned?'':' lock'}" style="--c:${rk(t)[0]}">
   <span class="ic">${tp(t)[0]}</span><b>${esc(t.name)}</b><em>${rk(t)[1]}</em>
   <div class="ft">${t.owned?(act?btn('set_title','','Снять','alt'):btn('set_title',t.id,'Надеть'))
    :`<span class="tl-bar"><i style="width:${have/t.need*100}%"></i></span>🔒 ${have} / ${t.need}`}</div></div>`};
