@@ -51,3 +51,34 @@ document.head.insertAdjacentHTML('beforeend',`<style id="skin-v4">
 @media (prefers-reduced-motion:reduce){#app #pf *{animation:none!important;transition:none!important}}
 </style>`);
 })();
+;document.head.insertAdjacentHTML('beforeend',`<style id="skin-v5">
+#app #pf .pf-body{padding:10px 12px 24px}
+#app #pf .pf-body::after{content:'✦ v5'}
+#app #pf .pf-body .pf-box,#app #pf .pf-body .pf-day{margin-bottom:10px;border-radius:20px!important;box-shadow:0 4px 12px #0005!important}
+#app #pf .so-ban{height:140px}
+#app #pf .pf-avw .pf-av{border-width:3px!important;box-shadow:0 0 0 2px #ff6a5e,0 6px 18px #0009!important}
+#app #pf .pf-name{gap:6px}
+#app #pf .pf-name b{font-size:24px}
+#app #pf .pf-hero .tt{padding:4px 14px;font-size:11px;box-shadow:none;animation:none}
+#app #pf .pf-bio{font-size:13px;margin-top:8px}
+#app #pf .so-acts button{min-height:46px;border-radius:14px!important;box-shadow:none!important}
+#app #pf .so-acts [data-so="titles"]{background:linear-gradient(135deg,#7a5418,#4b2a52)!important;border-color:#ffc43d55!important}
+#app #pf .so-acts [data-so="titles"]~button{background:linear-gradient(135deg,#1b5f91,#33358c)!important;border-color:#4ea8ff55!important}
+#app #pf .pf-stats.u2 .u2-coll{padding:14px 16px;border-radius:20px}
+#app #pf .u2-coll b{font-size:28px}
+#app #pf .u2-bar{height:8px;margin-bottom:0}
+#app #pf .u2-bar i{box-shadow:none}
+#app #pf .pf-stats.u2 .u2-grid{gap:8px}
+#app #pf .pf-stats.u2 .u2-grid .u2-tile{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:10px;padding:10px 12px;border-radius:16px;text-align:left}
+#app #pf .u2-grid .u2-tile span{width:38px;height:38px;border-radius:12px}
+#app #pf .u2-grid .u2-tile span::before{width:21px;height:21px}
+#app #pf .u2-grid .u2-tile b{font-size:18px;line-height:1.1;font-variant-numeric:tabular-nums}
+#app #pf .u2-grid .u2-tile br{display:none}
+#app #pf .u2-grid .u2-tile small{display:block;font-size:11px;opacity:.7}
+#app #pf .pf-show .pf-card{box-shadow:0 3px 8px #0008}
+#app #pf .ui-rar .pf-rar{animation:none}
+#app #pf .ui-rar .pf-rar::after{display:none}
+#app #pf .ui-rar .pf-rar i,#app #pf .u2-bar i,#app #pf .u2-gift{animation:none}
+#app #pf .pf-body>*{animation:v5-in .2s ease-out backwards}
+@keyframes v5-in{from{opacity:0}}
+</style>`);
