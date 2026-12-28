@@ -107,7 +107,7 @@ function toFriends(){
 window.fetch=async(u,o)=>{
  const r=await rawFetch(u,o);
  if(u===URL_S&&['get','view','view_listing'].includes(JSON.parse(o.body).op))
-  r.clone().json().then(j=>{if(j.ok){viewed=j.target;decorate()}});
+  {const j=await r.clone().json().catch(()=>null);if(j&&j.ok)viewed=j.target}
  return r;
 };
 async function decorate(){
@@ -115,8 +115,8 @@ async function decorate(){
  if(!hero||hero.dataset.sod||!viewed)return;
  hero.dataset.sod='1';
  const mine=!!hero.querySelector('.pf-pen');
- const r=await api(mine?'me_social':'public',mine?undefined:Number(viewed));
- if(!hero.isConnected||!r.ok)return;
+ const r=await api(mine?'me_social':'public',mine?undefined:Number(viewed)).catch(()=>({ok:false}));
+ if(!hero.isConnected)return;if(!r.ok){const n=Number(hero.dataset.try||0)+1;hero.dataset.try=n;if(n<4){delete hero.dataset.sod;setTimeout(decorate,1000*n)}else hero.dataset.ready=1;return}hero.dataset.ready=1;
  hero.insertAdjacentHTML('afterbegin',`<div class="so-ban"></div>`);
  if(r.banner)hero.firstElementChild.style.backgroundImage=`url("${r.banner}")`;
  const acts={none:btn('friend_add',viewed,'+ В друзья'),sent:btn('friend_remove',viewed,'Отменить заявку','alt'),
@@ -207,3 +207,10 @@ api('ping');
   if(j.ok){state.rolls=j.profile.rolls||0;save();renderHUD()}
  }catch(e){console.error(e)}
 })();
+;document.head.insertAdjacentHTML('beforeend',`<style>
+#pf .pf-hero:not([data-ready])::after{content:'';display:block;height:46px;margin-top:12px;border-radius:12px;background:linear-gradient(90deg,#1b1e29 25%,#2b3040 50%,#1b1e29 75%);background-size:200% 100%;animation:soLoad 1.1s linear infinite}
+@keyframes soLoad{to{background-position:-200% 0}}
+#pf .so-ban{box-shadow:inset 0 -44px 36px -20px rgba(18,20,28,.9)}
+#pf .so-acts button{min-height:46px;transition:transform .12s,filter .12s}
+#pf .so-acts button:active{transform:scale(.96);filter:brightness(1.25)}
+</style>`);
