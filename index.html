@@ -815,7 +815,7 @@ const VIEW_KEY='animeCardRNG.inv.v1';
 const defaultView=()=>({pack:'all',status:'all',rar:[],sort:'rdesc',group:'both',cols:3,locked:true,closed:[],fav:{},seen:null});
 function loadView(){
  let v=defaultView();
- try{v=Object.assign(v,JSON.parse(localStorage.getItem(VIEW_KEY)||'{}'))}catch(e){}
+ try{v=Object.assign(v,JSON.parse(localStorage.getItem(VIEW_KEY)||'{}'))}catch(e){}v.rar=[];
  if(v.pack!=='all'&&!PACK_BY_ID[v.pack])v.pack='all';
  if(!v.seen){v.seen={};Object.keys(state.found).forEach(id=>v.seen[id]=1)}
  return v}
