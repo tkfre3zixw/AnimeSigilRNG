@@ -147,7 +147,7 @@ function render(){
  const p=data.profile,mine=view==='me',ids=new Set((data.ids||[]).filter(i=>CARD_BY_ID[i]));
  const favs=(p.favs||[]).filter(i=>ids.has(i)).slice(0,15);
  const rar=RARS.map(r=>{const all=CARDS.filter(c=>c.rarity===r),n=all.filter(c=>ids.has(c.id)).length;
-  return `<div class="pf-rar" style="--rc:${RCOL[r]}">${RNAME[r]}<span><i style="width:${all.length?n/all.length*100:0}%"></i></span><em>${n}/${all.length}</em></div>`}).join('');
+  return `<div class="pf-rar" data-pf="rarity" data-id="${r}" style="--rc:${RCOL[r]}">${RNAME[r]}<span><i style="width:${all.length?n/all.length*100:0}%"></i></span><em>${n}/${all.length}</em></div>`}).join('');
  body.innerHTML=`
  <div class="pf-box pf-hero">
   <div class="pf-avw">${av(p.name,p.avatar,108)}${mine?'<button class="pf-pen" data-pf="photo">✏️</button>':''}</div>
@@ -233,7 +233,8 @@ root.addEventListener('click',async e=>{
   else{toast('Максимум 15 карт');return}
   drawPicker()}
  else if(a==='savefavs')save('favs',picks,'Витрина обновлена');
- else if(a==='zoom'){const c=CARD_BY_ID[id];dialog(`<img class="pf-big" src="${esc(imgUrl(c))}" alt=""><h3 style="text-align:center">${esc(c.name)}</h3>${cancel.replace('Отмена','Закрыть')}`)}
+  else if(a==='rarity'){const list=(data.ids||[]).filter(i=>CARD_BY_ID[i]&&CARD_BY_ID[i].rarity===id);dialog(`<h3>${RNAME[id]} · ${list.length}</h3>${list.length?`<div class="pf-grid">${list.map(cardBtn).join('')}</div>`:'<div class="pf-msg">Нет карт этой редкости</div>'}${cancel.replace('Отмена','Закрыть')}`)}
+  else if(a==='zoom'){const c=CARD_BY_ID[id];dialog(`<img class="pf-big" src="${esc(imgUrl(c))}" alt=""><h3 style="text-align:center">${esc(c.name)}</h3>${cancel.replace('Отмена','Закрыть')}`)}
  else if(a==='daily'){t.disabled=true;const r=await save('daily');if(r){toast('Получено 🪙 '+(r.reward||''));sync()}}
  else if(a==='send'){
   const text=$('#pf-text').value.trim();if(!text||busy)return;busy=true;

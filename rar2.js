@@ -24,16 +24,16 @@ const gem=(c,lock)=>`<svg class="rr-gem" viewBox="0 0 50 56"><path d="M25 1L48 1
 const which=e=>{const t=e.textContent.toLowerCase();if(t.length>40||!/\d+\s*\/\s*\d+|скоро/.test(t))return null;const f=R.filter(r=>t.includes(r[0]));return f.length===1?f[0]:null};
 setInterval(()=>{
 const groups=new Map();
-document.querySelectorAll('div,button').forEach(e=>{
+document.querySelectorAll('.pf-rar').forEach(e=>{
 if(e.closest('.rr,[data-view="inventory"]'))return;const r=which(e);if(!r||which(e.parentElement))return;
 if(!groups.has(e.parentElement))groups.set(e.parentElement,[]);groups.get(e.parentElement).push([r,e])});
 groups.forEach((list,grid)=>{
 if(list.length<4)return;
 const key=list.map(([,e])=>e.textContent).join('|');
-let box=grid.nextElementSibling;
+let box=grid.querySelector(':scope>.rr');
 if(box&&box.classList.contains('rr')){if(box.dataset.k===key&&box.src===list[0][1])return;box.remove()}
-grid.style.setProperty('display','none','important');
-const rows=list.map(([r,e])=>{const m=e.textContent.match(/(\d+)\s*\/\s*(\d+)/);return{r,e,have:m?+m[1]:0,all:m?+m[2]:0}});
+[...grid.children].forEach(c=>c.style.setProperty('display','none','important'));grid.style.cssText+=';padding:0;background:none;border:0';
+const rows=list.map(([r,e])=>{const m=e.textContent.match(/(\d+)\s*\//);return{r,e,have:m?+m[1]:0,all:CARDS.filter(c=>c.rarity===r[0]).length}});
 const have=rows.reduce((a,x)=>a+x.have,0),all=rows.reduce((a,x)=>a+x.all,0)||1;
 let at=0;const seg=rows.filter(x=>x.have).map(x=>{const a=at;at+=x.have/all*100;return`${x.r[2]} ${a}% ${at}%`});
 seg.push(`#2a3048 ${at}% 100%`);
@@ -43,7 +43,7 @@ rows.forEach(x=>{const soon=!x.all,p=soon?0:x.have/x.all*100,d=document.createEl
 d.className='rr-row rr-'+x.r[0];d.style.setProperty('--c',x.r[2]);
 d.innerHTML=`${gem(x.r[2],soon)}<div class="rr-mid"><div class="rr-line"><span class="rr-name">${x.r[1]}</span><span class="rr-num">${soon?'скоро':x.have+'<small> / '+x.all+'</small>'}</span></div><div class="rr-bar"><i style="width:${p}%"></i></div><div class="rr-info">${soon?'Карты ещё не открыты':(x.r[3]?'Шанс '+x.r[3]+' · ':'')+(p===100?'Всё собрано ✓':Math.floor(p)+'%')}</div></div>`;
 d.onclick=ev=>{ev.stopPropagation();x.e.click()};box.appendChild(d)});
-grid.after(box);
+grid.appendChild(box);
 });
 },300);
 })();
