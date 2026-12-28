@@ -60,11 +60,22 @@ setInterval(mark,500);
 (()=>{
 const st=document.createElement('style');
 st.textContent=`
+html body #pf .fr-btn,html body #pf .ed-gear,html body #pf [data-pf="photo"],html body #pf [data-pf="nick"],html body #pf [data-pf="bio"],html body #pf [data-pf="favs"]{display:none!important}
 html body #pf .pf-hero{position:relative}
-html body #pf .pf-hero button.fr-btn{position:absolute!important;left:12px!important;top:12px!important;width:auto!important;height:34px!important;margin:0!important;padding:0 14px!important;border-radius:99px!important;background:#0b0d16cc!important;border:1px solid #ffffff30!important;font-size:12px!important;z-index:5;flex:none!important}
+html body #pf .pf-hero button.ed-btn{position:absolute!important;right:12px!important;top:12px!important;left:auto!important;width:auto!important;height:36px!important;margin:0!important;padding:0 16px!important;flex:none!important;border:0!important;border-radius:12px!important;background:#fff!important;color:#141622!important;font-size:13px;font-weight:800;box-shadow:0 6px 18px #0008!important;z-index:6}
 html body #pf .pf-ava,html body #pf .pf-ava img{border-radius:24px!important}
+.edm{position:fixed;inset:0;z-index:99990;display:flex;align-items:flex-end;background:#05060bcc}
+.edm>div{width:100%;max-height:88%;overflow-y:auto;box-sizing:border-box;padding:10px 14px calc(env(safe-area-inset-bottom) + 18px);border-radius:28px 28px 0 0;background:#151825;color:#fff;animation:edu .22s ease-out}
+@keyframes edu{from{transform:translateY(40px);opacity:0}}
+.edm hr{width:44px;height:5px;border:0;border-radius:9px;background:#3a4058;margin:0 auto 12px}
+.edm h3{margin:0 0 12px;text-align:center;font-size:20px}
+.edm .edg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.edm .edg button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;padding:14px;border-radius:18px;border:1px solid #ffffff12;background:#1f2335;color:#fff;text-align:left}
+.edm .edg button:active,.edm .edx:active{transform:scale(.97)}
+.edm i{font-style:normal;font-size:22px;width:42px;height:42px;display:grid;place-items:center;border-radius:13px;margin-bottom:6px;background:var(--c)}
+.edm b{font-size:14px}.edm small{font-size:11px;color:#9aa1b8}
+.edm .edx{width:100%;height:50px;margin-top:12px;border:0;border-radius:16px;background:#262b40;color:#fff;font-weight:800}
 html body .frw{background:radial-gradient(circle at 50% 0,#33215e,#0d0f18 55%)!important}
-.frw h3{margin:0 0 16px;font-size:22px}
 .frp{width:128px;height:128px;margin:14px auto 26px;border-radius:36px;background:#2a3042 center/cover}
 .frw .frc{border:1px solid #ffffff14;border-radius:22px!important;background:#171a29cc!important}
 .frw .frc i{width:76px!important;height:76px!important;border-radius:24px!important;background:#2a3042 center/cover}
@@ -72,24 +83,50 @@ html body .frw{background:radial-gradient(circle at 50% 0,#33215e,#0d0f18 55%)!i
 .frw .frg button:disabled{background:#262b40}
 .frw>button{background:#23273a!important}`;
 document.head.append(st);
-const F={sakura:['#ff8fc7','#ffe0f0'],neon:['#35f0ff','#8b5cff'],demon:['#ff3b1f','#ffb020'],dragon:['#5ab8ff','#ffffff'],artifact:['#ff2b3f','#ffd75e']};
-function photo(){
-  const a=document.querySelector('#pf .pf-ava');if(!a)return '';
-  const img=a.tagName==='IMG'?a:a.querySelector('img');
-  if(img)return `url("${img.src}")`;
-  const bg=getComputedStyle(a).backgroundImage;return bg==='none'?'':bg;
+
+const all=()=>[...document.querySelectorAll('#pf button')];
+const by=re=>all().find(b=>re.test(b.textContent)&&!b.classList.contains('ed-btn'));
+const items=[
+ ['🖼️','Аватарка','Своё фото','#5b3df5',()=>document.querySelector('#pf [data-pf="photo"]')],
+ ['🌄','Баннер','Фон профиля','#1f7ae0',()=>document.querySelector('#pf .ed-gear')],
+ ['✏️','Ник','Сменить имя','#e0702a',()=>document.querySelector('#pf [data-pf="nick"]')],
+ ['📝','О себе','Описание','#1f9d74',()=>document.querySelector('#pf [data-pf="bio"]')],
+ ['🃏','Витрина','Выбрать карты','#c23b8a',()=>document.querySelector('#pf [data-pf="favs"]')],
+ ['✨','Рамка','Для аватарки','#8b3fd1',()=>document.querySelector('#pf .fr-btn')],
+ ['🏆','Титул','Звание в профиле','#b8860b',()=>by(/Титулы/)]
+];
+function menu(){
+  const w=document.createElement('div');w.className='edm';
+  w.innerHTML='<div><hr><h3>Редактировать профиль</h3><div class="edg">'+items.map((x,n)=>`<button data-n="${n}"><i style="--c:${x[3]}">${x[0]}</i><b>${x[1]}</b><small>${x[2]}</small></button>`).join('')+'</div><button class="edx">Закрыть</button></div>';
+  w.onclick=e=>{
+    if(e.target===w||e.target.closest('.edx'))return w.remove();
+    const b=e.target.closest('[data-n]');if(!b)return;
+    const t=items[b.dataset.n][4]();
+    if(!t){b.querySelector('small').textContent='Открой профиль заново';return}
+    w.remove();t.click();
+  };
+  document.body.append(w);
 }
-function preview(){
-  const b=document.querySelector('#pf button.fr-btn');
-  if(b&&b.textContent!=='✨ Оформление')b.textContent='✨ Оформление';
-  const w=document.querySelector('.frw'),title=w&&w.querySelector('h3');if(!title)return;
-  if(title.textContent!=='Оформление')title.textContent='Оформление';
+
+function paint(){
+  const gear=by(/Баннер/);if(gear)gear.classList.add('ed-gear');
+  const hero=document.querySelector('#pf .pf-hero'),mine=document.querySelector('#pf [data-pf="photo"]');
+  let b=document.querySelector('#pf .ed-btn');
+  if(!mine){b?.remove()}
+  else if(hero&&!b){b=document.createElement('button');b.className='ed-btn';b.textContent='✏️ Изменить';b.onclick=e=>{e.stopPropagation();menu()};hero.append(b)}
+  const w=document.querySelector('.frw'),title=w&&w.querySelector('h3');
+  if(!title)return;
+  const a=document.querySelector('#pf .pf-ava');if(!a)return;
   let p=w.querySelector('.frp');
-  const url=photo();
-  if(!p){p=document.createElement('div');p.className='frp';title.after(p);if(url){p.style.backgroundImage=url;w.querySelectorAll('.frc i').forEach(i=>i.style.backgroundImage=url)}}
-  const f=F[document.querySelector('#pf .pf-ava')?.dataset.fr];
+  if(!p){
+    p=document.createElement('div');p.className='frp';title.after(p);
+    const img=a.tagName==='IMG'?a:a.querySelector('img'),bg=img?`url("${img.src}")`:getComputedStyle(a).backgroundImage;
+    if(bg!=='none'){p.style.backgroundImage=bg;w.querySelectorAll('.frc i').forEach(i=>i.style.backgroundImage=bg)}
+  }
+  const F={sakura:['#ff8fc7','#ffe0f0'],neon:['#35f0ff','#8b5cff'],demon:['#ff3b1f','#ffb020'],dragon:['#5ab8ff','#ffffff'],artifact:['#ff2b3f','#ffd75e']},f=F[a.dataset.fr];
   p.style.boxShadow=f?`0 0 0 4px ${f[0]},0 0 0 9px ${f[1]},0 0 32px 12px ${f[0]}`:'none';
 }
-new MutationObserver(preview).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-fr']});
-preview();
+let queued=false;
+new MutationObserver(()=>{if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;paint()})}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['data-fr']});
+paint();
 })();
