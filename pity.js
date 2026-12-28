@@ -1,5 +1,5 @@
 (function () {
-  const limits = { Classic: 40000, Winter: 5000 };
+  const limits = { Classic: 40000, Winter: 8000 };
   const shown = {}, target = {};
   const key = () => 'pity_' + (window.Telegram?.WebApp?.initDataUnsafe?.user?.id || 0);
   const load = () => { try { return JSON.parse(localStorage.getItem(key())) || {}; } catch (e) { return {}; } };
