@@ -715,6 +715,7 @@ new MutationObserver(()=>{document.querySelectorAll('#modalCard .m-hero *').forE
 <div id="modal" class=""><div class="backdrop" id="modalBackdrop" data-act="close"></div><div class="sheet" id="modalCard"></div></div>
 <div id="toast"></div>
 </div>
+<script src="reborn.js?v=1"></script>
 <script>
 'use strict';
 /* ============ 1 DATA ============ */
@@ -937,7 +938,7 @@ function tweenNum(k,el,pill){
  const t0=performance.now(),d=420;(function f(){const p=Math.min(1,Math.max(0,(performance.now()-t0)/d));el.textContent=fmt(from+(to-from)*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})()}
 function renderHUD(){tweenNum('coins',$('#coins'),$('#coinPill'));tweenNum('gems',$('#gems'),$('#gemPill'))}
 function renderPacks(){
- $('#packs').innerHTML=PACKS.map(p=>{const o=ownedIn(p);return `<button class="pk${state.pack===p.id?' on':''}" data-act="pack" data-id="${p.id}"><div class="pk-t">${p.name}${p.limited?'<em>LIMITED</em>':''}</div><div class="pk-s"><span class="mono">${o}/${p.total}</span>${p.cost?`<span class="mono">🪙 ${p.cost}</span>`:''}</div><i class="bar" style="width:${o/p.total*100}%"></i></button>`}).join('');
+ $('#packs').innerHTML=PACKS.filter(p=>!p.hidden).map(p=>{const o=ownedIn(p);return `<button class="pk${state.pack===p.id?' on':''}" data-act="pack" data-id="${p.id}"><div class="pk-t">${p.name}${p.limited?'<em>LIMITED</em>':''}</div><div class="pk-s"><span class="mono">${o}/${p.total}</span>${p.cost?`<span class="mono">🪙 ${p.cost}</span>`:''}</div><i class="bar" style="width:${o/p.total*100}%"></i></button>`}).join('');
  renderRollBtn()}
 function renderRollBtn(){
  const p=PACK_BY_ID[state.pack];$('#rollCount').textContent='Rolls: '+fmt(state.rolls);$('#rollCost').textContent=p.cost?' · 🪙 '+p.cost:'';
@@ -1163,10 +1164,10 @@ function oddsCard(p,r,i){
  <div class="od-pct"><b>${pctText(q.pct)}</b><small>1 in ${oneIn(q.pct)}</small></div></div>
  <div class="od-bar"><i style="width:${Math.max(2,q.pct)}%"></i></div></div>`}
 function openOdds(){
- const p=PACK_BY_ID[oddsPack],rars=[...RARS].reverse().filter(r=>p.rc[r].n);
+ const p=PACK_BY_ID[oddsPack],rars=[...RARS].reverse().filter(r=>p.rc[r].n&&p.rc[r].pct);
  openModal(`<button class="x" data-act="close">✕</button>
  <div class="od-head"><h3>Drop rates</h3><p>${p.name}${p.limited?' · Limited':''} · ${p.total} cards</p></div>
- <div class="od-tabs">${PACKS.map(k=>`<button class="${k.id===oddsPack?'on':''}" data-act="odds-pack" data-id="${k.id}">${k.name}${k.limited?' ❄':''}</button>`).join('')}</div>
+ <div class="od-tabs">${PACKS.filter(k=>!k.hidden).map(k=>`<button class="${k.id===oddsPack?'on':''}" data-act="odds-pack" data-id="${k.id}">${k.name}${k.limited?' ❄':''}</button>`).join('')}</div>
  <div class="od-split">${[...rars].reverse().map(r=>`<i style="--rc:${RCOL[r]};--rc-a:${RCOL[r]}66;flex-grow:${p.rc[r].pct}"></i>`).join('')}</div>
  ${rars.map((r,i)=>oddsCard(p,r,i)).join('')}
  <div class="od-foot"><span>Chances are per roll, by rarity</span><b>${p.cost?'🪙 '+p.cost+' / roll':'FREE'}</b></div>`)}
@@ -1380,7 +1381,7 @@ document.addEventListener('click',e=>{
   case 'iv-next':step(1);break;
   case 'iv-fav':if(inspect){const k=inspect.c.id;V.fav[k]?delete V.fav[k]:V.fav[k]=1;t.textContent=V.fav[k]?'♥':'♡';refresh(false)}break;
   case 'iv-market':{const c=CARD_BY_ID[id];Object.assign(state.mk,{pack:c.pack,rarity:c.rarity,tab:'browse',missing:true});save();closeModal();setTab('market');break}
-  case 'iv-roll':if(!rolling){state.pack=CARD_BY_ID[id].pack;save();renderPacks()}closeModal();setTab('roll');break;
+  case 'iv-roll':if(!rolling){state.pack=PACK_BY_ID[CARD_BY_ID[id].pack].hidden?'classic':CARD_BY_ID[id].pack;save();renderPacks()}closeModal();setTab('roll');break;
   case 'iv-pack':case 'iv-fpack':V.pack=a==='iv-pack'?id:v;sel.clear();refresh();break;
   case 'iv-status':V.status=v;refresh();break;
   case 'iv-rar':V.rar=v==='all'?[]:V.rar.includes(v)?V.rar.filter(r=>r!==v):[...V.rar,v];refresh();break;
@@ -1458,7 +1459,7 @@ function init(){
   Market.load().then(()=>{renderMarket(false);renderInventory()});
   setInterval(()=>{if(tab==='market'&&!modalOpen())Market.load().then(()=>{if(tab==='market'&&!modalOpen())renderMarket(false)})},20000);
  }
- setTimeout(preloadAll,1200);
+ 
 }
 /* ===== НОВЫЕ КАРТЫ ===== */
 {
@@ -1475,7 +1476,7 @@ PACKS[1].list=[
  ...G('epic','Hanabi Hyuga.png|Hinata Hyuga.png|Ken Kaneki.png|Reze.png|Emilia.png|Homura Akemi.png|Saber.png'),
  ...G('legendary','Guts.png|Miku Nakano.png|Zero Two.png'),
  ...G('artifact','Rias Gremory.png')];
-CARDS.length=0;
+rebornSetup();CARDS.length=0;
 Object.keys(CARD_BY_ID).forEach(k=>delete CARD_BY_ID[k]);
 PACKS.forEach(p=>{
  p.cards=p.list.map(([f,r],i)=>{const file=f.split('/').pop();return{id:p.folder+'/'+f,pack:p.id,num:i+1,name:NAMES[file]||file.replace(/\.\w+$/,'').trim(),rarity:r,w:1,image:IMG_BASE+p.folder+'/'+f,limited:p.limited}});
@@ -1612,5 +1613,5 @@ init();
 <script charset="utf-8" src="rar2.js?v=1229184419"></script>
 <script src="promo.js?v=13"></script>
 <style id="roll-size">#stage #tilt{scale:1.18}</style>
-<script src="polish.js?v=1"></script>
+<script src="polish.js?v=1"></script><script charset="utf-8" src="reborn-gift.js?v=1"></script>
 </body></html>
