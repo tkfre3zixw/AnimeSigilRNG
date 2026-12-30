@@ -194,7 +194,7 @@ const shrink=file=>new Promise((ok,no)=>{
 });
 
 // ---------- список и управление ----------
-const all=()=>[...T.map((t,i)=>({id:'t'+i,i,name:t.n,f:t.f})).filter(t=>!hidden.includes(t.id)),...mine.map(m=>({id:'o'+m.key,key:m.key,name:m.name,blob:m.blob}))];
+let all=()=>[...T.map((t,i)=>({id:'t'+i,i,name:t.n,f:t.f})).filter(t=>!hidden.includes(t.id)),...mine.map(m=>({id:'o'+m.key,key:m.key,name:m.name,blob:m.blob}))];
 const now=()=>{const a=all();return a.find(t=>own?t.key===own:t.i===cur)||a[0]||null};
 const draw=()=>{
   const d=au.duration,ok=isFinite(d)&&d>0;
@@ -236,7 +236,7 @@ const load=t=>{
   put('bgmOwn',own);speed();info();
 };
 const start=()=>{if(!au.getAttribute('src'))return;on=1;put('bgmOn',1);au.play().catch(()=>{});mark()};
-const step=n=>{const a=all();if(!a.length)return;const t=now(),i=a.findIndex(x=>x.id===t.id);load(a[(i+n+a.length)%a.length]);start()};
+let step=n=>{const a=all();if(!a.length)return;const t=now(),i=a.findIndex(x=>x.id===t.id);load(a[(i+n+a.length)%a.length]);start()};
 // убрать трек из списка и перейти дальше, если он сейчас играл
 const drop=async(t,action)=>{
   const a=all(),i=a.findIndex(x=>x.id===t.id),was=now()?.id===t.id,playing=!au.paused;
@@ -359,6 +359,146 @@ $('#bgm-file').onchange=async e=>{
 ['play','pause'].forEach(n=>au.addEventListener(n,mark));
 au.addEventListener('ended',()=>{if(!loop)step(1)});
 
+// bgm-extra
+{
+const text=(k,d)=>{try{return localStorage.getItem(k)||d}catch(e){return d}};
+let fav=text('bgmFav','').split(',').filter(Boolean),order=text('bgmOrder','').split(',').filter(Boolean),names={},shuf=get('bgmShuf',0),query='',menu=null,sleepAt=0,sleepMin=0,past=[];
+try{names=JSON.parse(text('bgmNames','{}'))||{}}catch(e){}
+
+const baseAll=all;
+all=()=>{
+  const pos=t=>{const i=order.indexOf(t.id);return i<0?1e6:i};
+  return baseAll().map(t=>({...t,name:names[t.id]||t.name})).sort((a,b)=>(fav.includes(b.id)-fav.includes(a.id))||(pos(a)-pos(b)));
+};
+
+const baseStep=step;
+step=n=>{
+  if(!shuf)return baseStep(n);
+  const a=all(),t=now();if(!a.length)return;
+  let next=null;
+  if(n<0){while(past.length&&!next){const id=past.pop();next=a.find(x=>x.id===id)}}
+  else{
+    if(t)past.push(t.id);
+    const rest=a.filter(x=>!t||x.id!==t.id);
+    next=rest[Math.floor(Math.random()*rest.length)];
+  }
+  load(next||t||a[0]);start();
+};
+
+document.head.insertAdjacentHTML('beforeend',`<style>
+#bgm-p .bgm-rates #bgm-shuf{flex:none;width:44px}
+#bgm-p #bgm-q,#bgm-p .bgm-edit input{width:100%;height:40px;margin:0 0 8px;padding:0 14px;border-radius:12px;border:1px solid #ffffff14;background:#ffffff0a;color:#eef0f6;font:14px system-ui;outline:none}
+#bgm-p .bgm-track{padding-left:6px;gap:10px}
+.bgm-track img{width:32px;height:32px;flex:none;border-radius:8px;object-fit:cover}
+#bgm-p .bgm-del{width:36px}
+#bgm-p .bgm-del.fav{color:#e58bb0}
+.bgm-edit{margin:0 0 10px}
+.bgm-edit div{display:flex;gap:6px}
+#bgm-p .bgm-edit button{flex:1;height:34px;border-radius:11px;background:#8b97d61a;font-size:12px;font-weight:700}
+.bgm-sleep{display:flex;align-items:center;gap:6px;margin-top:8px;color:#7d849a;font-size:12px}
+.bgm-sleep span{flex:1;text-align:left}
+#bgm-p .bgm-sleep button{height:30px;padding:0 12px;border-radius:10px;background:#ffffff0a;border:1px solid transparent;font-size:12px}
+#bgm-p .bgm-sleep button.on{background:#8b97d622;border-color:#8b97d666}
+</style>`);
+
+const shufIcon=svg('<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',20);
+const heart=f=>svg(`<path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z"${f?' fill="currentColor"':''}/>`,18);
+const dots=svg('<path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3.5"/>',18);
+
+$('#bgm-loop').insertAdjacentHTML('beforebegin',`<button id="bgm-shuf" title="Перемешать">${shufIcon}</button>`);
+$('#bgm-shuf').classList.toggle('on',!!shuf);
+$('#bgm-shuf').onclick=()=>{
+  shuf=shuf?0:1;put('bgmShuf',shuf);past=[];
+  if(shuf&&loop)$('#bgm-loop').onclick();
+  $('#bgm-shuf').classList.toggle('on',!!shuf);
+  say(shuf?'Перемешивание включено':'Треки идут по порядку');
+};
+
+box.querySelector('.bgm-vol').insertAdjacentHTML('afterend',`<div class="bgm-sleep"><span id="bgm-left">Таймер сна</span>${[15,30,60].map(m=>`<button data-m="${m}">${m} мин</button>`).join('')}</div>`);
+const sleepDraw=()=>{
+  $('#bgm-left').textContent=sleepAt?'Выключу через '+fmt((sleepAt-Date.now())/1000):'Таймер сна';
+  box.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('on',!!sleepAt&&+b.dataset.m===sleepMin));
+};
+box.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{
+  const m=+b.dataset.m;
+  if(sleepAt&&sleepMin===m)sleepAt=0;
+  else{sleepMin=m;sleepAt=Date.now()+m*60000}
+  sleepDraw();
+});
+setInterval(()=>{
+  if(!sleepAt)return;
+  if(Date.now()>=sleepAt){sleepAt=0;on=0;put('bgmOn',0);au.pause();mark()}
+  sleepDraw();
+},1000);
+
+async function getCover(t){
+  let c=covers.get(t.id);
+  if(c)return c;
+  c={src:disc,custom:false};
+  try{const b=await cx('readonly',s=>s.get(t.id));if(b)c={src:URL.createObjectURL(b),custom:true}}catch(e){}
+  if(!c.custom){try{const b=await readCover(t);if(b)c.src=URL.createObjectURL(b)}catch(e){}}
+  covers.set(t.id,c);
+  return c;
+}
+const seen=new IntersectionObserver(es=>es.forEach(e=>{
+  if(!e.isIntersecting)return;
+  seen.unobserve(e.target);
+  const t=all().find(x=>x.id===e.target.dataset.th);
+  if(t)getCover(t).then(c=>{e.target.src=c.src});
+}));
+const baseCover=cover;
+cover=async t=>{
+  await baseCover(t);
+  const c=t&&covers.get(t.id);
+  if(c)box.querySelectorAll('[data-th]').forEach(i=>{if(i.dataset.th===t.id)i.src=c.src});
+};
+
+$('#bgm-list').insertAdjacentHTML('beforebegin','<input id="bgm-q" type="text" placeholder="Поиск трека">');
+const filter=()=>box.querySelectorAll('.bgm-item').forEach(x=>{x.style.display=x.dataset.name.includes(query)?'':'none'});
+$('#bgm-q').oninput=e=>{query=e.target.value.trim().toLowerCase();filter()};
+
+const action=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.onclick=fn;return b};
+const move=(id,n)=>{
+  const ids=all().map(t=>t.id),i=ids.indexOf(id),j=i+n;
+  if(j<0||j>=ids.length||fav.includes(ids[j])!==fav.includes(id))return;
+  [ids[i],ids[j]]=[ids[j],ids[i]];
+  order=ids;put('bgmOrder',order.join(','));render();
+};
+const rename=(id,value)=>{
+  const v=value.trim().slice(0,80);
+  if(v)names[id]=v;else delete names[id];
+  put('bgmNames',JSON.stringify(names));menu=null;render();info();
+};
+
+const baseRender=render;
+render=()=>{
+  baseRender();
+  seen.disconnect();
+  const tracks=all();
+  [...$('#bgm-list').children].forEach((row,i)=>{
+    const t=tracks[i];if(!t)return;
+    const item=document.createElement('div');item.className='bgm-item';item.dataset.name=t.name.toLowerCase();
+    row.before(item);item.append(row);
+    const img=document.createElement('img');img.dataset.th=t.id;img.alt='';img.src=covers.get(t.id)?.src||disc;
+    row.querySelector('.bgm-track').prepend(img);
+    if(!covers.has(t.id))seen.observe(img);
+    const isFav=fav.includes(t.id);
+    const like=document.createElement('button');like.className='bgm-del'+(isFav?' fav':'');like.innerHTML=heart(isFav);like.title='Избранное';
+    like.onclick=()=>{fav=isFav?fav.filter(x=>x!==t.id):[...fav,t.id];put('bgmFav',fav.join(','));render()};
+    const more=document.createElement('button');more.className='bgm-del';more.innerHTML=dots;more.title='Ещё';
+    more.onclick=()=>{menu=menu===t.id?null:t.id;render()};
+    row.querySelector('.bgm-track').after(like,more);
+    if(menu!==t.id)return;
+    const edit=document.createElement('div');edit.className='bgm-edit';
+    const input=document.createElement('input');input.type='text';input.value=t.name;input.maxLength=80;
+    const acts=document.createElement('div');
+    acts.append(action('Сохранить имя',()=>rename(t.id,input.value)),action('↑ Выше',()=>move(t.id,-1)),action('↓ Ниже',()=>move(t.id,1)));
+    edit.append(input,acts);item.append(edit);
+  });
+  filter();
+};
+}
+// bgm-extra-end
 place();setInterval(place,700);
 const begin=()=>{if(ready)return;ready=true;render();load(now());wake()};
 list().then(begin).catch(()=>{begin();say('Свои треки здесь недоступны')});
