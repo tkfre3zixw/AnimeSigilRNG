@@ -46,7 +46,7 @@ box=document.createElement('div');box.className='rr';box.dataset.sec='rar';box.d
 box.innerHTML=`<div class="rr-top"><div class="rr-ring" style="background:conic-gradient(${seg.join(',')})"><div>${Math.floor(have/all*100)}%</div></div><div class="rr-sum">Собрано карт<b>${have} / ${all}</b>Осталось: ${all-have}</div></div>`;
 rows.forEach(x=>{const soon=!x.all,p=soon?0:x.have/x.all*100,d=document.createElement('div');
 d.className='rr-row rr-'+x.r[0];d.style.setProperty('--c',x.r[2]);
-d.innerHTML=`${gem(x.r[2],soon)}<div class="rr-mid"><div class="rr-line"><span class="rr-name">${x.r[1]}</span><span class="rr-num">${soon?'скоро':x.have+'<small> / '+x.all+'</small>'}</span></div><div class="rr-bar"><i style="width:${p}%"></i></div><div class="rr-info">${soon?'Карты ещё не открыты':(x.r[3]?'Шанс '+x.r[3]+' · ':'')+(p===100?'Всё собрано ✓':Math.floor(p)+'%')}</div></div>`;
+d.innerHTML=`${gem(x.r[2],soon)}<div class="rr-mid"><div class="rr-line"><span class="rr-name">${x.r[1]}</span><span class="rr-num">${soon?'скоро':x.have+'<small> / '+x.all+'</small>'}</span></div><div class="rr-bar"><i style="width:${p}%"></i></div><div class="rr-info">${soon?'Карты ещё не открыты':(((x.r[3]||{celestial:'0,05%',divine:'0,008%'}[String(x.r[0]).toLowerCase()]))?'Шанс '+(x.r[3]||{celestial:'0,05%',divine:'0,008%'}[String(x.r[0]).toLowerCase()])+' · ':'')+(p===100?'Всё собрано ✓':Math.floor(p)+'%')}</div></div>`;
 d.onclick=ev=>{ev.stopPropagation();x.e.click()};box.appendChild(d)});
 grid.after(box);
 });
