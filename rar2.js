@@ -1,5 +1,5 @@
 (()=>{
-const R=[['common','Common','#a9b4c8','71%'],['rare','Rare','#3f8cff','22%'],['epic','Epic','#b45cff','6,5%'],['legendary','Legendary','#ffb21e','0,5%'],['artifact','Artifact','#ff2b3f','0,17%'],['celestial','Celestial','#4de8ff',''],['divine','Divine','#fff3b0','']];
+const R=[['common','Common','#a9b4c8','71%'],['rare','Rare','#3f8cff','22%'],['epic','Epic','#b45cff','6,5%'],['legendary','Legendary','#ffb21e','0,5%'],['artifact','Artifact','#ff2b3f','0,1%'],['celestial','Celestial','#4de8ff',''],['divine','Divine','#fff3b0','']];
 const s=document.createElement('style');
 s.textContent=`
 .rr{display:flex;flex-direction:column;gap:8px;width:100%;grid-column:1/-1}
@@ -46,7 +46,7 @@ box=document.createElement('div');box.className='rr';box.dataset.sec='rar';box.d
 box.innerHTML=`<div class="rr-top"><div class="rr-ring" style="background:conic-gradient(${seg.join(',')})"><div>${Math.floor(have/all*100)}%</div></div><div class="rr-sum">Собрано карт<b>${have} / ${all}</b>Осталось: ${all-have}</div></div>`;
 rows.forEach(x=>{const soon=!x.all,p=soon?0:x.have/x.all*100,d=document.createElement('div');
 d.className='rr-row rr-'+x.r[0];d.style.setProperty('--c',x.r[2]);
-d.innerHTML=`${gem(x.r[2],soon)}<div class="rr-mid"><div class="rr-line"><span class="rr-name">${x.r[1]}</span><span class="rr-num">${soon?'скоро':x.have+'<small> / '+x.all+'</small>'}</span></div><div class="rr-bar"><i style="width:${p}%"></i></div><div class="rr-info">${soon?'Карты ещё не открыты':(((x.r[3]||{celestial:'0,05%',divine:'0,008%'}[String(x.r[0]).toLowerCase()]))?'Шанс '+(x.r[3]||{celestial:'0,05%',divine:'0,008%'}[String(x.r[0]).toLowerCase()])+' · ':'')+(p===100?'Всё собрано ✓':Math.floor(p)+'%')}</div></div>`;
+d.innerHTML=`${gem(x.r[2],soon)}<div class="rr-mid"><div class="rr-line"><span class="rr-name">${x.r[1]}</span><span class="rr-num">${soon?'скоро':x.have+'<small> / '+x.all+'</small>'}</span></div><div class="rr-bar"><i style="width:${p}%"></i></div><div class="rr-info">${soon?'Карты ещё не открыты':(((x.r[3]||{celestial:'0,01%',divine:'0,001%'}[String(x.r[0]).toLowerCase()]))?'Шанс '+(x.r[3]||{celestial:'0,01%',divine:'0,001%'}[String(x.r[0]).toLowerCase()])+' · ':'')+(p===100?'Всё собрано ✓':Math.floor(p)+'%')}</div></div>`;
 d.onclick=ev=>{ev.stopPropagation();x.e.click()};box.appendChild(d)});
 grid.after(box);
 });
