@@ -1,6 +1,6 @@
 function rebornSetup(){
 const old={id:'classic_old',name:'Old Collection',folder:'Cards',limited:false,cost:0,hidden:true,list:PACKS[0].list};
-Object.assign(PACKS[0],{name:'Classics Reborn',folder:'Classics Reborn',list:[
+Object.assign(PACKS[0],{name:'Classics Reborn',chances:{common:70.772,celestial:0.05,divine:0.008},folder:'Classics Reborn',list:[
 ["Common/Ai Hoshino.jpg","common"],
 ["Common/Albedo.jpg","common"],
 ["Common/Alya Kujou.jpg","common"],
