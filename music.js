@@ -1,12 +1,15 @@
-// bgm-player-v2
+// bgm-player-v3
 (()=>{
 const T=[{"n":"Lofi Midnight Club","f":"music/alex-morgan-lofi-midnight-club-568164.mp3"},{"n":"Lofi Vlog","f":"music/sub_clair-lofi-vlog-648966.mp3"},{"n":"Abstract Lofi","f":"music/zephiramusic-abstract-lofi-602638.mp3"},{"n":"Tokyo Lofi","f":"music/zephiramusic-tokyo-lofi-604786.mp3"}];
+const MAX=100;
 const get=(k,d)=>{try{const v=localStorage.getItem(k);return v===null?d:+v}catch(e){return d}};
 const put=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 let cur=get('bgmT',0)%T.length,vol=get('bgmV',40),on=get('bgmOn',1),own=get('bgmOwn',0),rate=get('bgmRate',1),loop=get('bgmLoop',1);
-let mine=[],url=null,orig=null,drag=false,coverId=null;
+let hidden=[];
+try{hidden=(localStorage.getItem('bgmHide')||'').split(',').filter(Boolean)}catch(e){}
+let mine=[],url=null,orig=null,drag=false,coverId=null,ready=false;
 const covers=new Map();
-const au=new Audio();au.preload='metadata';au.volume=vol/100;au.loop=!!loop;au.src=T[cur].f;
+const au=new Audio();au.preload='metadata';au.volume=vol/100;au.loop=!!loop;
 const speed=()=>{au.defaultPlaybackRate=rate;au.playbackRate=rate};
 speed();
 const wake=e=>{
@@ -17,59 +20,66 @@ const wake=e=>{
 document.addEventListener('visibilitychange',()=>{document.hidden?au.pause():wake()});
 
 const uid=window.Telegram?.WebApp?.initDataUnsafe?.user?.id||0;
-const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('bgm_'+uid,1);r.onupgradeneeded=()=>r.result.createObjectStore('t',{autoIncrement:true});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
-const tx=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('t',mode);const r=fn(t.objectStore('t'));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}})};
+const opener=(name,store,opt)=>async(mode,fn)=>{
+  const d=await new Promise((ok,no)=>{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>r.result.createObjectStore(store,opt);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+  return new Promise((ok,no)=>{const t=d.transaction(store,mode);const r=fn(t.objectStore(store));t.oncomplete=()=>{d.close();ok(r.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}});
+};
+const tx=opener('bgm_'+uid,'t',{autoIncrement:true});
+const cx=opener('bgmc_'+uid,'c');
 
 const svg=(p,s=24)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const I={
   down:svg('<path d="M6 9l6 6 6-6"/>'),
-  play:svg('<path d="M8 5l11 7-11 7z" fill="currentColor"/>',30),
-  pause:svg('<path d="M8 5v14M16 5v14" stroke-width="4"/>',30),
-  prev:svg('<path d="M18 6l-9 6 9 6z" fill="currentColor"/><path d="M6 6v12"/>',28),
-  next:svg('<path d="M6 6l9 6-9 6z" fill="currentColor"/><path d="M18 6v12"/>',28),
+  play:svg('<path d="M8 5l11 7-11 7z" fill="currentColor"/>',28),
+  pause:svg('<path d="M8 5v14M16 5v14" stroke-width="4"/>',28),
+  prev:svg('<path d="M18 6l-9 6 9 6z" fill="currentColor"/><path d="M6 6v12"/>',26),
+  next:svg('<path d="M6 6l9 6-9 6z" fill="currentColor"/><path d="M18 6v12"/>',26),
   loop:svg('<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',20),
   vol:svg('<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',20),
+  hide:svg('<path d="M3 3l18 18"/><path d="M10.6 5.1A11 11 0 0 1 12 5c7 0 10 7 10 7a17 17 0 0 1-3 3.9M6.6 6.6C3.6 8.5 2 12 2 12s3 7 10 7a10 10 0 0 0 4.4-1"/>',18),
   x:svg('<path d="M6 6l12 12M18 6L6 18"/>',18)
 };
-const disc='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3b5bdb"/><stop offset=".55" stop-color="#7048e8"/><stop offset="1" stop-color="#f06595"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="200" r="130" fill="#0b1020" opacity=".85"/><circle cx="200" cy="200" r="100" fill="none" stroke="#fff" opacity=".08" stroke-width="3"/><circle cx="200" cy="200" r="75" fill="none" stroke="#fff" opacity=".08" stroke-width="3"/><circle cx="200" cy="200" r="42" fill="url(#g)"/><circle cx="200" cy="200" r="8" fill="#0b1020"/></svg>');
+const disc='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#232a42"/><stop offset="1" stop-color="#2e2440"/></linearGradient></defs><rect width="400" height="400" fill="url(#g)"/><circle cx="200" cy="200" r="130" fill="#0b0e14" opacity=".85"/><circle cx="200" cy="200" r="100" fill="none" stroke="#fff" opacity=".06" stroke-width="3"/><circle cx="200" cy="200" r="75" fill="none" stroke="#fff" opacity=".06" stroke-width="3"/><circle cx="200" cy="200" r="42" fill="#4b5578"/><circle cx="200" cy="200" r="8" fill="#0b0e14"/></svg>');
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 #bgm-btn{cursor:pointer;flex:none}
-#bgm-btn.bgm-float{position:fixed;left:10px;bottom:92px;z-index:960;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #60a5fa88;background:#0f182bdd;color:#fff;font-size:18px}
-#bgm-p{position:fixed;inset:0;z-index:961;display:none;overflow:hidden;background:#101a2e;color:#fff;font:14px system-ui;text-align:center}
+#bgm-btn.bgm-float{position:fixed;left:10px;bottom:92px;z-index:960;width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #ffffff22;background:#12151dee;color:#fff;font-size:18px}
+#bgm-p{position:fixed;inset:0;z-index:961;display:none;overflow:hidden;background:#0b0e14;color:#d5d9e4;font:14px system-ui;text-align:center}
 #bgm-p *{box-sizing:border-box}
-#bgm-bg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(45px) brightness(.38) saturate(1.3)}
+#bgm-bg{position:absolute;inset:-60px;background-size:cover;background-position:center;filter:blur(55px) brightness(.22) saturate(.8)}
 #bgm-sc{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 20px 32px}
 #bgm-in{max-width:380px;margin:0 auto}
-#bgm-p button{font-family:system-ui;color:#fff;border:0;background:none;padding:0;margin:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
-#bgm-p button:active{transform:scale(.94)}
-#bgm-close{width:42px;height:42px;border-radius:50%;margin-left:auto!important;background:#ffffff1c!important}
-#bgm-art{display:block;width:min(100%,300px,40vh);aspect-ratio:1;object-fit:cover;margin:6px auto 0;border-radius:18px;box-shadow:0 18px 50px #000a;transition:transform .35s}
-#bgm-p.paused #bgm-art{transform:scale(.92)}
-#bgm-title{margin-top:18px;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bgm-artist{margin-top:3px;color:#ffffff8c;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bgm-p button{font-family:system-ui;color:#d5d9e4;border:0;background:none;padding:0;margin:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#bgm-p button:active{transform:scale(.95)}
+#bgm-p #bgm-close{width:40px;height:40px;border-radius:50%;margin-left:auto;background:#ffffff0f}
+#bgm-art{display:block;width:min(100%,280px,38vh);aspect-ratio:1;object-fit:cover;margin:4px auto 0;border-radius:20px;border:1px solid #ffffff14;box-shadow:0 16px 40px #000a;transition:transform .35s}
+#bgm-p.paused #bgm-art{transform:scale(.94)}
+.bgm-cv{display:flex;justify-content:center;gap:8px;margin-top:10px}
+#bgm-p .bgm-cv button{height:30px;padding:0 14px;border-radius:15px;background:#ffffff0d;color:#9aa1b5;font-size:12px;font-weight:600}
+#bgm-title{margin-top:12px;font-size:18px;font-weight:800;color:#eef0f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bgm-artist{margin-top:3px;color:#7d849a;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #bgm-p input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:24px;margin:0;padding:0;border:0;background:transparent;--p:0%;--b:0%}
-#bgm-p input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,#fff var(--p),transparent var(--p)),linear-gradient(90deg,#ffffff45 var(--b),#ffffff22 var(--b))}
-#bgm-p input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-4.5px;border-radius:50%;background:#fff;box-shadow:0 1px 6px #0008}
-#bgm-seek{margin-top:14px!important}
-.bgm-time{display:flex;justify-content:space-between;color:#ffffff80;font-size:12px;font-variant-numeric:tabular-nums}
-.bgm-ctl{display:flex;align-items:center;justify-content:center;gap:26px;margin:10px 0 16px}
-#bgm-p #bgm-play{width:70px;height:70px;border-radius:50%;background:#fff;color:#101a2e;box-shadow:0 8px 24px #0007}
+#bgm-p input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,#8b97d6 var(--p),transparent var(--p)),linear-gradient(90deg,#ffffff26 var(--b),#ffffff12 var(--b))}
+#bgm-p input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-4px;border-radius:50%;background:#c3caee}
+#bgm-seek{margin-top:12px!important}
+.bgm-time{display:flex;justify-content:space-between;color:#6d748a;font-size:12px;font-variant-numeric:tabular-nums}
+.bgm-ctl{display:flex;align-items:center;justify-content:center;gap:28px;margin:8px 0 14px}
+#bgm-p #bgm-play{width:66px;height:66px;border-radius:50%;background:#2a3150;border:1px solid #8b97d655;color:#e3e7fa}
 #bgm-p .bgm-side{width:44px;height:44px}
-.bgm-rates{display:flex;gap:6px;align-items:center}
-#bgm-p .bgm-rates button{flex:1;height:36px;border-radius:12px;background:#ffffff14;font-size:13px;font-weight:700}
-#bgm-p .bgm-rates button.on{background:#fff;color:#101a2e}
-#bgm-p .bgm-rates #bgm-loop{flex:none;width:46px}
-.bgm-vol{display:flex;align-items:center;gap:10px;margin:14px 0 6px;color:#ffffffaa}
-.bgm-h{text-align:left;margin:18px 2px 8px;font-size:12px;font-weight:800;letter-spacing:.08em;color:#ffffff70}
+.bgm-rates{display:flex;gap:6px}
+#bgm-p .bgm-rates button{flex:1;height:34px;border-radius:11px;background:#ffffff0a;border:1px solid transparent;color:#8a91a6;font-size:13px;font-weight:700}
+#bgm-p .bgm-rates button.on{background:#8b97d622;border-color:#8b97d666;color:#dde2fb}
+#bgm-p .bgm-rates #bgm-loop{flex:none;width:44px}
+.bgm-vol{display:flex;align-items:center;gap:10px;margin:12px 0 4px;color:#7d849a}
+.bgm-h{text-align:left;margin:16px 2px 8px;font-size:11px;font-weight:800;letter-spacing:.1em;color:#5f667b}
 .bgm-row{display:flex;gap:6px;margin-bottom:6px}
-#bgm-p .bgm-track{flex:1;min-width:0;height:46px;justify-content:flex-start;padding:0 14px;border-radius:14px;background:#ffffff12;font-size:14px;font-weight:700}
+#bgm-p .bgm-track{flex:1;min-width:0;height:44px;justify-content:flex-start;padding:0 14px;border-radius:13px;background:#ffffff0a;border:1px solid transparent;font-size:14px;font-weight:600}
 .bgm-track span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bgm-p .bgm-track.on{background:linear-gradient(100deg,#2563eb,#38bdf8)}
-#bgm-p .bgm-del{width:46px;flex:none;border-radius:14px;background:#ffffff12}
-#bgm-p .bgm-wide{width:100%;height:46px;margin-top:8px;border-radius:14px;background:#ffffff12;font-weight:700}
-#bgm-p #bgm-add{border:1px dashed #ffffff55}
-#bgm-msg{margin:8px 0;color:#ffffff70;font-size:12px}
+#bgm-p .bgm-track.on{background:#8b97d61f;border-color:#8b97d655;color:#eef0fc}
+#bgm-p .bgm-del{width:44px;flex:none;border-radius:13px;background:#ffffff0a;color:#6d748a}
+#bgm-p .bgm-wide{width:100%;height:44px;margin-top:8px;border-radius:13px;background:#ffffff0a;color:#aab0c2;font-weight:700}
+#bgm-p #bgm-add{border:1px dashed #ffffff2e}
+#bgm-msg{margin:8px 0;color:#5f667b;font-size:12px}
 </style>`);
 
 const btn=document.createElement('button');btn.id='bgm-btn';btn.textContent='\u{1F3B5}';
@@ -77,6 +87,8 @@ const box=document.createElement('div');box.id='bgm-p';
 box.innerHTML=`<div id="bgm-bg"></div><div id="bgm-sc"><div id="bgm-in">
 <button id="bgm-close">${I.down}</button>
 <img id="bgm-art" alt="">
+<div class="bgm-cv"><button id="bgm-cover">Сменить обложку</button><button id="bgm-reset">Сбросить</button></div>
+<input id="bgm-img" type="file" accept="image/*" style="display:none">
 <div id="bgm-title"></div><div id="bgm-artist"></div>
 <input id="bgm-seek" type="range" min="0" max="1000" value="0">
 <div class="bgm-time"><span id="bgm-now">0:00</span><span id="bgm-dur">0:00</span></div>
@@ -84,18 +96,18 @@ box.innerHTML=`<div id="bgm-bg"></div><div id="bgm-sc"><div id="bgm-in">
 <div class="bgm-rates">${[.75,1,1.25,1.5].map(r=>`<button data-r="${r}">${r}×</button>`).join('')}<button id="bgm-loop" title="Повтор трека">${I.loop}</button></div>
 <div class="bgm-vol">${I.vol}<input id="bgm-v" type="range" min="0" max="100" value="${vol}"></div>
 <div class="bgm-h">ТРЕКИ</div><div id="bgm-list"></div>
-<button class="bgm-wide" id="bgm-add">+ Своя музыка (до 10 МБ)</button>
-<input id="bgm-file" type="file" accept="audio/*,.mp3,.m4a" style="display:none">
+<button class="bgm-wide" id="bgm-show"></button>
+<button class="bgm-wide" id="bgm-add"></button>
+<input id="bgm-file" type="file" multiple accept="audio/*,.mp3,.m4a" style="display:none">
 <div id="bgm-msg">Свои треки слышишь только ты</div>
 <button class="bgm-wide" id="bgm-sfx"></button>
-<div id="bgm-credit" style="margin-top:12px;color:#ffffff50;font-size:11px">Музыка: pixabay.com</div>
 </div></div>`;
 document.body.append(box);
 const $=s=>box.querySelector(s);
 const say=t=>{$('#bgm-msg').textContent=t};
 const fmt=s=>isFinite(s)&&s>0?Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0'):'0:00';
 
-// ---------- обложки из тегов файла ----------
+// ---------- обложки ----------
 const str=(b,i,n)=>String.fromCharCode(...b.subarray(i,i+n));
 const be=(b,i)=>((b[i]<<24)|(b[i+1]<<16)|(b[i+2]<<8)|b[i+3])>>>0;
 const safe=(b,i)=>(b[i]<<21)|(b[i+1]<<14)|(b[i+2]<<7)|b[i+3];
@@ -152,19 +164,38 @@ async function readCover(t){
   return null;
 }
 const showArt=src=>{$('#bgm-art').src=src;$('#bgm-bg').style.backgroundImage=`url("${src}")`};
+const forget=id=>{const s=covers.get(id);if(s&&s.src.startsWith('blob:'))URL.revokeObjectURL(s.src);covers.delete(id)};
 async function cover(t){
-  coverId=t.id;
-  if(covers.has(t.id)){showArt(covers.get(t.id));return}
-  showArt(disc);
-  let src=disc;
-  try{const b=await readCover(t);if(b)src=URL.createObjectURL(b)}catch(e){}
-  covers.set(t.id,src);
-  if(coverId===t.id)showArt(src);
+  const id=t?t.id:null;
+  coverId=id;
+  let c=id&&covers.get(id);
+  if(!c){
+    showArt(disc);$('#bgm-reset').style.display='none';
+    if(!t)return;
+    c={src:disc,custom:false};
+    try{const b=await cx('readonly',s=>s.get(id));if(b)c={src:URL.createObjectURL(b),custom:true}}catch(e){}
+    if(!c.custom){try{const b=await readCover(t);if(b)c.src=URL.createObjectURL(b)}catch(e){}}
+    covers.set(id,c);
+  }
+  if(coverId!==id)return;
+  showArt(c.src);$('#bgm-reset').style.display=c.custom?'':'none';
 }
+const shrink=file=>new Promise((ok,no)=>{
+  const u=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+    const side=Math.min(img.width,img.height),size=Math.min(600,side);
+    const c=document.createElement('canvas');c.width=c.height=size;
+    c.getContext('2d').drawImage(img,(img.width-side)/2,(img.height-side)/2,side,side,0,0,size,size);
+    URL.revokeObjectURL(u);
+    c.toBlob(b=>b?ok(b):no(),'image/jpeg',.85);
+  };
+  img.onerror=()=>{URL.revokeObjectURL(u);no()};
+  img.src=u;
+});
 
 // ---------- список и управление ----------
-const all=()=>[...T.map((t,i)=>({id:'t'+i,i,name:t.n,f:t.f})),...mine.map(m=>({id:'o'+m.key,key:m.key,name:m.name,blob:m.blob}))];
-const now=()=>all().find(t=>own?t.key===own:t.i===cur)||all()[0];
+const all=()=>[...T.map((t,i)=>({id:'t'+i,i,name:t.n,f:t.f})).filter(t=>!hidden.includes(t.id)),...mine.map(m=>({id:'o'+m.key,key:m.key,name:m.name,blob:m.blob}))];
+const now=()=>{const a=all();return a.find(t=>own?t.key===own:t.i===cur)||a[0]||null};
 const draw=()=>{
   const d=au.duration,ok=isFinite(d)&&d>0;
   const buf=ok&&au.buffered.length?au.buffered.end(au.buffered.length-1)/d*100:0;
@@ -184,27 +215,36 @@ const mark=()=>{
   $('#bgm-loop').classList.toggle('on',!!loop);
   box.querySelectorAll('[data-r]').forEach(b=>b.classList.toggle('on',+b.dataset.r===rate));
   $('#bgm-v').style.setProperty('--p',vol+'%');
-  $('#bgm-v').style.setProperty('--b','0%');
   const t=now();
-  box.querySelectorAll('[data-id]').forEach(b=>b.classList.toggle('on',b.dataset.id===t.id));
+  box.querySelectorAll('[data-id]').forEach(b=>b.classList.toggle('on',!!t&&b.dataset.id===t.id));
   const s=$('#bgm-sfx');s.style.display=orig?'':'none';
   if(orig){const x=orig.textContent.trim();s.textContent=x.includes('\u{1F507}')?'Звуки игры: выключены':/[\u{1F508}\u{1F509}\u{1F50A}]/u.test(x)?'Звуки игры: включены':'Звуки игры: вкл / выкл'}
 };
 const info=()=>{
-  const t=now(),p=t.name.split(' - ');
-  $('#bgm-title').textContent=p.length>1?p.slice(1).join(' - '):t.name;
-  $('#bgm-artist').textContent=p.length>1?p[0]:t.blob?'Моя музыка':'pixabay.com';
+  const t=now(),p=t?t.name.split(' - '):[];
+  $('#bgm-title').textContent=t?(p.length>1?p.slice(1).join(' - '):t.name):'Нет треков';
+  $('#bgm-artist').textContent=!t?'Добавь свой или верни скрытые':p.length>1?p[0]:t.blob?'Моя музыка':'Lofi';
+  $('#bgm-cover').style.display=t?'':'none';
   if(box.style.display==='block')cover(t);
   draw();mark();
 };
 const load=t=>{
   if(url){URL.revokeObjectURL(url);url=null}
-  if(t.blob){own=t.key;url=URL.createObjectURL(t.blob);au.src=url}
+  if(!t){au.pause();au.removeAttribute('src');au.load();own=0}
+  else if(t.blob){own=t.key;url=URL.createObjectURL(t.blob);au.src=url}
   else{own=0;cur=t.i;put('bgmT',cur);au.src=t.f}
   put('bgmOwn',own);speed();info();
 };
-const start=()=>{on=1;put('bgmOn',1);au.play().catch(()=>{});mark()};
-const step=n=>{const a=all(),i=a.findIndex(t=>t.id===now().id);load(a[(i+n+a.length)%a.length]);start()};
+const start=()=>{if(!au.getAttribute('src'))return;on=1;put('bgmOn',1);au.play().catch(()=>{});mark()};
+const step=n=>{const a=all();if(!a.length)return;const t=now(),i=a.findIndex(x=>x.id===t.id);load(a[(i+n+a.length)%a.length]);start()};
+// убрать трек из списка и перейти дальше, если он сейчас играл
+const drop=async(t,action)=>{
+  const a=all(),i=a.findIndex(x=>x.id===t.id),was=now()?.id===t.id,playing=!au.paused;
+  const next=a[(i+1)%a.length];
+  await action();
+  render();
+  if(was){load(next&&next.id!==t.id?all().find(x=>x.id===next.id)||null:null);if(playing)start()}
+};
 function render(){
   const wrap=$('#bgm-list');wrap.innerHTML='';
   all().forEach(t=>{
@@ -212,20 +252,26 @@ function render(){
     const b=document.createElement('button');b.className='bgm-track';b.dataset.id=t.id;
     const s=document.createElement('span');s.textContent=t.name;b.append(s);
     b.onclick=()=>{load(t);start()};
-    row.append(b);
-    if(t.blob){
-      const del=document.createElement('button');del.className='bgm-del';del.innerHTML=I.x;
-      del.onclick=async()=>{
-        if(!confirm('Удалить трек?'))return;
-        await tx('readwrite',s=>s.delete(t.key));
-        const was=own===t.key;
-        await list();
-        if(was){load(all()[cur]);if(on)start()}
-      };
-      row.append(del);
-    }
-    wrap.append(row);
+    const del=document.createElement('button');del.className='bgm-del';
+    del.innerHTML=t.blob?I.x:I.hide;del.title=t.blob?'Удалить':'Скрыть';
+    del.onclick=async()=>{
+      if(t.blob&&!confirm('Удалить трек?'))return;
+      try{
+        await drop(t,async()=>{
+          if(t.blob){
+            await tx('readwrite',s=>s.delete(t.key));
+            try{await cx('readwrite',s=>s.delete(t.id))}catch(e){}
+            forget(t.id);
+            mine=mine.filter(m=>m.key!==t.key);
+          }else{hidden.push(t.id);put('bgmHide',hidden.join(','))}
+        });
+      }catch(e){say('Не получилось удалить трек')}
+    };
+    row.append(b,del);wrap.append(row);
   });
+  $('#bgm-show').style.display=hidden.length?'':'none';
+  $('#bgm-show').textContent=`Показать скрытые (${hidden.length})`;
+  $('#bgm-add').textContent=`+ Своя музыка (${mine.length}/${MAX})`;
   mark();
 }
 async function list(){
@@ -274,26 +320,47 @@ $('#bgm-seek').oninput=e=>{
 $('#bgm-seek').onchange=e=>{if(isFinite(au.duration))au.currentTime=e.target.value/1000*au.duration;drag=false;draw()};
 $('#bgm-v').oninput=e=>{vol=+e.target.value;au.volume=vol/100;put('bgmV',vol);mark()};
 $('#bgm-sfx').onclick=()=>{if(orig){orig.click();setTimeout(mark,60)}};
-$('#bgm-add').onclick=()=>$('#bgm-file').click();
-$('#bgm-file').onchange=async e=>{
-  const f=e.target.files[0];e.target.value='';if(!f)return;
-  if(f.size>10*1024*1024)return say('Файл больше 10 МБ');
-  if(!au.canPlayType(f.type||'audio/mpeg'))return say('Этот формат не поддерживается, возьми mp3');
+$('#bgm-show').onclick=()=>{
+  const empty=!now();
+  hidden=[];put('bgmHide','');render();
+  if(empty)load(now());else info();
+};
+$('#bgm-cover').onclick=()=>$('#bgm-img').click();
+$('#bgm-img').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';
+  const t=now();if(!f||!t)return;
   try{
-    const key=await tx('readwrite',s=>s.add({name:f.name.replace(/\.[^.]+$/,''),blob:f}));
-    await list();load(all().find(t=>t.key===key));start();say('Трек добавлен');
-  }catch(err){say('Не получилось сохранить трек')}
+    const b=await shrink(f);
+    await cx('readwrite',s=>s.put(b,t.id));
+    forget(t.id);cover(now());say('Обложка обновлена');
+  }catch(err){say('Не получилось поставить эту картинку')}
+};
+$('#bgm-reset').onclick=async()=>{
+  const t=now();if(!t)return;
+  try{await cx('readwrite',s=>s.delete(t.id));forget(t.id);cover(now())}catch(e){say('Не получилось сбросить обложку')}
+};
+$('#bgm-add').onclick=()=>{if(mine.length>=MAX)return say(`Лимит ${MAX} треков, удали лишние`);$('#bgm-file').click()};
+$('#bgm-file').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';if(!files.length)return;
+  let added=0,skipped=0,first=null;
+  say('Добавляю...');
+  for(const f of files){
+    if(mine.length+added>=MAX||f.size>10*1024*1024||!au.canPlayType(f.type||'audio/mpeg')){skipped++;continue}
+    try{
+      const key=await tx('readwrite',s=>s.add({name:f.name.replace(/\.[^.]+$/,''),blob:f}));
+      first=first||key;added++;
+    }catch(err){skipped++}
+  }
+  try{await list()}catch(err){}
+  if(first){load(all().find(t=>t.key===first)||now());start()}
+  say(`Добавлено: ${added}`+(skipped?`, пропущено: ${skipped} (больше 10 МБ, не тот формат, лимит или нет места)`:''));
 };
 ['timeupdate','durationchange','progress','seeked'].forEach(n=>au.addEventListener(n,draw));
 ['play','pause'].forEach(n=>au.addEventListener(n,mark));
 au.addEventListener('ended',()=>{if(!loop)step(1)});
 
 place();setInterval(place,700);
-const saved=own;
-own=0;render();info();own=saved;
-list().then(()=>{
-  const t=mine.length&&all().find(x=>x.key===own);
-  if(t){au.pause();load(t);wake()}else{own=0;info()}
-}).catch(()=>{own=0;info();say('Свои треки здесь недоступны')});
+const begin=()=>{if(ready)return;ready=true;render();load(now());wake()};
+list().then(begin).catch(()=>{begin();say('Свои треки здесь недоступны')});
 })();
 // bgm-end
