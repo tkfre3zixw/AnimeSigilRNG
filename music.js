@@ -508,12 +508,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 $('#bgm-close').insertAdjacentHTML('afterend',`<button id="bgm-hide" title="Скрыть трек">${I.hide}</button>`);
 $('#bgm-hide').onclick=async()=>{
-  const t=now();if(!t||t.blob)return;
+  const t=now();if(!t)return;
   await drop(t,async()=>{hidden.push(t.id);put('bgmHide',hidden.join(','))});
   info();say('Трек скрыт');
 };
+const hideAll=all;all=()=>hideAll().filter(t=>!hidden.includes(t.id));
 const hideCover=cover;
-cover=t=>{$('#bgm-hide').style.display=t&&!t.blob?'':'none';return hideCover(t)};
+cover=t=>{$('#bgm-hide').style.display=t?'':'none';return hideCover(t)};
 const hideRender=render;
 render=()=>{hideRender();box.querySelectorAll('#bgm-list [title="Скрыть"]').forEach(b=>b.remove())};
 }
