@@ -499,6 +499,25 @@ render=()=>{
 };
 }
 // bgm-extra-end
+// bgm-hide
+{
+document.head.insertAdjacentHTML('beforeend',`<style>
+#bgm-in{position:relative}
+#bgm-p #bgm-hide{position:absolute;right:0;top:48px;z-index:2;width:40px;height:40px;border-radius:50%;background:#ffffff0f}
+#bgm-p #bgm-art{width:min(calc(100% - 96px),280px,38vh)}
+</style>`);
+$('#bgm-close').insertAdjacentHTML('afterend',`<button id="bgm-hide" title="Скрыть трек">${I.hide}</button>`);
+$('#bgm-hide').onclick=async()=>{
+  const t=now();if(!t||t.blob)return;
+  await drop(t,async()=>{hidden.push(t.id);put('bgmHide',hidden.join(','))});
+  info();say('Трек скрыт');
+};
+const hideCover=cover;
+cover=t=>{$('#bgm-hide').style.display=t&&!t.blob?'':'none';return hideCover(t)};
+const hideRender=render;
+render=()=>{hideRender();box.querySelectorAll('#bgm-list [title="Скрыть"]').forEach(b=>b.remove())};
+}
+// bgm-hide-end
 place();setInterval(place,700);
 const begin=()=>{if(ready)return;ready=true;render();load(now());wake()};
 list().then(begin).catch(()=>{begin();say('Свои треки здесь недоступны')});
