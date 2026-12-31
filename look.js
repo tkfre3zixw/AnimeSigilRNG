@@ -272,6 +272,31 @@ var c=e.closest("[data-pc]");if(c){paint(c);return}
 m.addedNodes.forEach(function(a){find(a.nodeType===1?a:e)})})}).observe(document.body,{childList:true,subtree:true});
 find(document.body)
 })()}catch(e){}
+/*RZS*/
+(function(){var s=document.createElement("style");s.textContent=[
+"html body [data-pc] .pc-in{padding:16px!important;border-radius:24px!important;border:1px solid var(--c)!important;background:radial-gradient(circle at 100% 0,var(--s),transparent 65%),linear-gradient(160deg,var(--s),#1a1c2b 55%)!important;box-shadow:inset 0 1px 0 #ffffff1f!important}",
+"html body [data-pc] .pc-name{text-align:left!important}",
+"html body [data-pc] .rz-bar{height:9px;margin:12px 0 8px}",
+"html body [data-pc] .pc-bot{align-items:center}",
+"html body [data-pc] .pc-bot em{padding:6px 11px;border-radius:20px;background:var(--c);color:#141522}",
+"html body .rz{background:linear-gradient(180deg,#181a2b,#0d0e16 45%)}",
+"html body .rz .rz-hero{padding:14px;border-color:var(--c);border-radius:26px;box-shadow:inset 0 1px 0 #ffffff1f}",
+"html body .rz .rz-t{font-size:24px}",
+"html body .rz .rz-wear:disabled{width:auto;display:block;margin:8px auto 0;padding:6px 14px;font-size:12px;border-radius:20px}",
+"html body .rz .rz-br{padding:12px 10px;margin-bottom:12px;border-radius:24px;border:1px solid #ffffff10;contain-intrinsic-size:auto 236px}",
+"html body .rz .rz-br:has(.now){border-color:var(--c)}",
+"html body .rz .rz-bh{gap:12px;padding-bottom:10px}",
+"html body .rz .rz-fr{width:70px;height:70px;padding:3px;border-radius:50%;background:radial-gradient(circle,var(--s),transparent 72%)}",
+"html body .rz .rz-bh em{flex:none;align-self:flex-start;font-size:0;opacity:1}",
+"html body .rz .rz-bh em:after{content:'Примерить';font-size:11px;font-weight:800;padding:6px 10px;border-radius:20px;background:#ffffff14;color:var(--c)}",
+"html body .rz .rz-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}",
+"html body .rz .rz-m{display:grid;grid-template-columns:46px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;column-gap:9px;min-height:74px;padding:9px 8px;text-align:left;border-radius:18px;background:#0f1019a6}",
+"html body .rz .rz-m .rz-hex{grid-row:1/3;align-self:center}",
+"html body .rz .rz-m b{margin:0;align-self:end;font-size:13px}",
+"html body .rz .rz-m small{margin:0;padding-top:3px;font-size:11px;line-height:1.35}",
+"html body .rz .rz-m.sel{background:var(--s);border-color:var(--c)}",
+"html body .rz .rz-m.worn:before{top:-1px;right:8px}"
+].join("");document.head.appendChild(s)})();
 /*SHOP*/
 Object.assign(F,{moon:['#fff,#5a63c9','🌙','#a9b8ff'],leaf:['#e8ffb0,#146b3a','🍃','#4fd06a'],gold:['#fff7c2,#8a4b00','⚔️','#f2b632'],void:['#e0c8ff,#14002e','🌀','#9b4dff'],angel:['#fff,#d9a441','🪽','#ffe9a8']});
 const base=ring;
