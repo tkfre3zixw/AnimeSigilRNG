@@ -354,19 +354,19 @@ function shop(){
   const col=id=>F[id]?.[2]||'#7a819e';
   let d,sel,tab='all',sure=false,busy=false,y=0;
   const draw=msg=>{
-    const all=[{id:'',name:'Без рамки'},...d.frames.slice().sort((a,b)=>(a.gems??1e6+a.stars)-(b.gems??1e6+b.stars))];
-    const own=x=>!x.id||d.owned.includes(x.id);
+    const n=rzCards(),br=RZG.map((g,k)=>({id:'br'+k,name:g[1],br:k,need:RX[k*4+3][0]}));const all=[{id:'',name:'Без рамки'},...br.filter(x=>n>=x.need),...d.frames.slice().sort((a,b)=>(a.gems??1e6+a.stars)-(b.gems??1e6+b.stars)),...br.filter(x=>n<x.need)];
+    const own=x=>!x.id||(x.need!==undefined?n>=x.need:d.owned.includes(x.id)),worn=rzWorn()??(d.active||'');
     const list=all.filter(x=>tab==='all'||(tab==='my'?own(x):tab==='gems'?x.gems:x.stars));
-    const f=all.find(x=>x.id===sel)||all[0],on=(d.active||'')===f.id;
+    const f=all.find(x=>x.id===sel)||all[0],on=worn===f.id;
     const pick=id=>{sel=id;sure=false;window.Telegram?.WebApp?.HapticFeedback?.selectionChanged();draw()};
     const step=n=>{const i=list.findIndex(x=>x.id===f.id);if(list.length)pick(list[(i+n+list.length)%list.length].id)};
     y=body.querySelector('.lx-grid')?.scrollTop??y;
     w.style.setProperty('--c',col(f.id));
     w.querySelector('.lk-gems').textContent='💎 '+d.gems;
-    body.innerHTML=`<div class="lx-show" style="--c:${col(f.id)}"><div class="lx-rays"></div>${Array.from({length:10},(_,i)=>`<span class="lx-p" style="left:${6+i*9.5}%;animation-delay:-${(i*7%10)*.36}s"></span>`).join('')}<div class="lx-name">${f.name}</div><div class="lx-tier">${TIER[f.id]||({40:'Редкая',80:'Эпическая',150:'Легендарная',250:'Мифическая',400:'Божественная'})[f.gems]||'Обычная'}</div><button class="lx-l">‹</button><button class="lx-r">›</button></div>`
+    body.innerHTML=`<div class="lx-show" style="--c:${col(f.id)}"><div class="lx-rays"></div>${Array.from({length:10},(_,i)=>`<span class="lx-p" style="left:${6+i*9.5}%;animation-delay:-${(i*7%10)*.36}s"></span>`).join('')}<div class="lx-name">${f.name}</div><div class="lx-tier">${f.br!==undefined?'За ветку':TIER[f.id]||({40:'Редкая',80:'Эпическая',150:'Легендарная',250:'Мифическая',400:'Божественная'})[f.gems]||'Обычная'}</div><button class="lx-l">‹</button><button class="lx-r">›</button></div>`
      +`<div class="lx-bar">${[['all','Все'],['my','Мои'],['gems','💎'],['stars','⭐']].map(t=>`<button data-t="${t[0]}" class="${tab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>`
-     +`<div class="lx-grid">${list.map(x=>`<button data-id="${x.id}" class="${x.id===f.id?'on':''}" style="--c:${col(x.id)}"><b>${x.name}</b><small>${(d.active||'')===x.id?'✓ Надета':own(x)?'Открыта':x.gems?'💎 '+x.gems:'⭐ '+x.stars}</small></button>`).join('')}</div>`
-     +`<div class="lx-foot"><div class="lx-info"><span>Коллекция: ${d.owned.length}/${d.frames.length}</span><span style="color:#ff8a8a">${msg||''}</span></div><button ${busy||on||(!own(f)&&!f.gems)?'disabled':''}>${busy?'Подожди...':on?'✓ Уже надета':own(f)?'Надеть':!f.gems?'⭐ '+f.stars+' · скоро':sure?'Нажми ещё раз, чтобы купить':'Купить за 💎 '+f.gems}</button></div>`;
+     +`<div class="lx-grid">${list.map(x=>`<button data-id="${x.id}" class="${x.id===f.id?'on':''}" style="--c:${col(x.id)}"><b>${x.name}</b><small>${worn===x.id?'✓ Надета':own(x)?'Открыта':x.need!==undefined?'\u{1F512} '+x.need+' карт':x.gems?'💎 '+x.gems:'⭐ '+x.stars}</small></button>`).join('')}</div>`
+     +`<div class="lx-foot"><div class="lx-info"><span>Коллекция: ${d.owned.length+br.filter(own).length}/${d.frames.length+br.length}</span><span style="color:#ff8a8a">${msg||''}</span></div><button ${busy||on||(!own(f)&&!f.gems)?'disabled':''}>${busy?'Подожди...':on?'✓ Уже надета':own(f)?'Надеть':f.need!==undefined?'Ещё '+(f.need-n)+' карт':!f.gems?'⭐ '+f.stars+' · скоро':sure?'Нажми ещё раз, чтобы купить':'Купить за 💎 '+f.gems}</button></div>`;
     const show=body.querySelector('.lx-show');
     show.querySelector('.lx-name').before(pic(112,f.id));
     show.querySelector('.lx-l').onclick=()=>step(-1);
@@ -378,15 +378,15 @@ function shop(){
     body.querySelectorAll('.lx-grid button').forEach((b,i)=>{b.prepend(pic(58,list[i].id));b.onclick=()=>pick(b.dataset.id)});
     body.querySelector('.lx-grid').scrollTop=y;
     body.querySelector('.lx-foot button').onclick=async()=>{
-      const mine=own(f);
+      if(f.need!==undefined){localStorage.setItem('rzFrame',f.br);rzBuzz();later();return draw()}const mine=own(f);
       if(!mine&&!sure){sure=true;return draw()}
       busy=true;draw();
       let err='';
-      try{const r=await api(mine?'frame_set':'frame_buy',f.id||null);if(r.ok){d=r;active=r.active;later()}else err=r.error}catch(e){err='Нет связи'}
+      try{const r=await api(mine?'frame_set':'frame_buy',f.id||null);if(r.ok){localStorage.removeItem('rzFrame');d=r;active=r.active;later()}else err=r.error}catch(e){err='Нет связи'}
       busy=false;sure=false;draw(err);
     };
   };
-  api('frames').then(r=>{if(!r.ok||!r.frames)throw 0;d=r;sel=r.active||'';draw()}).catch(()=>{body.textContent='Магазин не отвечает, попробуй позже'});
+  api('frames').then(r=>{if(!r.ok||!r.frames)throw 0;d=r;sel=rzWorn()??(r.active||'');draw()}).catch(()=>{body.textContent='Магазин не отвечает, попробуй позже'});
 }
 const banners=()=>[...document.querySelectorAll('#pf button')].filter(b=>/Баннер/.test(b.textContent));
 const E=[
@@ -401,7 +401,7 @@ const E=[
 function menu(){
   const w=screen('Редактирование'),body=w.lastElementChild;
   body.innerHTML='<div class="ehero"><div class="bn"></div><h3></h3></div><div class="eg">'+E.map((x,i)=>`<button data-n="${i}" style="--c:${x[3]}"><i>${x[0]}</i><div><b>${x[1]}</b><small>${x[2]}</small></div></button>`).join('')+'</div>';
-  body.querySelector('h3').before(pic(104,active));
+  body.querySelector('h3').before(pic(104,rzWorn()??active));
   body.querySelector('h3').textContent=$('.pf-name b')?.textContent||'';
   const ban=$('.so-ban');
   if(ban){const img=ban.querySelector('img'),bg=img?`url("${img.src}")`:getComputedStyle(ban).backgroundImage;if(bg!=='none')body.querySelector('.bn').style.backgroundImage=bg}
@@ -424,16 +424,16 @@ function paint(){
     const box=a.parentNode;
     for(const e of [box,a]){e.style.setProperty('border-color','transparent','important');e.style.setProperty('box-shadow','none','important');e.style.setProperty('border-radius','28%','important')}
     box.style.position='relative';
-    const key=(active||'')+a.offsetWidth;
+    const act=cur?active:rzWorn()??active,key=(act||'')+a.offsetWidth;for(const e of [box,a])e.style.setProperty('border-radius',/^br/.test(act)?'50%':'28%','important');
     let g=box.querySelector(':scope>.fg');
-    if((g?g.dataset.k:'')!==(F[active]?key:'')){
+    if((g?g.dataset.k:'')!==(F[act]?key:'')){
       g?.remove();
-      if(F[active]){box.insertAdjacentHTML('beforeend',ring(active));g=box.lastElementChild;g.dataset.k=key;Object.assign(g.style,{left:a.offsetLeft+'px',top:a.offsetTop+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'})}
+      if(F[act]){box.insertAdjacentHTML('beforeend',ring(act));g=box.lastElementChild;g.dataset.k=key;Object.assign(g.style,{left:a.offsetLeft+'px',top:a.offsetTop+'px',width:a.offsetWidth+'px',height:a.offsetHeight+'px'})}
     }
   }
   const old=$('.v10-coll'),m=old?.textContent.match(/(\d+)\s*\/\s*(\d+)/);
   if(m){
-    old.style.setProperty('display','none','important');
+    old.style.setProperty('display','none','important');if(!cur)localStorage.setItem('rzN',m[1]);
     let c=old.parentNode.querySelector('.kc');
     if(!c){c=document.createElement('button');c.className='kc';old.after(c)}
     if(c.dataset.k!==m[0]){
@@ -550,5 +550,5 @@ ring=id=>{const r=old(id);if(!Object.prototype.hasOwnProperty.call(A,id))return 
 if(typeof r==='string')return r.replace(/<svg([^>]*)>[\s\S]*<\/svg>/,(m,a)=>`<svg overflow="visible"${a}>${h}</svg>`);
 if(r&&r.querySelector){const s=String(r.tagName).toLowerCase()==='svg'?r:r.querySelector('svg');if(s){s.setAttribute('overflow','visible');s.innerHTML=h}}return r};
 })();
-/*ENDART*/
+/*ENDART*/ /*RZB*/ RZG.forEach((g,k)=>{F['br'+k]=['',g[1],g[2]]});{const prev=ring;ring=id=>/^br\d$/.test(id)?'<span class="fg brf">'+rzFrame(+id[2]).replace('viewBox="0 0 100 100"','viewBox="4 4 92 92" overflow="visible"')+'</span>':prev(id)}function rzCards(){return Number(localStorage.getItem('rzN'))||0}function rzWorn(){const v=localStorage.getItem('rzFrame');return v===null?null:'br'+v}document.head.insertAdjacentHTML('beforeend','<style>.pic:has(.brf),.pic:has(.brf)>:not(.fg){border-radius:50%!important}</style>');
 })();
