@@ -53,14 +53,7 @@ html body #pf .pf-name button.ed{display:inline-grid!important;place-items:cente
 .tiles button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,#171a29)}
 .tiles b{display:block;margin-top:14px;font-size:11px}.tiles small{display:block;margin-top:3px;font-size:11px;color:#a3a9c2}
 .act{position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom) + 14px);height:54px;border:0;border-radius:18px;background:linear-gradient(135deg,#6d4aff,#c04dff);color:#fff;font-size:16px;font-weight:800;box-shadow:0 8px 24px #000a}
-.act:disabled{background:#262b40;color:#8d93a8}
-.road{position:relative;margin-top:16px;padding-left:56px}
-.road::before{content:'';position:absolute;left:21px;top:10px;bottom:10px;width:4px;border-radius:4px;background:#232842}
-.node{position:relative;margin-bottom:10px;padding:14px;border-radius:18px;background:#171a29;display:flex;justify-content:space-between;align-items:center}
-.node i{position:absolute;left:-56px;top:50%;margin-top:-23px;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#0c0e16;border:3px solid var(--c);font-style:normal;font-size:21px}
-.node b{display:block;color:var(--c)}.node small{color:#8d93a8}
-.node.no{opacity:.45}.node.no i{border-color:#343a56;filter:grayscale(1)}
-.node.now{background:linear-gradient(100deg,color-mix(in srgb,var(--c) 35%,#171a29),#171a29);border:2px solid var(--c)}`;
+.act:disabled{background:#262b40;color:#8d93a8}`;
 document.head.append(st);
 
 const api=(op,value)=>new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',API);x.setRequestHeader('Content-Type','application/json');x.onload=()=>{try{ok(JSON.parse(x.responseText))}catch(e){no(e)}};x.onerror=no;x.send(JSON.stringify({initData:window.Telegram.WebApp.initData,op,value}))});
@@ -101,7 +94,6 @@ html body .sc .ehero .bn{position:absolute;inset:0;height:auto!important;backgro
 html body .sc .ehero .bn::after{content:'';position:absolute;inset:0;background:linear-gradient(#0000 35%,#0c0e16e6)}
 html body .sc .ehero>.pic{margin:0 auto;border:0;flex:none}
 html body .sc .ehero h3{position:relative;z-index:3;margin:24px 0 0;text-shadow:0 2px 8px #000}
-html body .sc .lk-stage{display:flex;flex-direction:column;align-items:center;padding:48px 12px 20px;border-radius:30px;text-align:center;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--c) 45%,transparent),transparent 62%),repeating-conic-gradient(from 0deg at 50% 40%,#ffffff08 0 8deg,transparent 8deg 20deg),#131624}
 .lk-stage>.pic{flex:none;margin:0}
 .lk-name{margin-top:38px;font-size:23px;font-weight:800}
 .lk-tier{margin-top:6px;padding:4px 14px;border-radius:99px;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#0c0e16;background:var(--c)}
@@ -117,10 +109,44 @@ const pic=(size,id)=>{const d=div('pic',ring(id));d.style.setProperty('--s',size
 const screen=(title,extra='')=>{const w=div('sc',`<div class="lk-top">${title}${extra}<button class="x">✕</button></div><div></div>`);w.querySelector('.x').onclick=()=>w.remove();document.body.append(w);return w};
 function ranks(n){
   const r=rank(n),w=screen('Путь коллекционера'),body=w.lastElementChild;
-  body.innerHTML=`<div class="lk-stage" style="--c:${r.c[3]}"><div style="font-size:70px">${r.c[2]}</div><h3 style="margin:6px 0;color:${r.c[3]};font-size:28px">${r.c[1]}</h3><div>${n} карт${r.x?` · до «${r.x[1]}» ещё ${r.x[0]-n}`:''}</div></div><div class="road">`
-  +K.map((k,i)=>`<div class="node ${i===r.i?'now':n<k[0]?'no':''}" style="--c:${k[3]}"><i>${k[2]}</i><div><b>${k[1]}</b><small>${k[0]} карт</small></div><span>${i===r.i?'Ты здесь':n>=k[0]?'✓':'🔒'}</span></div>`).join('')+'</div>';
+  w.classList.add('rkw');w.style.setProperty('--c',r.c[3]);
+  const rows=K.map((k,i)=>{
+    const state=i<r.i?'done':i===r.i?'now':i===r.i+1?'next':'far';
+    const fill=i<r.i?100:i===r.i?r.p:0;
+    const side=state==='done'?'✓':state==='now'?'<em>Ты здесь</em>':'ещё '+(k[0]-n);
+    const bar=state==='next'?`<u><s style="width:${r.p}%"></s></u>`:'';
+    return `<div class="rk-row ${state}" style="--c:${k[3]};--f:${fill}%"><i>${k[2]}</i><div><p><b>${k[1]}</b><small>${k[0]} карт</small></p><span>${side}</span>${bar}</div></div>`}).join('');
+  body.innerHTML=`<div class="rk-hero"><div class="rk-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle class="v" cx="60" cy="60" r="52" pathLength="100" style="stroke-dashoffset:${100-r.p}"/></svg><span>${r.c[2]}</span></div><div class="rk-info"><small>Ранг ${r.i+1} из ${K.length}</small><h3>${r.c[1]}</h3><div><b>${n}</b> карт</div><p>${r.x?`Ещё <b>${r.x[0]-n}</b> до ${r.x[2]} ${r.x[1]}`:'Высший ранг достигнут'}</p></div></div><div class="rk-road">${rows}</div>`;
+  const road=body.querySelector('.rk-road'),cur=road.querySelector('.now');
+  road.scrollTop=cur.offsetTop-(road.clientHeight-cur.offsetHeight)/2;
 }
-
+const rkCss=document.createElement('style');
+rkCss.textContent=`
+html body .sc.rkw{display:flex;flex-direction:column;overflow:hidden;padding-bottom:0;background:radial-gradient(110% 40% at 50% 0,color-mix(in srgb,var(--c) 28%,#0c0e16),#0c0e16)}
+html body .sc.rkw>div:last-child{flex:1;min-height:0;display:flex;flex-direction:column}
+.rk-hero{flex:none;display:flex;align-items:center;gap:16px;padding:16px;border-radius:24px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);background:linear-gradient(135deg,color-mix(in srgb,var(--c) 22%,#151826),#151826 70%)}
+.rk-ring{position:relative;width:112px;height:112px;flex:none;display:grid;place-items:center;font-size:48px}
+.rk-ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);fill:none;stroke-width:9}
+.rk-ring circle{stroke:#ffffff14}.rk-ring .v{stroke:var(--c);stroke-linecap:round;stroke-dasharray:100;animation:rkring .7s ease-out}
+.rk-info{min-width:0}.rk-info small{font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#8d93a8}
+.rk-info h3{margin:2px 0;font-size:24px;line-height:1.15;color:var(--c)}.rk-info div{color:#a3a9c2}.rk-info div b{font-size:22px;color:#fff}
+.rk-info p{margin:6px 0 0;font-size:13px;color:#a3a9c2}.rk-info p b{color:#fff}
+.rk-road{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 0 calc(env(safe-area-inset-bottom) + 24px)}
+.rk-row{position:relative;display:flex;align-items:center;gap:12px;padding-bottom:8px}
+.rk-row:not(:last-child)::after{content:'';position:absolute;left:21px;top:50%;width:4px;height:100%;border-radius:4px;background:linear-gradient(var(--c) var(--f),#262b42 var(--f))}
+.rk-row>i{position:relative;z-index:1;width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%;background:#10121c;border:3px solid var(--c);font-style:normal;font-size:20px}
+.rk-row>div{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px;border-radius:16px;background:#171a29}
+.rk-row p{margin:0}.rk-row b{display:block;color:var(--c);font-size:15px}.rk-row small{font-size:12px;color:#8d93a8}
+.rk-row span{font-size:13px;color:#8d93a8;font-weight:700}
+.rk-row.done>div{padding:7px 14px;background:#141622}.rk-row.done span{color:var(--c)}
+.rk-row.now>div{padding:18px 14px;border:2px solid var(--c);background:linear-gradient(100deg,color-mix(in srgb,var(--c) 34%,#171a29),#171a29)}
+.rk-row.now em{font-style:normal;font-size:11px;padding:5px 10px;border-radius:99px;background:var(--c);color:#0c0e16}
+.rk-row.next>div{border:1px dashed var(--c)}
+.rk-row u{display:block;width:100%;height:6px;border-radius:6px;background:#0009;overflow:hidden}.rk-row s{display:block;height:100%;background:var(--c)}
+.rk-row.far>i{border-color:#343a56;filter:grayscale(1);opacity:.6}.rk-row.far>div{opacity:.55}
+@keyframes rkring{from{stroke-dashoffset:100}}
+@media (prefers-reduced-motion:reduce){.rk-ring .v{animation:none}}`;
+document.head.append(rkCss);
 /*SHOP*/
 Object.assign(F,{moon:['#fff,#5a63c9','🌙','#a9b8ff'],leaf:['#e8ffb0,#146b3a','🍃','#4fd06a'],gold:['#fff7c2,#8a4b00','⚔️','#f2b632'],void:['#e0c8ff,#14002e','🌀','#9b4dff'],angel:['#fff,#d9a441','🪽','#ffe9a8']});
 const base=ring;
