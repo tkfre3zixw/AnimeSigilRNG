@@ -497,6 +497,96 @@ render=()=>{
   });
   filter();
 };
+/*DRAG*/
+{
+const list=$('#bgm-list'),sc=$('#bgm-sc');
+let press=null,held=null,doneAt=0;
+document.head.insertAdjacentHTML('beforeend',`<style>
+#bgm-list{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#bgm-list img{pointer-events:none}
+#bgm-list.sorting .bgm-item{transition:transform .18s ease}
+#bgm-list .bgm-item.lifted{position:relative;z-index:5;transition:none}
+#bgm-list .bgm-item.lifted .bgm-track{background:#2a3150;border-color:#8b97d6;box-shadow:0 10px 24px #000a}
+</style>`);
+box.querySelector('.bgm-h').textContent='ТРЕКИ · зажми и перетащи';
+const idOf=x=>x.querySelector('.bgm-track').dataset.id;
+const cancel=()=>{if(press){clearTimeout(press.timer);press=null}};
+const update=()=>{
+  const {items,rects,from,lo,hi,item}=held,own=rects[from];
+  let dy=held.y-held.startY+sc.scrollTop-held.scroll;
+  dy=Math.max(rects[lo].top-own.top,Math.min(rects[hi].bottom-own.bottom,dy));
+  item.style.transform=`translateY(${dy}px) scale(1.02)`;
+  let to=from;
+  for(let i=lo;i<=hi;i++){
+    const mid=rects[i].top+rects[i].height/2;
+    if(i>from&&own.bottom+dy>mid)to=i;
+    if(i<from&&own.top+dy<mid)to=Math.min(to,i);
+  }
+  if(to!==held.to&&typeof haptic==='function')haptic('impact','light');
+  held.to=to;
+  items.forEach((x,i)=>{
+    if(i===from)return;
+    const s=i>from&&i<=to?-held.h:i<from&&i>=to?held.h:0;
+    x.style.transform=s?`translateY(${s}px)`:'';
+  });
+};
+const finish=save=>{
+  cancel();
+  if(!held)return;
+  const {items,from,to,item,raf}=held;
+  cancelAnimationFrame(raf);held=null;doneAt=Date.now();
+  list.classList.remove('sorting');item.classList.remove('lifted');
+  items.forEach(x=>{x.style.transform=''});
+  if(!save||from===to)return;
+  const ids=items.map(idOf),moved=ids.splice(from,1)[0];
+  ids.splice(to,0,moved);
+  order=ids;put('bgmOrder',order.join(','));
+  const top=sc.scrollTop;render();sc.scrollTop=top;
+};
+const tick=()=>{
+  if(!held)return;
+  if(!held.item.isConnected)return finish(false);
+  const r=sc.getBoundingClientRect();
+  if(held.y<r.top+60&&held.y<held.startY-10)sc.scrollTop-=7;
+  if(held.y>r.bottom-60&&held.y>held.startY+10)sc.scrollTop+=7;
+  update();
+  held.raf=requestAnimationFrame(tick);
+};
+const lift=()=>{
+  const {item,y}=press;press=null;
+  const items=[...list.children],from=items.indexOf(item);
+  if(from<0)return;
+  const rects=items.map(x=>x.getBoundingClientRect());
+  const liked=i=>fav.includes(idOf(items[i]));
+  let lo=from,hi=from;
+  while(lo>0&&liked(lo-1)===liked(from))lo--;
+  while(hi<items.length-1&&liked(hi+1)===liked(from))hi++;
+  held={items,rects,from,to:from,lo,hi,item,startY:y,y,scroll:sc.scrollTop,h:rects[from].height+6,raf:0};
+  list.classList.add('sorting');item.classList.add('lifted');
+  if(typeof haptic==='function')haptic('impact','medium');
+  held.raf=requestAnimationFrame(tick);
+};
+const down=(x,y,target)=>{
+  cancel();
+  if(held||query||target.closest('.bgm-edit,.bgm-del'))return;
+  const item=target.closest('.bgm-item');
+  if(item)press={x,y,item,timer:setTimeout(lift,300)};
+};
+const moveTo=(x,y)=>{
+  if(held)held.y=y;
+  else if(press&&Math.hypot(x-press.x,y-press.y)>8)cancel();
+};
+list.addEventListener('touchstart',e=>{if(e.touches.length===1)down(e.touches[0].clientX,e.touches[0].clientY,e.target)},{passive:true});
+list.addEventListener('touchmove',e=>{if(held)e.preventDefault();moveTo(e.touches[0].clientX,e.touches[0].clientY)},{passive:false});
+list.addEventListener('touchend',e=>{if(held)e.preventDefault();finish(true)});
+list.addEventListener('touchcancel',()=>finish(false));
+list.addEventListener('mousedown',e=>{if(e.button===0)down(e.clientX,e.clientY,e.target)});
+window.addEventListener('mousemove',e=>moveTo(e.clientX,e.clientY));
+window.addEventListener('mouseup',()=>finish(true));
+list.addEventListener('click',e=>{if(Date.now()-doneAt<350){e.preventDefault();e.stopPropagation()}},true);
+list.addEventListener('contextmenu',e=>e.preventDefault());
+}
+/*DRAG-END*/
 }
 // bgm-extra-end
 // bgm-hide
