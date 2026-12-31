@@ -393,6 +393,31 @@ var st=document.createElement('style');
 st.textContent='.rzx{scale:.9;overflow:visible;pointer-events:none}.rzx .rzs{transform-origin:50px 50px;animation:rzspin 3.600s linear infinite}.rzx .rzk{animation:rzglow 2.800s ease-in-out infinite}@keyframes rzspin{to{transform:rotate(360deg)}}@keyframes rzglow{50%{opacity:.72}}@media (prefers-reduced-motion:reduce){.rzx *{animation:none!important}}';
 document.head.appendChild(st);
 })()}catch(e){console.error(e)}
+/*RZC*/
+try{(function(){
+var U='https://mfkahnqikxdvjqlqgqiw.supabase.co/functions/v1/clever-service',busy=0,last=null;
+localStorage.setItem('rzSeen','999');
+var st=document.createElement('style');
+st.textContent='#rzg{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;background:rgba(5,7,14,.82);animation:rzgf .25s}#rzg .c{position:relative;overflow:hidden;width:min(300px,84vw);padding:26px 20px 20px;border-radius:24px;text-align:center;color:#fff;background:#141a2b;border:1.500px solid #62b8ff;animation:rzgp .45s cubic-bezier(.2,1.4,.4,1)}#rzg .r{position:absolute;left:50%;top:66px;width:420px;height:420px;margin:-210px;border-radius:50%;background:repeating-conic-gradient(rgba(98,184,255,.13) 0 10deg,transparent 10deg 30deg);animation:rzgs 14s linear infinite}#rzg .c>*:not(.r){position:relative}#rzg .g{font-size:54px;animation:rzgb 1.800s ease-in-out infinite}#rzg .n{font-size:40px;font-weight:900;color:#9fd8ff}#rzg .s{opacity:.7;font-size:13px;margin:4px 0}#rzg button{width:100%;margin-top:14px;padding:13px;border:0;border-radius:14px;font-weight:800;font-size:15px;color:#fff;background:linear-gradient(90deg,#3b82f6,#8b5cf6)}@keyframes rzgf{from{opacity:0}}@keyframes rzgp{from{transform:scale(.7);opacity:0}}@keyframes rzgs{to{transform:rotate(360deg)}}@keyframes rzgb{50%{transform:translateY(-7px)}}';
+document.head.appendChild(st);
+function show(d){
+var o=document.getElementById('rzg');if(o)o.remove();
+o=document.createElement('div');o.id='rzg';
+o.innerHTML='<div class="c"><div class="r"></div><div class="g">💎</div><div class="n">+0</div><div>кристаллов зачислено</div><div class="s">Наград за ранги: '+Number(d.ranks)+'</div><div class="s">Баланс: '+Number(d.gems)+'</div><button>Отлично</button></div>';
+document.body.appendChild(o);
+o.querySelector('button').onclick=function(){o.remove()};
+var el=o.querySelector('.n'),t0=performance.now();
+(function step(t){var k=Math.max(0,Math.min(1,(t-t0)/900));el.textContent='+'+Math.round(d.added*(1-Math.pow(1-k,3)));if(k<1&&o.isConnected)requestAnimationFrame(step)})(t0);
+}
+function claim(){
+var tg=window.Telegram&&Telegram.WebApp;if(busy||!tg||!tg.initData||document.hidden)return;
+busy=1;last=localStorage.getItem('rzN');
+fetch(U,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,op:'rank_claim'})}).then(function(r){return r.json()}).then(function(d){busy=0;if(d&&d.ok&&d.added>0)show(d)}).catch(function(){busy=0});
+}
+setTimeout(claim,2500);
+setInterval(function(){if(localStorage.getItem('rzN')!==last)claim()},5000);
+document.addEventListener('visibilitychange',claim);
+})()}catch(e){console.error(e)}
 /*SHOP*/
 Object.assign(F,{moon:['#fff,#5a63c9','🌙','#a9b8ff'],leaf:['#e8ffb0,#146b3a','🍃','#4fd06a'],gold:['#fff7c2,#8a4b00','⚔️','#f2b632'],void:['#e0c8ff,#14002e','🌀','#9b4dff'],angel:['#fff,#d9a441','🪽','#ffe9a8']});
 const base=ring;
