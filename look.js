@@ -504,7 +504,7 @@ var el=o.querySelector('.n'),t0=performance.now();
 function claim(){
 var tg=window.Telegram&&Telegram.WebApp;if(busy||!tg||!tg.initData||document.hidden)return;
 busy=1;last=localStorage.getItem('rzN');
-fetch(U,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,op:'rank_claim'})}).then(function(r){return r.json()}).then(function(d){busy=0;if(d&&d.ok&&d.added>0)show(d)}).catch(function(){busy=0});
+fetch(U,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,op:'rank_claim'})}).then(function(r){return r.json()}).then(function(d){busy=0;if(d&&d.ok&&d.added>0){show(d);if(typeof sync==='function')sync()}}).catch(function(){busy=0});
 }
 setTimeout(claim,2500);
 setInterval(function(){var R=function(X){return [15,30,45,65,85,105,125,155,185,215,245,290,335,380,425,485,545,605,665,750,835,920,1005,1130,1255,1380,1505,1680,1855,2030,2205,2450,2695,2940,3185,3500,4000,4500,5000].filter(function(t){return t<=+X}).length};if(R(localStorage.getItem('rzN'))!==R(last))claim()},5000);
@@ -526,6 +526,63 @@ return;
 }
 new MutationObserver(function(){if(!q)q=requestAnimationFrame(swap)}).observe(document.body,{childList:true,subtree:true});
 swap();
+})()}catch(e){console.error(e)}
+/*DLY*/
+try{(function(){
+var U='https://mfkahnqikxdvjqlqgqiw.supabase.co/functions/v1/clever-service',S=null,day='',busy=0,next=0,q=0;
+function today(){return new Date().toISOString().slice(0,10)}
+function call(op){var tg=window.Telegram&&Telegram.WebApp;return fetch(U,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg?tg.initData:'',op:op})}).then(function(r){return r.json()})}
+function load(){
+if(busy||Date.now()<next||(S&&day===today()))return;
+busy=1;next=Date.now()+60000;
+call('daily_info').then(function(d){busy=0;if(d&&d.ok&&typeof d.day==='number'){S=d;day=today();place()}}).catch(function(){busy=0});
+}
+function find(){
+for(var n=document.querySelector('[data-pc]');n&&n!==document.body;n=n.parentElement){
+var a=[n.nextElementSibling,n.previousElementSibling];
+for(var i=0;i<2;i++){var e=a[i];if(e&&e.id==='dlc')e=i?e.previousElementSibling:e.nextElementSibling;
+if(e&&e.id!=='dlc'&&e.textContent.length<200&&/наград|серия\s*\d/i.test(e.textContent))return[n,e]}
+}
+}
+function place(){
+q=0;var f=find();if(!f)return;load();if(!S)return;
+var n=f[0],c=n.nextElementSibling;
+if(f[1].style.display!=='none')f[1].style.display='none';
+if(!c||c.id!=='dlc'){var x=document.getElementById('dlc');if(x)x.remove();c=document.createElement('button');c.id='dlc';c.onclick=open;n.parentNode.insertBefore(c,n.nextSibling)}
+var k=S.day+'|'+S.done;
+if(c.dataset.k!==k){c.dataset.k=k;c.className=S.done?'':'on';c.innerHTML='<i>'+(S.done?'✅':'🎁')+'</i><span><b>'+(S.done?'Награда получена':'Забери награду дня '+S.day)+'</b><small>Календарь · день '+S.day+' из 30</small></span><em>›</em>'}
+}
+function open(){
+var o=document.createElement('div'),h='',i;o.id='dlo';
+for(i=1;i<=30;i++){
+var card=i%10===0,got=i<S.day||(S.done&&i===S.day),cur=!S.done&&i===S.day;
+h+='<div class="d'+(card?' cel':i%3===0?' big':'')+(got?' got':'')+(cur?' cur':'')+'"><small>'+i+'</small><i>'+(got?'✔':card?'🌟':'💎')+'</i><b>'+(card?'Celestial':i%3===0?150:50)+'</b>'+(card&&i%3===0?'<u>+150</u>':'')+'</div>';
+}
+o.innerHTML='<div class="s"><button class="x">×</button><h3>Ежедневные награды</h3><p>Один пропущенный день прощается</p><div class="g">'+h+'</div><button class="go"'+(S.done?' disabled':'')+'>'+(S.done?'Возвращайся завтра':'Забрать')+'</button></div>';
+document.body.appendChild(o);
+o.querySelector('.x').onclick=function(){o.remove()};
+var b=o.querySelector('.go');
+b.onclick=function(){
+b.disabled=true;b.textContent='Получаем…';
+call('daily').then(function(d){
+if(!d.ok){b.textContent=d.error||'Ошибка';return}
+S={done:true,day:d.day,streak:d.streak};day=today();
+var img=d.card?'<img src="cards/'+d.card.split('/').map(encodeURIComponent).join('/')+'">':'<div class="gem">💎</div>';
+o.querySelector('.s').innerHTML='<div class="win">'+img+(d.card?'<h3>Celestial-карта!</h3><p>'+d.card.split('/').pop().replace(/\.\w+$/,'')+'</p>':'')+(d.added?'<h3>+'+d.added+' кристаллов</h3>':'')+'<button class="go">Отлично</button></div>';
+o.querySelector('.go').onclick=function(){o.remove()};
+if(typeof sync==='function')sync();
+place();
+}).catch(function(){b.disabled=false;b.textContent='Нет связи, повторить'});
+};
+}
+var st=document.createElement('style');
+st.textContent='#dlc{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:13px 14px;border:1px solid rgba(255,255,255,.08);border-radius:18px;background:#171b2a;color:#fff;text-align:left}#dlc.on{border-color:#e8c05a;background:linear-gradient(120deg,#3a2c12,#171b2a 70%)}#dlc i{font-size:26px;font-style:normal}#dlc span{flex:1;display:flex;flex-direction:column}#dlc small{opacity:.6}#dlc em{font-size:24px;font-style:normal;opacity:.5}'
++'#dlo{position:fixed;inset:0;z-index:99999;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,7,14,.8);color:#fff}#dlo .s{position:relative;width:100%;max-width:440px;max-height:92%;overflow:auto;padding:20px 14px;border-radius:24px 24px 0 0;background:#141827;text-align:center;animation:dlup .3s cubic-bezier(.2,1,.3,1)}#dlo h3{margin:4px 0}#dlo p{margin:0 0 12px;opacity:.6;font-size:12px}#dlo .x{position:absolute;right:12px;top:12px;width:34px;height:34px;border:0;border-radius:50%;background:#242a3f;color:#fff;font-size:20px}'
++'#dlo .g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}#dlo .d{display:flex;flex-direction:column;align-items:center;padding:5px 2px 7px;border-radius:12px;background:#1d2236;border:1px solid transparent}#dlo .d small{opacity:.5;font-size:10px}#dlo .d i{font-style:normal;font-size:18px}#dlo .d b{font-size:12px}#dlo .d u{text-decoration:none;font-size:10px;color:#8fd0ff}#dlo .big{background:#1b2a45}#dlo .cel{background:linear-gradient(160deg,#4b2a78,#27204a);border-color:#b98cff}#dlo .cel b{font-size:10px}#dlo .got{opacity:.35}#dlo .cur{border-color:#ffd76a;animation:dlp 1.400s ease-in-out infinite}'
++'#dlo .go{width:100%;margin-top:14px;padding:14px;border:0;border-radius:15px;font-weight:800;font-size:15px;color:#2a1c00;background:linear-gradient(90deg,#ffdc73,#ffb347)}#dlo .go:disabled{background:#2a3048;color:#8b93ad}#dlo .win{animation:dlpop .45s cubic-bezier(.2,1.5,.4,1)}#dlo .win img{width:58%;border-radius:16px;border:2px solid #b98cff}#dlo .gem{font-size:72px}@keyframes dlup{from{transform:translateY(60px);opacity:0}}@keyframes dlpop{from{transform:scale(.6);opacity:0}}@keyframes dlp{50%{transform:scale(1.07)}}';
+document.head.appendChild(st);
+new MutationObserver(function(){if(!q)q=requestAnimationFrame(place)}).observe(document.body,{childList:true,subtree:true});
+place();
 })()}catch(e){console.error(e)}
 /*SHOP*/
 Object.assign(F,{moon:['#fff,#5a63c9','🌙','#a9b8ff'],leaf:['#e8ffb0,#146b3a','🍃','#4fd06a'],gold:['#fff7c2,#8a4b00','⚔️','#f2b632'],void:['#e0c8ff,#14002e','🌀','#9b4dff'],angel:['#fff,#d9a441','🪽','#ffe9a8']});
