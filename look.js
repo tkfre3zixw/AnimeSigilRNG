@@ -626,7 +626,7 @@ function win(g){
 function txt(root,s){var a=root.querySelectorAll('button,div,span,small,p,a');for(var i=0;i<a.length;i++)if(a[i].textContent.trim().replace(/^[^А-Яа-яЁё]+/,'')===s&&!a[i].closest('#dx,#dxo'))return a[i];return null}
 function menu(root){
  if(!root.querySelector('.mx-b'))['Титулы','Обмены'].forEach(function(s){var e=txt(root,s);if(e)(e.closest('button')||e).classList.add('mx-b')});
- if(!root.querySelector('.mx-st')){var l=txt(root,'Крутки');if(l&&l.parentElement&&txt(l.parentElement.parentElement,'Куплено'))l.parentElement.parentElement.classList.add('mx-st')}
+ if(!root.querySelector('.mx-st')){var all=root.querySelectorAll('div');for(var i=0;i<all.length;i++){var s=all[i].textContent;if(all[i].children.length===4&&s.length<90&&/Крутки/.test(s)&&/Продано/.test(s)&&/Куплено/.test(s)){all[i].classList.add('mx-st');break}}} /*DLY3*/
  if(!root.querySelector('.mx-tab')){var t=['Витрина','Редкости','Стена'].map(function(s){var e=txt(root,s);return e&&(e.closest('button')||e)});
   if(t[0]&&t[1]&&t[2])t.forEach(function(e,i){e.classList.add('mx-tab');if(!i)e.classList.add('mxon');e.addEventListener('click',function(){t.forEach(function(x){x.classList.toggle('mxon',x===e)})})})}
 }
@@ -637,7 +637,7 @@ setInterval(function(){
  if(!btn){btn=document.createElement('button');btn.id='dx';btn.type='button';btn.onclick=open;btn.innerHTML='<span class="dx-t"><b>Ежедневная награда</b><small>Загрузка…</small></span>'}
  if(rc.nextElementSibling!==btn){rc.after(btn);paint()}
  var root=rc.parentElement;
- Array.prototype.forEach.call(root.children,function(e){if(e!==btn&&e!==rc&&e.textContent.length<120&&/ежедневн|награда получена|забрать награду/i.test(e.textContent))e.style.display='none'});
+ if(!btn.old||!btn.old.isConnected)Array.prototype.forEach.call((root.parentElement||root).querySelectorAll('div,button,a'),function(e){if(e.closest('#dx,#dxo,#dxw')||e.contains(rc)||e.contains(btn))return;var s=e.textContent;if(s.length<120&&/Возвращайся завтра|Ежедневн|Награда получена|Забрать награду|серия \d+ дн/i.test(s)&&!/Витрина|Стена|Крутки|Титулы/.test(s)){e.style.setProperty('display','none','important');btn.old=e}});
  menu(root.parentElement||root);
  load()
 },600);
