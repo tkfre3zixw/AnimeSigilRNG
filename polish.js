@@ -25,3 +25,4 @@ html body #app #pf .pf-show .pf-card{border-width:1px!important;box-shadow:0 3px
 
 html body #app #pf button:active{filter:brightness(1.2)}
 </style>`);
+;document.head.insertAdjacentHTML('beforeend','<style>html body #app #pf .pf-tabs button.on{background:#eef0f7!important;color:#12131c!important}</style>');

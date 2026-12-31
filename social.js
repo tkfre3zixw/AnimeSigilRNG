@@ -147,10 +147,10 @@ window.fetch=async(u,o)=>{
 async function decorate(){
  const hero=pfBody.querySelector('.pf-hero');
  if(!hero||hero.dataset.sod||!viewed)return;
- hero.dataset.sod='1';
+ hero.dataset.sod='1';const tok=hero.dataset.tok=String(Math.random());
  const mine=!!hero.querySelector('.pf-pen');
  const r=await api(mine?'me_social':'public',mine?undefined:Number(viewed)).catch(()=>({ok:false}));
- if(!hero.isConnected)return;if(!r.ok){const n=Number(hero.dataset.try||0)+1;hero.dataset.try=n;if(n<4){delete hero.dataset.sod;setTimeout(decorate,1000*n)}else hero.dataset.ready=1;return}hero.dataset.ready=1;
+ if(!hero.isConnected||hero.dataset.tok!==tok)return;if(!r.ok){const n=Number(hero.dataset.try||0)+1;hero.dataset.try=n;if(n<4){delete hero.dataset.sod;setTimeout(decorate,1000*n)}else hero.dataset.ready=1;return}hero.dataset.ready=1;
  hero.insertAdjacentHTML('afterbegin',`<div class="so-ban"></div>`);
  if(r.banner)hero.firstElementChild.style.backgroundImage=`url("${r.banner}")`;
  const acts={none:btn('friend_add',viewed,'+ В друзья'),sent:btn('friend_remove',viewed,'Отменить заявку','alt'),
