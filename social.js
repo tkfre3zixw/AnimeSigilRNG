@@ -230,7 +230,7 @@ if(tg&&tg.BackButton)tg.BackButton.onClick(()=>{
  if(root.classList.contains('on')){hide();pf.classList.add('on');tg.BackButton.show();redraw()}
  else if(fromFriends&&!pf.classList.contains('on'))toFriends();
 });
-setInterval(()=>{if(!document.hidden)api('ping')},60000);
+setInterval(()=>{if(!document.hidden&&(Date.now()-(window.__act||Date.now())<300000))api('ping')},300000);
 api('ping');
 })();
 // rolls-sync

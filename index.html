@@ -1,4 +1,4 @@
-<html lang="en" style="--tg-viewport-height: 100vh; --tg-viewport-stable-height: 100vh;"><head><script src="pity.js?v=8"></script>
+<html lang="en" style="--tg-viewport-height: 100vh; --tg-viewport-stable-height: 100vh;"><head><script>window.__act=Date.now();['pointerdown','keydown'].forEach(n=>addEventListener(n,()=>window.__act=Date.now(),true))</script><script src="pity.js?v=8"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Anime Card RNG</title>
@@ -1457,7 +1457,7 @@ function init(){
  bindHold();
  if(MK.endpoint){
   Market.load().then(()=>{renderMarket(false);renderInventory()});
-  setInterval(()=>{if(!document.hidden&&tab==='market'&&!modalOpen())Market.load().then(()=>{if(tab==='market'&&!modalOpen())renderMarket(false)})},60000);
+  setInterval(()=>{if((Date.now()-(window.__act||Date.now())<300000)&&!document.hidden&&tab==='market'&&!modalOpen())Market.load().then(()=>{if(tab==='market'&&!modalOpen())renderMarket(false)})},180000);
  }
  
 }
@@ -1596,13 +1596,13 @@ window.cancelListing=async function(id){
  closeModal();await refresh();
  toast(r.ok?'Лот снят':r.error)};
 window.resetProgress=function(){toast('Сброс отключён в онлайн-игре')};
-sync();setInterval(()=>{if(!rolling&&!document.hidden)sync()},180000);
+sync();setInterval(()=>{if(!rolling&&!document.hidden&&(Date.now()-(window.__act||Date.now())<300000))sync()},600000);
 init();
 </script>
 
 
-<script src="profile.js?v=12281135"></script><script src="social.js?v=12281135"></script><script src="ui.js?v=9"></script><script src="ui2.js"></script><script src="shop.js?v=5"></script>
-<script src="ui3.js?v=12311513"></script><style id="chips-fix">.chips{position:static!important;background:none!important}</style>
+<script src="profile.js?v=12281135"></script><script src="social.js?v=12311516"></script><script src="ui.js?v=9"></script><script src="ui2.js"></script><script src="shop.js?v=5"></script>
+<script src="ui3.js?v=12311516"></script><style id="chips-fix">.chips{position:static!important;background:none!important}</style>
 <script src="memory.js?v=8"></script>
 <script src="music.js?v=12302244"></script>
 <script src="skin.js?v=1228121640"></script>
