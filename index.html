@@ -1596,7 +1596,7 @@ window.cancelListing=async function(id){
  closeModal();await refresh();
  toast(r.ok?'Лот снят':r.error)};
 window.resetProgress=function(){toast('Сброс отключён в онлайн-игре')};
-sync();setInterval(()=>{if(!rolling)sync()},30000);
+sync();setInterval(()=>{if(!rolling&&!document.hidden)sync()},180000);
 init();
 </script>
 
