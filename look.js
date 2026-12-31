@@ -359,38 +359,45 @@ if(!n){if(++tries<30)setTimeout(start,1000);return}
 var s=localStorage.getItem("rzSeen");show(n,s===null?-1:Number(s))}
 if(document.readyState==="complete")setTimeout(start,1500);else addEventListener("load",function(){setTimeout(start,1500)})
 })()}catch(e){}
-/*RZX*/
+/*RZX*//*RZX2*/
 try{(function(){
 var base=rzFrame,n=0;
-var C=[['#6ee79a','#1f7a4d'],['#62b8ff','#2153b8'],['#c9b48a','#6d5a34'],['#c18bff','#5b2aa8'],['#ff9a4d','#c4261d'],['#dbe4f0','#66758c'],['#ffd96a','#b57a0c'],['#bfeaff','#4f8fd0'],['#a7a0ff','#e256b5'],['#fff1b8','#ff5fa2']];
-var LEAF='M50 10.5C52 5 56 3.500 60 4.500C58.500 9 54.500 11.500 50 10.5Z',GEM='M50 3.500L54.500 10.500L50 16L45.500 10.500Z',SH='M50 3L52.800 10L50 13.500L47.200 10Z',STAR='M50 4L51.400 9.100L56 10.500L51.400 11.900L50 17L48.600 11.900L44 10.500L48.600 9.100Z',FIRE='M50 2.500C55 7 55 9.500 53 12C52.800 9.500 51.500 9.500 51.200 8C50.500 11 48 10.500 47.500 12.500C44.500 9 47 6 50 2.500Z',BLADE='M50 2L52 6.500L51 14L54 14.500L54 16L46 16L46 14.500L49 14L48 6.500Z';
-function at(d,list,fill,mir){return list.map(function(a){return '<path d="'+d+'" fill="'+fill+'" transform="'+(mir?'translate(100 0) scale(-1 1) ':'')+'rotate('+a+' 50 50)"/>'}).join('')}
-function ring(r,w,col,extra){return '<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" '+(extra||'')+'/>'}
+var C=[['#7df5a8','#0f5c38'],['#6cc4ff','#173f9e'],['#e6cf98','#584420'],['#cf9bff','#4a1d91'],['#ffa04d','#a3130f'],['#e8f0fc','#47556e'],['#ffe27a','#9a5f00'],['#d4f4ff','#356fb8'],['#b0a6ff','#a3237f'],['#fff3bd','#e0357f']];
+var LEAF='M50 13C42 9 43 2 50 -2C57 2 58 9 50 13Z',GEM='M50 -2L57 9L50 17L43 9Z',RUNE='M45 4L55 4L57 16L43 16Z',FIRE='M50 -5C59 2 59 10 54 15C55 10 52 9 51 6C50 11 46 10 47 15C40 11 42 3 50 -5Z',BLADE='M50 -7L53.500 1L52 11L58 12.500L58 15.500L42 15.500L42 12.500L48 11L46.500 1Z',STAR='M50 -1L52.400 8L60 10.500L52.400 13L50 22L47.600 13L40 10.500L47.600 8Z',FEA='M50 14C45 10 44 0 48 -8C54 -2 56 7 50 14Z';
+var S=[[LEAF,[[132,.7],[154,.95],[180,1.2]]],[GEM,[[0,1.2],[90,.8],[180,.9]]],[RUNE,[[0,1],[60,.8],[120,.8],[180,1]]],[GEM,[[0,1.25],[24,.75],[156,.75],[180,1]]],[FIRE,[[0,1.1],[104,.6],[128,.8],[153,1],[180,1.15]]],[BLADE,[[0,1.1],[45,.8],[135,.95]]],[STAR,[[0,1.1],[90,.7],[180,.8]]],[FEA,[[58,.65],[76,.95],[96,1.15],[118,.95],[180,.7]]],[STAR,[[40,1],[220,.85],[300,.55]]],[STAR,[[0,1.25],[45,.6],[90,.9],[135,.6],[180,1]]]];
+function ring(r,w,col,ex){return '<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="'+col+'" stroke-width="'+w+'" '+(ex||'')+'/>'}
+function put(d,a,s,attr){return '<path d="'+d+'" '+attr+' transform="rotate('+a+' 50 50) translate(50 10.500) scale('+s+') translate(-50 -10.500)"/>'}
 function art(g,p,c){
-var w='#fff',a=c[0];
-switch(g){
-case 0:return at(LEAF,[145,170,196],p)+at(LEAF,[145,170],p,1);
-case 1:return at(GEM,[0,180],p)+at(SH,[90,270],p)+at(SH,[0],w).replace('/>',' opacity=".35"/>');
-case 2:return ring(43.500,2.600,a,'stroke-dasharray="1.200 5.632" opacity=".9"')+at(SH,[45,135,225,315],p);
-case 3:return at(SH,[154,206],p)+at(GEM,[180],p)+at(SH,[0],p);
-case 4:return at(FIRE,[132,156,204,228],p)+at(FIRE,[180],p)+at(SH,[0],p);
-case 5:return at(BLADE,[135,225],p)+at(GEM,[0],p);
-case 6:return '<ellipse cx="50" cy="6.500" rx="14" ry="3.400" fill="none" stroke="'+p+'" stroke-width="1.800"/>'+at(SH,[62,90,118,242,270,298],p);
-case 7:return at(LEAF,[238,256,274,292],p)+at(LEAF,[238,256,274,292],p,1)+at(GEM,[180],p);
-case 8:return ring(45,0.700,a,'stroke-dasharray="46 24" opacity=".8"')+at(STAR,[35,215],p)+at(SH,[125,300],w);
-default:return ring(44,0.700,p)+at(SH,[45,90,135,225,270,315],p)+at(STAR,[0],p)+at(GEM,[180],p);
-}}
+var back='',front='',d=S[g][0];
+S[g][1].forEach(function(q){
+var list=(q[0]%180&&g!==8)?[q[0],360-q[0]]:[q[0]];
+list.forEach(function(x){
+back+=put(d,x,q[1]*1.220,'fill="'+c[1]+'" opacity=".85"');
+front+=put(d,x,q[1],'fill="'+p+'" stroke="'+c[1]+'" stroke-width=".7" stroke-linejoin="round"')+put(d,x,q[1]*.420,'fill="#fff" opacity=".75"');
+});
+});
+if(g===6)front+='<ellipse cx="50" cy="1" rx="19" ry="4.500" fill="none" stroke="'+p+'" stroke-width="2.200"/>';
+if(g===8)front+='<ellipse cx="50" cy="50" rx="49" ry="15" fill="none" stroke="'+p+'" stroke-width="1" opacity=".7" stroke-dasharray="70 34" transform="rotate(-24 50 50)"/>';
+return back+front;
+}
 rzFrame=function(g){
 var s=base.apply(this,arguments),m=String(s).match(/<svg[^>]*>/),c=C[g];
 if(!m||!c)return s;
 var head=/class="/.test(m[0])?m[0].replace('class="','class="rzx '):m[0].replace('<svg','<svg class="rzx"');
-var id='rzx'+(++n),p='url(#'+id+')';
-return head+'<defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="90" y2="100"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".45" stop-color="#fff"/><stop offset=".6" stop-color="'+c[0]+'"/><stop offset="1" stop-color="'+c[1]+'"/></linearGradient></defs>'
-+ring(39.500,5,c[0],'opacity=".16"')+ring(39.500,1.900,p)+'<g class="rzk">'+art(g,p,c)+'</g>'
-+'<g class="rzs">'+ring(39.500,2.100,'#fff','stroke-dasharray="16 232.200" stroke-linecap="round"')+'</g></svg>';
+var id='rzx'+(++n),p='url(#'+id+')',h='url(#'+id+'h)';
+return head+'<defs><linearGradient id="'+id+'" gradientUnits="userSpaceOnUse" x1="10" y1="0" x2="90" y2="100"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".3" stop-color="#fff"/><stop offset=".5" stop-color="'+c[0]+'"/><stop offset=".75" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[0]+'"/></linearGradient>'
++'<radialGradient id="'+id+'h" gradientUnits="userSpaceOnUse" cx="50" cy="50" r="55"><stop offset=".64" stop-color="'+c[0]+'" stop-opacity="0"/><stop offset=".74" stop-color="'+c[0]+'" stop-opacity=".6"/><stop offset="1" stop-color="'+c[0]+'" stop-opacity="0"/></radialGradient></defs>'
++'<circle class="rzh" cx="50" cy="50" r="55" fill="'+h+'"/>'
++'<g class="rzo">'+ring(45.500,1.100,c[0],'stroke-dasharray="14 5 2 5" opacity=".8"')+'</g>'
++ring(39.500,6,c[1])+ring(39.500,3.600,p)+ring(36.800,.7,'#fff','opacity=".55"')
++art(g,p,c)
++'<g class="rzs">'+ring(39.500,3.600,'#fff','stroke-dasharray="26 222.200" stroke-linecap="round" opacity=".35"')+ring(39.500,2,'#fff','stroke-dasharray="9 239.200" stroke-dashoffset="-17" stroke-linecap="round"')+'</g>'
++'<g class="rzp"><circle cx="50" cy="3" r="1.500" fill="#fff"/><circle cx="91" cy="73" r="1.100" fill="'+c[0]+'"/><circle cx="9" cy="73" r=".9" fill="#fff"/></g></svg>';
 };
 var st=document.createElement('style');
-st.textContent='.rzx{scale:.9;overflow:visible;pointer-events:none}.rzx .rzs{transform-origin:50px 50px;animation:rzspin 3.600s linear infinite}.rzx .rzk{animation:rzglow 2.800s ease-in-out infinite}@keyframes rzspin{to{transform:rotate(360deg)}}@keyframes rzglow{50%{opacity:.72}}@media (prefers-reduced-motion:reduce){.rzx *{animation:none!important}}';
+st.textContent='.rzx{scale:.88;overflow:visible;pointer-events:none}.rzx .rzs,.rzx .rzo,.rzx .rzp{transform-origin:50px 50px;animation:rzspin 3.200s cubic-bezier(.45,.1,.55,.9) infinite}.rzx .rzo{animation:rzspin 18s linear infinite}.rzx .rzp{animation:rzspin 7s linear infinite reverse}.rzx .rzh{animation:rzglow 2.600s ease-in-out infinite}@keyframes rzspin{to{transform:rotate(360deg)}}@keyframes rzglow{50%{opacity:.4}}'
++'#rz .rz-br{border-radius:22px;background-image:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,0) 60%);box-shadow:0 8px 22px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.09);animation:rzup .45s cubic-bezier(.2,.9,.3,1) backwards}#rz .rz-br:nth-of-type(2){animation-delay:.05s}#rz .rz-br:nth-of-type(3){animation-delay:.1s}#rz .rz-br:nth-of-type(4){animation-delay:.15s}#rz .rz-bh,#rz button{transition:transform .16s cubic-bezier(.2,.9,.3,1),filter .16s}#rz .rz-bh:active,#rz button:active{transform:scale(.97);filter:brightness(1.2)}#rz .rz-sheet{animation:rzsheet .38s cubic-bezier(.2,1,.3,1)}#rz .rz-wear{border-radius:16px;box-shadow:0 8px 24px rgba(99,102,241,.45)}@keyframes rzup{from{opacity:0;translate:0 18px}}@keyframes rzsheet{from{opacity:0;translate:0 60px}}'
++'@media (prefers-reduced-motion:reduce){.rzx *,#rz *{animation:none!important}}';
 document.head.appendChild(st);
 })()}catch(e){console.error(e)}
 /*RZC*/
