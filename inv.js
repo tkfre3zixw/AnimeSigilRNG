@@ -61,7 +61,7 @@ function apply(){
   const b=btn.querySelector('b');if(b.textContent!==text)b.textContent=text;
  }
  const rar=[...view.querySelectorAll('button')].find(b=>b.textContent.trim().startsWith('All rarities'));
- if(rar)rar.parentElement.classList.add('ps-strip');
+ if(rar&&!rar.parentElement.classList.contains('ps-strip'))rar.parentElement.classList.add('ps-strip');
 }
 new MutationObserver(apply).observe(view,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 apply();
