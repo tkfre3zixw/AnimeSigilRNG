@@ -14,7 +14,7 @@ if(!tg())return;
 const arrow=[...document.querySelectorAll('.sc button')].find(b=>b.textContent.trim()==='‹');
 if(!arrow)return;
 const sc=arrow.closest('.sc');
-if(Date.now()-last>5000){last=Date.now();post('clever-service',{op:'frames'},j=>{if(j.frames)data=j})}
+if(Date.now()-last>60000){last=Date.now();post('clever-service',{op:'frames'},j=>{if(j.frames)data=j})}
 if(!data)return;
 let f,e=arrow.parentElement;
 while(e&&e!==sc){const t=e.textContent;f=data.frames.find(v=>t.includes(v.name));if(f||t.includes('Без рамки'))break;e=e.parentElement}

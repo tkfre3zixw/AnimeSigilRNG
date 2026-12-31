@@ -316,7 +316,7 @@ function open(){
   if(act)all.forEach(b=>{const s=b===tabBtn?act:off;b.className=s[1];[['aria-current',2],['aria-selected',3]].forEach(([k,i])=>s[i]===null?b.removeAttribute(k):b.setAttribute(k,s[i]))});
  }
  box.style.display='block';hub();call('arena_list');
- clearInterval(poll);poll=setInterval(()=>{if(view==='arena'&&!document.hidden&&!armed)call('arena_list',{},true)},6000);
+ clearInterval(poll);poll=setInterval(()=>{if(view==='arena'&&!document.hidden&&!armed)call('arena_list',{},true)},15000);
 }
 function close(next){
  stop();clearInterval(poll);box.style.display='none';
