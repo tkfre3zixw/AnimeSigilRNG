@@ -61,7 +61,7 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const coins=c=>{if(c==null)return;try{if(state.coins!==c){changed=true;state.coins=c;save();renderHUD()}}catch(e){}const el=box&&$('#mCoins');if(el)el.textContent='🪙 '+c};
 const myCoins=()=>{try{return state.coins}catch(e){return 0}};
 const msg=t=>{const m=box&&$('#mMsg');if(m)m.textContent=t};
-const loop=(fn,ms)=>{clearTimeout(timer);const my=++run;const step=async()=>{if(!busy)await fn(my);if(box&&my===run)timer=setTimeout(step,ms)};step()};
+const loop=(fn,ms)=>{clearTimeout(timer);const my=++run;const step=async()=>{if(!busy)await fn(my);if(box&&my===run)timer=setTimeout(step,document.hidden||Date.now()-(window.__act||Date.now())>300000?15000:Math.max(ms,2000))};step()};
 async function act(a,d){
   if(busy)return;busy=true;const r=await api(a,d);busy=false;
   if(box){coins(r.coins);if(!r.ok)msg(r.error)}
