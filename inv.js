@@ -56,13 +56,18 @@ function packs(){
 function packInfo(){
  if(V.pack==='all')return {id:'all',name:'Все карты',cards:CARDS};
  return PACK_BY_ID[V.pack]}
-var missAva=window.nxMiss=window.nxMiss||{};
-function ava(p){
- var pool=p.cards.filter(function(c){return c.rarity==='legendary'});if(!pool.length)pool=p.cards;
- var k=0;String(p.id).split('').forEach(function(ch){k+=ch.charCodeAt(0)});
- var f=esc(imgUrl(pool[k%pool.length])),key=p.id==='all'?'all':p.name;
- if(missAva[key])return '<span class="nx-ava"><img class="z" src="'+f+'" alt=""></span>';
- return '<span class="nx-ava"><img src="avatars/'+encodeURIComponent(key)+'.jpg" data-f="'+f+'" data-k="'+esc(key)+'" alt="" onerror="this.onerror=null;window.nxMiss[this.dataset.k]=1;this.className=\'z\';this.src=this.dataset.f"></span>'}
+var NXI={
+ all:'<rect x="4" y="8" width="11" height="13" rx="2"/><path d="M9 5h9a2 2 0 012 2v10"/>',
+ winter:'<path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/>',
+ reborn:'<path d="M12 3l2.6 5.6 6 .8-4.4 4.2 1.1 6-5.3-3-5.3 3 1.1-6-4.4-4.2 6-.8z"/>'};
+function look(p){
+ if(p.id==='all')return {i:NXI.all,a:'#4c2f9e',b:'#a855f7',k:'all'};
+ if(/winter/i.test(p.name))return {i:NXI.winter,a:'#12497a',b:'#4cc3ee',k:p.name};
+ if(/reborn/i.test(p.name))return {i:NXI.reborn,a:'#9a2f12',b:'#f59e0b',k:p.name};
+ return {i:NXI.all,a:'#2b3142',b:'#5b657d',k:p.name}}
+function theme(p){var l=look(p);return "--c1:"+l.a+";--c2:"+l.b+";--cover:url('covers/"+encodeURIComponent(l.k)+".jpg')"}
+function ava(p){return '<span class="nx-ava"><svg viewBox="0 0 24 24">'+look(p).i+'</svg></span>'}
+
 function mid(p){
  var n=have(p.cards),t=p.cards.length,nw=p.cards.filter(isNew).length;
  return '<span class="nx-mid"><b>'+esc(p.name)+'</b><small>'+n+' / '+t+' · '+Math.round(n/t*100)+'%'+(nw?' <span class="nx-badge">Новых: '+nw+'</span>':'')+'</small><span class="nx-line"><i style="width:'+(n/t*100)+'%"></i></span></span>'}
@@ -131,7 +136,7 @@ function draw(){
  if(picking&&tab==='album')tab='mine';
  var p=packInfo(),cards=scope();
  var mine=cards.filter(function(c){return owned(c)>0}),dupes=mine.filter(function(c){return owned(c)>1});
- box.querySelector('#nx-pack').innerHTML=ava(p)+mid(p)+'<span>▾</span>';
+ box.querySelector('#nx-pack').style.cssText=theme(p);box.querySelector('#nx-pack').innerHTML=ava(p)+mid(p)+'<span>▾</span>';
  box.querySelector('#nx-tabs').innerHTML=[['mine','Мои · '+mine.length],['album','Альбом'],['dupes','Дубли · '+dupes.length]].map(function(t){return '<button type="button" data-nxtab="'+t[0]+'" class="'+(tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('');
  var active=V.rar.length>0||V.sort!=='rdesc';
  var fb=document.getElementById('invSort');if(fb){fb.textContent=active?'⚙ •':'⚙';fb.classList.toggle('has',active)}
@@ -153,16 +158,27 @@ function draw(){
  renderTools()}
 
 function drawSheet(){
- var all=packs();
- sheet.querySelector('#nx-q').style.display=all.length>6?'':'none';
- sheet.querySelector('#nx-sorts').innerHTML='<span class="nx-title" style="flex:1">Паки</span>'+[['prog','По прогрессу'],['az','А-Я']].map(function(s){return '<button type="button" data-nxsort="'+s[0]+'" class="'+(sheetSort===s[0]?'on':'')+'">'+s[1]+'</button>'}).join('');
- var a=all.filter(function(p){return p.name.toLowerCase().indexOf(sheetQ)>=0});
- a.sort(function(x,y){if(x.id==='all')return -1;if(y.id==='all')return 1;return sheetSort==='az'?x.name.localeCompare(y.name):have(y.cards)/y.cards.length-have(x.cards)/x.cards.length});
+ var a=packs().slice();
+ sheet.querySelector('#nx-q').style.display=a.length>6?'':'none';
+ sheet.querySelector('#nx-sorts').innerHTML='<span class="nx-title" style="flex:1">Выбор пака</span>';
+ a=a.filter(function(p){return p.name.toLowerCase().indexOf(sheetQ)>=0});
  sheet.querySelector('#nx-list').innerHTML=a.map(function(p){
-  var top=p.cards.slice().sort(function(x,y){return (owned(y)>0)-(owned(x)>0)||RI[y.rarity]-RI[x.rarity]}).slice(0,3);
-  var fan=[top[1],top[0],top[2]].filter(Boolean).map(function(c){return '<img class="'+(owned(c)>0?'':'no')+'" style="--rc:'+RCOL[c.rarity]+'" src="'+esc(imgUrl(c))+'" alt="">'}).join('');
-  var rar=RARS.map(function(r){var l=p.cards.filter(function(c){return c.rarity===r});return l.length?'<span style="--rc:'+RCOL[r]+'" title="'+RNAME[r]+'">● '+have(l)+'/'+l.length+'</span>':''}).join('');
-  return '<button type="button" class="nx-ban'+(V.pack===p.id?' on':'')+'" data-nxpack="'+esc(p.id)+'"><span class="nx-top">'+ava(p)+mid(p)+'</span><span class="nx-fan">'+fan+'</span><span class="nx-rar">'+rar+'</span></button>'}).join('')}
+  return '<button type="button" class="nx-ban'+(V.pack===p.id?' on':'')+'" style="'+theme(p)+'" data-nxpack="'+esc(p.id)+'">'+ava(p)+mid(p)+'<span class="nx-check">'+(V.pack===p.id?'✓':'')+'</span></button>'}).join('')}
+
+var st3=document.createElement('style');
+st3.textContent=[
+ '#nx-pack::before,.nx-ban::before{display:none!important}',
+ '#nx-pack,.nx-ban{display:flex;align-items:center;gap:14px;box-sizing:border-box;width:100%;flex:none;color:#fff;text-align:left;border-radius:20px;background:linear-gradient(90deg,#0b0d12d9 20%,#0b0d1240),var(--cover) center/cover,linear-gradient(120deg,var(--c1),var(--c2))!important}',
+ '#nx-pack{padding:14px}.nx-ban{padding:20px 14px;border:2px solid #ffffff14}.nx-ban.on{border-color:#fff;box-shadow:none}',
+ '#nx-list{gap:10px}',
+ '.nx-ava{width:54px;height:54px;border-radius:16px;border:1px solid #ffffff38;background:#ffffff1f;box-shadow:none}',
+ '.nx-ava svg{width:28px;height:28px;fill:none;stroke:#fff;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
+ '.nx-mid b{font-size:18px}.nx-mid small{color:#ffffffbf}.nx-badge{color:#fff;background:#ffffff26;padding:1px 7px;border-radius:8px;white-space:nowrap}',
+ '.nx-line{background:#ffffff33}.nx-line i{background:#fff}',
+ '.nx-check{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid #ffffff59;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800}',
+ '.nx-ban.on .nx-check{background:#fff;border-color:#fff;color:#12131c}'
+].join('');
+document.head.appendChild(st3);
 
 function openSheet(on){bg.classList.toggle('on',on);sheet.classList.toggle('on',on);if(on){sheetQ='';sheet.querySelector('#nx-q').value='';drawSheet()}}
 
