@@ -121,15 +121,58 @@ document.head.appendChild(st2);
 
 var oldCs=document.getElementById('nx-cs');if(oldCs)oldCs.remove();
 var cs=document.createElement('div');cs.id='nx-cs';document.body.appendChild(cs);
+var chList=[],chAt=0;
+function pic(c){return owned(c)>0?'<img src="'+esc(imgUrl(c))+'" alt="">':'<span class="nxd-lock">'+LOCK_ICON+'</span>'}
+function pick(i){
+ chAt=(i+chList.length)%chList.length;
+ var c=chList[chAt],n=owned(c),ch=c.chance;
+ cs.querySelector('#nx-cp').style.setProperty('--rc',RCOL[c.rarity]);
+ var card=cs.querySelector('.nxd-card');
+ card.className='nxd-card'+(n?'':' no');card.dataset.id=c.id;
+ card.innerHTML=pic(c)+(n?'':'<small>Ещё не выбита</small>');
+ if(card.animate)card.animate([{opacity:0,transform:'scale(.93)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+ cs.querySelector('.nxd-meta').innerHTML='<b>'+RNAME[c.rarity]+'</b><span>#'+pad(c.num)+(ch?' · шанс '+(ch<1?ch.toFixed(2):ch.toFixed(1))+'%':'')+(n?' · у тебя ×'+n:'')+'</span>';
+ cs.querySelector('.nxd-go').dataset.id=c.id;
+ cs.querySelector('.nxd-go').textContent=n?'Открыть карту':'Подробнее';
+ cs.querySelectorAll('[data-nxi]').forEach(function(b,k){b.classList.toggle('on',k===chAt)})}
 grid.addEventListener('click',function(e){
  var b=e.target.closest('[data-nxchar]');if(!b)return;
- var list=scope().filter(function(c){return c.name===b.dataset.nxchar}).sort(function(a,z){return RI[a.rarity]-RI[z.rarity]});
- navList=list.filter(function(c){return owned(c)>0}).map(function(c){return c.id});
- cs.innerHTML='<div id="nx-cp"><h3>'+esc(b.dataset.nxchar)+'<span>'+have(list)+'/'+list.length+'</span></h3><div id="nx-cg">'+list.map(function(c){
-  var o=owned(c)>0;
-  return '<div class="nx-v'+(o?'':' no')+'" style="--rc:'+RCOL[c.rarity]+'" data-act="iv-card" data-id="'+esc(c.id)+'"><span class="nx-pic">'+(o?'<img src="'+esc(imgUrl(c))+'" alt="">':'<em>?</em>')+'</span>'+RNAME[c.rarity]+'</div>'}).join('')+'</div></div>';
- cs.classList.add('on')});
-cs.addEventListener('click',function(e){if(e.target===cs||e.target.closest('[data-act="iv-card"]'))cs.classList.remove('on')});
+ var name=b.dataset.nxchar;
+ chList=scope().filter(function(c){return c.name===name}).sort(function(a,z){return RI[a.rarity]-RI[z.rarity]});
+ navList=chList.filter(function(c){return owned(c)>0}).map(function(c){return c.id});
+ var n=have(chList),best=0;
+ chList.forEach(function(c,i){if(owned(c)>0)best=i});
+ cs.innerHTML='<div id="nx-cp"><div class="nxd-head"><div><h3>'+esc(name)+'</h3><span>Собрано '+n+' из '+chList.length+'</span></div><button type="button" class="nxd-x">✕</button></div>'
+  +'<div class="nxd-stage"><button type="button" class="nxd-ar" data-step="-1">‹</button><div class="nxd-card" data-act="iv-card"></div><button type="button" class="nxd-ar" data-step="1">›</button></div>'
+  +'<div class="nxd-meta"></div><div class="nxd-strip">'+chList.map(function(c,i){return '<button type="button" data-nxi="'+i+'" class="'+(owned(c)>0?'':'no')+'" style="--t:'+RCOL[c.rarity]+'"><span>'+pic(c)+'</span><i></i></button>'}).join('')+'</div>'
+  +'<button type="button" class="nxd-go" data-act="iv-card"></button></div>';
+ pick(best);cs.classList.add('on')});
+cs.addEventListener('click',function(e){
+ var s=e.target.closest('[data-nxi]');if(s){pick(+s.dataset.nxi);return}
+ var a=e.target.closest('[data-step]');if(a){pick(chAt+Number(a.dataset.step));return}
+ if(e.target===cs||e.target.closest('.nxd-x,[data-act="iv-card"]'))cs.classList.remove('on')});
+var sx=null;
+cs.addEventListener('touchstart',function(e){sx=e.target.closest('.nxd-stage')?e.touches[0].clientX:null},{passive:true});
+cs.addEventListener('touchend',function(e){if(sx===null)return;var d=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(d)>50)pick(chAt+(d<0?1:-1))});
+var st4=document.createElement('style');
+st4.textContent=[
+ '#nx-cs #nx-cp{max-height:94vh;box-sizing:border-box;padding:14px 14px 22px;background:radial-gradient(120% 60% at 50% 32%,color-mix(in srgb,var(--rc) 26%,transparent),transparent 70%),#10121a}',
+ '.nxd-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.nxd-head h3{margin:0!important;display:block!important;font-size:21px}.nxd-head span{font-size:12px;color:#8e95a5}',
+ '.nxd-x{width:36px;height:36px;flex:none;border:0;border-radius:50%;background:#ffffff14;color:#fff;font-size:15px}',
+ '.nxd-stage{display:flex;align-items:center;justify-content:space-between;margin:14px 0 10px;touch-action:pan-y}',
+ '.nxd-ar{width:36px;height:56px;flex:none;border:0;border-radius:12px;background:#ffffff0d;color:#fff;font-size:24px}',
+ '.nxd-card{position:relative;height:min(42vh,340px);aspect-ratio:2/3;border-radius:18px;overflow:hidden;border:2px solid var(--rc);box-shadow:0 0 34px color-mix(in srgb,var(--rc) 45%,transparent),0 16px 30px #0009;background:#1a1e29}',
+ '.nxd-card img{width:100%;height:100%;object-fit:cover;display:block}',
+ '.nxd-card.no{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;box-shadow:none;background:linear-gradient(160deg,#1c2030,#12141d)}.nxd-card.no small{color:#8e95a5;font-size:13px}',
+ '.nxd-lock{display:flex;align-items:center;justify-content:center}.nxd-lock svg{width:44%;max-width:44px;aspect-ratio:1;fill:none;stroke:#59607a;stroke-width:1.8}.nxd-card .nxd-lock svg{width:44px}',
+ '.nxd-meta{text-align:center}.nxd-meta b{display:block;font-size:18px;color:var(--rc)}.nxd-meta span{font-size:12px;color:#8e95a5}',
+ '.nxd-strip{display:flex;justify-content:center;gap:5px;margin:14px 0}',
+ '.nxd-strip button{flex:1;min-width:0;max-width:48px;border:0;background:none;padding:0;transition:transform .18s}.nxd-strip button.on{transform:translateY(-5px)}',
+ '.nxd-strip span{display:flex;align-items:center;justify-content:center;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:#1a1e29;border:1.5px solid #ffffff14}.nxd-strip img{width:100%;height:100%;object-fit:cover}',
+ '.nxd-strip button.on span{border-color:#fff}.nxd-strip i{display:block;height:4px;border-radius:4px;margin-top:5px;background:var(--t)}.nxd-strip button.no i{opacity:.3}',
+ '.nxd-go{width:100%;border:0;border-radius:15px;padding:14px;font-weight:800;font-size:15px;background:#eef0f7;color:#12131c}'
+].join('');
+document.head.appendChild(st4);
 
 function draw(){
  sel.forEach(function(id){if(!owned(id))sel.delete(id)});
