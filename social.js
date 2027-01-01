@@ -203,16 +203,16 @@ const send=async data=>{
 file.addEventListener('change',()=>{
  const f=file.files[0];file.value='';if(!f)return;
  if(f.type==='image/gif'){
-  if(f.size>2097152){toast('GIF должен быть до 2 МБ');return}
+  if(f.size>307200){toast('GIF должен быть до 300 КБ');return}
   const rd=new FileReader();rd.onload=()=>send(rd.result);rd.readAsDataURL(f);return;
  }
  const url=URL.createObjectURL(f),img=new Image();
  img.onerror=()=>{URL.revokeObjectURL(url);toast('Эта картинка не открывается')};
  img.onload=()=>{
-  const c=document.createElement('canvas');c.width=900;c.height=360;
-  const k=Math.max(900/img.width,360/img.height),w=img.width*k,h=img.height*k;
-  c.getContext('2d').drawImage(img,(900-w)/2,(360-h)/2,w,h);
-  URL.revokeObjectURL(url);send(c.toDataURL('image/jpeg',.85));
+  const c=document.createElement('canvas');c.width=600;c.height=240;
+  const k=Math.max(600/img.width,240/img.height),w=img.width*k,h=img.height*k;
+  c.getContext('2d').drawImage(img,(600-w)/2,(240-h)/2,w,h);
+  URL.revokeObjectURL(url);send(c.toDataURL('image/jpeg',.75));
  };
  img.src=url;
 });
