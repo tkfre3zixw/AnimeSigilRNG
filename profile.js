@@ -9,7 +9,7 @@ const isImg=u=>/^(https?:\/\/|data:image\/)/.test(u||'');
 async function api(op,value){
  try{
   const r=await fetch(URL_P,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg?tg.initData:'',op,value})});
-  const j=await r.json();(function(d){if(d&&d.idz){var a=[];for(var k in d.idz)d.idz[k].split("|").forEach(function(n){a.push(k+n)});d.ids=a.sort();delete d.idz}})(j&&j.data||j);
+  const j=await r.json();(function(d){if(d&&d.idz){var a=[];for(var k in d.idz)d.idz[k].split("|").forEach(function(n){a.push(k+n)});d.ids=a.sort();delete d.idz}if(d&&d.idh){var m={};for(var i=0;i<d.idh.length;i+=4)m[d.idh.substr(i,4)]=1;d.ids=CARDS.map(function(c){return c.id}).filter(function(s){var h=0;for(var j=0;j<s.length;j++)h=(h*131+s.charCodeAt(j))%16777216;return m[btoa(String.fromCharCode(h>>16,(h>>8)&255,h&255))]});delete d.idh}})(j&&j.data||j);
   return j&&j.ok?j:{ok:false,error:(j&&j.error)||'Ошибка сервера'};
  }catch(e){return{ok:false,error:'Нет связи'}}
 }
