@@ -1211,3 +1211,22 @@ window.fetch=function(url){
   });
 };
 })();
+/*IDZ*/
+;(function(){
+var f=window.fetch;
+window.fetch=function(url){
+  var p=f.apply(this,arguments);
+  if(String(url&&url.url||url).indexOf('supabase.co')<0)return p;
+  return p.then(function(r){
+    return r.clone().text().then(function(t){
+      if(t.indexOf('"idz"')<0)return r;
+      var j=JSON.parse(t),d=j.data||j,ids=[];
+      for(var k in d.idz)d.idz[k].split('|').forEach(function(n){ids.push(k+n)});
+      ids.sort();d.ids=ids;
+      if(d.own&&d.profile)d.profile.owned=ids.slice();
+      delete d.idz;delete d.own;
+      return new Response(JSON.stringify(j),{status:r.status,headers:{'Content-Type':'application/json'}});
+    }).catch(function(){return r});
+  });
+};
+})();
