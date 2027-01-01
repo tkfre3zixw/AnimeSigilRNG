@@ -42,7 +42,7 @@ window.fetch=function(u,o){
 ;(function(){
 if(window.__net2)return;window.__net2=1;
 var real=window.fetch,gen=0,ttl={view:1800,comments:600};
-var skip=/^(ping|daily_info|arena_list|info|list|search|trade_inv|trade_search|public|frame_of|friends_of|board|frames|friends|titles|me_social|trade_list|all|get|rank_claim|comp|daily|pack5|mem)$/;
+var skip=/^(ping|daily_info|arena_list|info|list|search|trade_inv|trade_search|public|frame_of|friends_of|board|frames|friends|titles|me_social|trade_list|all|get|rank_claim|comp|daily|pack5|mem|load|sell)$/;
 function wipe(){gen++;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('nc_')===0)localStorage.removeItem(k)})}catch(e){}}
 window.fetch=function(u,o){
  var s=String(u),b=o&&o.body;
