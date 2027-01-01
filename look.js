@@ -1024,3 +1024,22 @@ setInterval(function(){
  if(b.textContent!==t)b.textContent=t;
 },800);
 })();
+/*PK6*/
+;(function(){
+var n=0;
+var t=setInterval(function(){
+  var b=document.getElementById('pkb'), r=document.getElementById('rollBtn');
+  if(b&&r){
+    clearInterval(t);
+    try{stopAuto()}catch(e){}
+    var st=document.createElement('style');
+    st.textContent='#rollBtn,.pk6h{display:none!important}#pkb{width:100%!important;box-sizing:border-box;padding:16px!important;font-size:18px!important}';
+    document.head.appendChild(st);
+    r.parentNode.insertBefore(b,r);
+    document.querySelectorAll('button,label').forEach(function(x){
+      if(x!==b && /^[^a-zа-яё]*(авто|auto)/i.test(x.textContent.trim())) x.classList.add('pk6h');
+    });
+    window.roll=function(){};
+  } else if(++n>40) clearInterval(t);
+},500);
+})();
