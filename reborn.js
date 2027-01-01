@@ -402,6 +402,7 @@ Object.assign(PACKS[0],{name:'Classics Reborn',chances:{common:70.889,celestial:
 ["Rare/Hange.jpg","rare"],
 ["Rare/Ichigo.jpg","rare"],
 ["Rare/Sung Jin-Woo.jpg","rare"],
+["Rare/Mahiru.jpg","rare"],
 ["Epic/Akeno Himejima.jpg","epic"],
 ["Epic/Aki Hayakawa.jpg","epic"],
 ["Epic/Asuna Yuuki.jpg","epic"],
@@ -427,6 +428,7 @@ Object.assign(PACKS[0],{name:'Classics Reborn',chances:{common:70.889,celestial:
 ["Epic/Hange.jpg","epic"],
 ["Epic/Ichigo.jpg","epic"],
 ["Epic/Sung Jin-Woo.jpg","epic"],
+["Epic/Mahiru.jpg","epic"],
 ["Legendary/Akeno Himejima.jpg","legendary"],
 ["Legendary/Aki Hayakawa.jpg","legendary"],
 ["Legendary/Asuna Yuuki.jpg","legendary"],
@@ -452,6 +454,7 @@ Object.assign(PACKS[0],{name:'Classics Reborn',chances:{common:70.889,celestial:
 ["Legendary/Hange.jpg","legendary"],
 ["Legendary/Ichigo.jpg","legendary"],
 ["Legendary/Sung Jin-Woo.jpg","legendary"],
+["Legendary/Mahiru.jpg","legendary"],
 ["Artifact/Akeno Himejima.jpg","artifact"],
 ["Artifact/Aki Hayakawa.jpg","artifact"],
 ["Artifact/Asuna Yuuki.jpg","artifact"],
@@ -477,6 +480,7 @@ Object.assign(PACKS[0],{name:'Classics Reborn',chances:{common:70.889,celestial:
 ["Artifact/Hange.jpg","artifact"],
 ["Artifact/Ichigo.jpg","artifact"],
 ["Artifact/Sung Jin-Woo.jpg","artifact"],
+["Artifact/Mahiru.jpg","artifact"],
 ["Celestial/Akeno Himejima.jpg","celestial"],
 ["Celestial/Aki Hayakawa.jpg","celestial"],
 ["Celestial/Asuna Yuuki.jpg","celestial"],
@@ -502,6 +506,7 @@ Object.assign(PACKS[0],{name:'Classics Reborn',chances:{common:70.889,celestial:
 ["Celestial/Hange.jpg","celestial"],
 ["Celestial/Ichigo.jpg","celestial"],
 ["Celestial/Sung Jin-Woo.jpg","celestial"],
+["Celestial/Mahiru.jpg","celestial"],
 ["Divine/Akeno Himejima.jpg","divine"],
 ["Divine/Aki Hayakawa.jpg","divine"],
 ["Divine/Asuna Yuuki.jpg","divine"],
@@ -526,7 +531,8 @@ Object.assign(PACKS[0],{name:'Classics Reborn',chances:{common:70.889,celestial:
 ["Divine/Aizen.jpg","divine"],
 ["Divine/Hange.jpg","divine"],
 ["Divine/Ichigo.jpg","divine"],
-["Divine/Sung Jin-Woo.jpg","divine"]
+["Divine/Sung Jin-Woo.jpg","divine"],
+["Divine/Mahiru.jpg","divine"]
 ]});
 PACKS.push(old);PACK_BY_ID[old.id]=old;
 }
