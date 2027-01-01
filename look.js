@@ -38,6 +38,31 @@ window.fetch=function(u,o){
  });
 };
 })();
+/*NET2*/
+;(function(){
+if(window.__net2)return;window.__net2=1;
+var real=window.fetch,gen=0,ttl={view:1800,comments:600};
+var skip=/^(ping|daily_info|arena_list|info|list|search|trade_inv|trade_search|public|frame_of|friends_of|board|frames|friends|titles|me_social|trade_list|all|get|rank_claim|comp|daily|pack5|mem)$/;
+function wipe(){gen++;try{Object.keys(localStorage).forEach(function(k){if(k.indexOf('nc_')===0)localStorage.removeItem(k)})}catch(e){}}
+window.fetch=function(u,o){
+ var s=String(u),b=o&&o.body;
+ if(s.indexOf('/functions/v1/clever-service')<0||typeof b!=='string')return real.apply(this,arguments);
+ var j={};try{j=JSON.parse(b)}catch(e){}
+ var t=ttl[j.op];
+ if(!t){
+  if(skip.test(j.op))return real.apply(this,arguments);
+  wipe();return real.apply(this,arguments).then(function(r){wipe();return r});
+ }
+ var me='';try{me=Telegram.WebApp.initDataUnsafe.user.id}catch(e){}
+ delete j.initData;
+ var k='nc_'+me+JSON.stringify(j),g=gen;
+ try{var c=JSON.parse(localStorage.getItem(k));if(c&&Date.now()-c.at<t*1000)return Promise.resolve(new Response(c.x,{status:200,headers:{'Content-Type':'application/json'}}))}catch(e){}
+ return real.apply(this,arguments).then(function(r){
+  r.clone().text().then(function(x){if(g!==gen||!r.ok||x.indexOf('"ok":false')>-1)return;try{localStorage.setItem(k,JSON.stringify({at:Date.now(),x:x}))}catch(e){wipe()}});
+  return r});
+};
+})();
+/*/NET2*/
 /*NET*/
 ;(function(){
 if(window.__net)return;window.__net=1;
