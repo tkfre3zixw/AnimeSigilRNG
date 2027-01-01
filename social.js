@@ -49,40 +49,90 @@ const badge=t=>t?`<span class="tt r-${t.rank}">${esc(t.name)}</span>`:'';
 const av=p=>/^(https?:\/\/|data:image\/)/.test(p.avatar||'')
  ?`<span class="so-av" style="background-image:url(&quot;${esc(p.avatar)}&quot;)"></span>`
  :`<span class="so-av">${esc(String(p.name||'?')[0])}</span>`;
-const ago=s=>s==null?'давно не был':s<150?'● в сети':'был '+(s<3600?Math.floor(s/60)+' мин':s<86400?Math.floor(s/3600)+' ч':Math.floor(s/86400)+' дн')+' назад';
-const status=s=>`<span class="so-st${s!=null&&s<150?' on':''}">${ago(s)}</span>`;
+const ago=s=>s==null?'давно не был':s<330?'● в сети':'был '+(s<3600?Math.floor(s/60)+' мин':s<86400?Math.floor(s/3600)+' ч':Math.floor(s/86400)+' дн')+' назад';
+const status=s=>`<span class="so-st${s!=null&&s<330?' on':''}">${ago(s)}</span>`;
 const btn=(a,id,text,cls='')=>`<button class="so-b ${cls}" data-so="${a}" data-id="${id}">${text}</button>`;
-const row=(p,right='')=>`<div class="so-row">${av(p)}<button class="so-who" data-so="player" data-id="${p.id}"><b>${esc(p.name)}</b><br>${badge(p.title)}</button>${right}</div>`;
+const RC={common:'#9ca3af',rare:'#4ea8ff',epic:'#b76cff',legendary:'#ffc43d',mythic:'#ff2d55',divine:'#5effc8'};
+const row=(p,right='')=>`<div class="so-row" data-so="player" data-id="${p.id}" style="--c:${RC[p.title&&p.title.rank]||'#7c86a8'}"><span class="so-ring${p.seen!=null&&p.seen<330?' on':''}">${av(p)}</span><span class="so-who"><b>${esc(p.name)}</b>${badge(p.title)}</span>${right}</div>`;
 const note=t=>`<div class="pf-msg">${esc(t)}</div>`;
 const head=t=>`<div class="pf-h">${t}</div>`;
 
 function mark(){
  root.querySelectorAll('.pf-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.so===view));
 }
+/*FR2*/
+const C={},found={};
 async function show(name,keep){
  view=name;mark();root.classList.add('on');
- const my=++seq;if(!keep)body.innerHTML=note('Загрузка…');
- const r=await api(name==='titles'?'titles':'friends');
- if(my!==seq)return;
- if(!r.ok){body.innerHTML=note(r.error);return}
- if(name==='titles'){titleData=r;paintTitles();return}
+ const my=++seq,op=name==='titles'?'titles':'friends';
+ let r=!keep&&C[op]&&Date.now()-C[op].t<60000?C[op].r:null;
+ if(!r){
+  if(!keep)body.innerHTML=note('Загрузка…');
+  r=await api(op);
+  if(my!==seq)return;
+  if(!r.ok){body.innerHTML=note(r.error);return}
+  C[op]={t:Date.now(),r};
+ }
+ if(op==='titles'){titleData=r;paintTitles();return}
  list=r.list;
  const n=list.filter(p=>p.status==='incoming').length;
- root.querySelector('[data-so="requests"]').textContent='Запросы'+(n?` (${n})`:'');
+ root.querySelector('[data-so="requests"]').innerHTML='Запросы'+(n?`<i>${n}</i>`:'');
  name==='friends'?paintFriends():paintRequests();
 }
+const empty=(i,t)=>`<div class="so-empty"><span>${i}</span>${t}</div>`;
+const group=(title,l,right)=>l.length?head(title+' · '+l.length)+`<div class="so-list">${l.map(p=>row(p,right(p))).join('')}</div>`:'';
 function paintFriends(){
- if(!$('#so-q'))body.innerHTML=`<input class="pf-inp" id="so-q" maxlength="32" placeholder="🔍 Найти игрока (от 2 букв)"><br><div id="so-found" class="so-list"></div><div id="so-friends"></div>`;
+ if(!$('#so-q'))body.innerHTML=`<input class="pf-inp" id="so-q" maxlength="32" placeholder="🔍 Найти игрока (от 2 букв)"><div id="so-found" class="so-list"></div><div id="so-friends"></div>`;
  const f=list.filter(p=>p.status==='friend').sort((a,b)=>(a.seen??1e12)-(b.seen??1e12));
- $('#so-friends').innerHTML=head('ДРУЗЬЯ · '+f.length)+(f.length?`<div class="so-list">${f.map(p=>row(p,status(p.seen))).join('')}</div>`:note('Пока нет друзей. Найди их по нику'));
+ const on=f.filter(p=>p.seen!=null&&p.seen<330),off=f.filter(p=>!on.includes(p));
+ const right=p=>status(p.seen)+'<span class="so-go">›</span>';
+ $('#so-friends').innerHTML=f.length
+  ?`<div class="so-top"><div><b>${f.length}</b><small>ДРУЗЕЙ</small></div><div class="g"><b>${on.length}</b><small>В СЕТИ</small></div></div>`+group('В СЕТИ',on,right)+group('НЕ В СЕТИ',off,right)
+  :empty('👥','Пока нет друзей.<br>Найди их по нику');
 }
 function paintRequests(){
- const part=(title,st,buttons)=>{
-  const l=list.filter(p=>p.status===st);
-  return head(title+' · '+l.length)+(l.length?`<div class="so-list">${l.map(p=>row(p,buttons(p))).join('')}</div>`:note('Пусто'))};
- body.innerHTML=part('ВХОДЯЩИЕ','incoming',p=>btn('friend_accept',p.id,'✓')+btn('friend_remove',p.id,'✕','alt'))
-  +part('ОТПРАВЛЕННЫЕ','sent',p=>btn('friend_remove',p.id,'Отмена','alt'));
+ const by=s=>list.filter(p=>p.status===s);
+ body.innerHTML=group('ВХОДЯЩИЕ',by('incoming'),p=>btn('friend_accept',p.id,'✓','ok')+btn('friend_remove',p.id,'✕','alt'))
+  +group('ОТПРАВЛЕННЫЕ',by('sent'),p=>btn('friend_remove',p.id,'Отмена','alt'))
+  ||empty('✉️','Новых запросов нет');
 }
+document.head.insertAdjacentHTML('beforeend',`<style id="fr-v2">
+#so{background:radial-gradient(90% 40% at 0 0,#3b1d4a,transparent),radial-gradient(90% 40% at 100% 25%,#132f55,transparent),#0c0d14}
+#so .pf-body{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#so .pf-tabs{background:#ffffff0a;border:1px solid #ffffff14;border-radius:18px;padding:4px}
+#so .pf-tabs button{border-radius:14px;transition:background-color .2s}
+#so .pf-tabs button.on{background:linear-gradient(135deg,#ff8a4c,#ff3d6e);color:#fff}
+#so .pf-tabs i{display:inline-block;min-width:17px;margin-left:5px;padding:0 4px;border-radius:9px;background:#fff;color:#ff3d6e;font:800 11px/17px sans-serif}
+#so #so-q{width:100%;box-sizing:border-box;min-height:50px;margin-bottom:12px;padding:0 18px;border-radius:18px;border:1px solid #ffffff1c;background:#ffffff0d}
+#so #so-q:focus{border-color:#ff6a4d;outline:0}
+#so .so-top{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+#so .so-top div{padding:12px;border-radius:20px;text-align:center;border:1px solid #8b7dff44;background:linear-gradient(150deg,#1c2749,#151724)}
+#so .so-top .g{border-color:#4ade8044;background:linear-gradient(150deg,#14332a,#151724)}
+#so .so-top b{display:block;font-size:26px}
+#so .so-top small{font-size:10px;letter-spacing:1.5px;color:var(--mut)}
+#so .so-list{gap:9px}
+#so .so-row{gap:12px;padding:11px 12px;border-radius:20px;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:linear-gradient(105deg,color-mix(in srgb,var(--c) 22%,#151824),#151824 70%);content-visibility:auto;contain-intrinsic-size:auto 80px;animation:so-in .25s ease-out both;transition:transform .12s}
+#so .so-row:nth-child(2){animation-delay:.04s}
+#so .so-row:nth-child(3){animation-delay:.08s}
+#so .so-row:nth-child(n+4){animation-delay:.12s}
+#so .so-row:active{transform:scale(.975)}
+#so .so-ring{position:relative;flex:none;padding:2px;border-radius:50%;border:2px solid var(--c)}
+#so .so-av{width:50px;height:50px;font-size:20px}
+#so .so-ring.on::before,#so .so-ring.on::after{content:'';position:absolute;right:-1px;bottom:-1px;width:10px;height:10px;border-radius:50%;background:#4ade80;border:3px solid #151824}
+#so .so-ring.on::before{animation:so-dot 1.8s ease-out infinite}
+#so .so-who{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+#so .so-who b{font-size:16px}
+#so .tt{animation:none}
+#so .so-st.on{padding:4px 8px;border-radius:99px;background:#4ade8018}
+#so .so-go{flex:none;font-size:22px;color:var(--mut)}
+#so .so-row .so-b{min-width:42px;min-height:42px;border-radius:14px}
+#so .so-b.ok{background:linear-gradient(135deg,#34d399,#0f9f6e)}
+#so .so-empty{padding:40px 20px;text-align:center;color:var(--mut);line-height:1.6}
+#so .so-empty span{display:grid;place-items:center;width:76px;height:76px;margin:0 auto 14px;border-radius:26px;font-size:34px;background:#ffffff0d;border:1px solid #ffffff1c}
+@keyframes so-in{from{opacity:0;transform:translateY(10px)}}
+@keyframes so-dot{from{opacity:.8}to{opacity:0;transform:scale(2.4)}}
+@media (prefers-reduced-motion:reduce){#so *,#so *::before{animation:none!important}}
+</style>`);
 let titleCat='all';
 document.head.insertAdjacentHTML('beforeend',`<style>
 #so-body .ui-sum{display:none}
@@ -176,7 +226,7 @@ async function action(t){
   t.disabled=true;
   const r=await api(a,a==='set_title'?id:a==='banner_remove'?null:Number(id));
   if(!r.ok){toast(r.error);t.disabled=false;return}
-  if(root.classList.contains('on'))show(view,true);else redraw();
+  C.friends=C.titles=null;if(root.classList.contains('on'))show(view,true);else redraw();
  }
 }
 root.addEventListener('click',e=>{const t=e.target.closest('[data-so]');if(t)action(t)});
@@ -187,7 +237,7 @@ root.addEventListener('input',e=>{
  clearTimeout(timer);
  const q=e.target.value.trim();
  timer=setTimeout(async()=>{
-  const r=q.length<2?{ok:true,players:[]}:await api('search',q);
+  const r=q.length<2?{ok:true,players:[]}:found[q]||await api('search',q);if(q.length>1&&r.ok)found[q]=r;
   const box=$('#so-found');
   if(!box||$('#so-q').value.trim()!==q)return;
   box.innerHTML=!r.ok?note(r.error):r.players.length?r.players.map(p=>row(p)).join(''):q.length<2?'':note('Никого не нашли');
