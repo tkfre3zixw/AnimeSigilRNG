@@ -635,3 +635,5 @@ mount(0);
 })();
 /*NOH*/
 ;(function(){var s=document.createElement('style');s.textContent='#gm [data-a="tab"]:not([data-v="open"]){display:none!important}';document.head.appendChild(s)})();
+/*NOH2*/
+;(function(){var s=document.createElement('style');s.textContent='#gm [data-a="tab"][data-v="open"]{grid-column:1/-1!important;flex:1 1 100%!important;width:100%!important;max-width:none!important;text-align:center!important;justify-content:center!important}';document.head.appendChild(s)})();
