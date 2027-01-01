@@ -77,14 +77,70 @@ function card(id,cls='',attrs='',qty=0){
  const c=CARD_BY_ID[id];
  return c?`<button class="tr-c ${cls}" style="--rc:${RCOL[c.rarity]}" ${attrs}><span class="tr-pic"><img loading="lazy" decoding="async" src="${esc(imgUrl(c))}" alt=""></span><b>${esc(c.name)}</b><i>${esc(RNAME[c.rarity])}</i>${qty?`<em>×${qty}</em>`:''}</button>`:'';
 }
+/*TF*/
+var fl={miss:0,up:0,dup:0,sort:'r',open:0,q:''},flNum;
+function flHero(id){return String(CARD_BY_ID[id].name).trim().toLowerCase()}
+function flBest(){
+ const m={},add=id=>{if(CARD_BY_ID[id]){const h=flHero(id),v=RI[CARD_BY_ID[id].rarity];if(!(h in m)||v>m[h])m[h]=v}};
+ inv.mine.forEach(x=>add(x.card));
+ try{for(const k in state.inv)if(state.inv[k]>0)add(k)}catch(e){}
+ return m;
+}
+function flGrid(){
+ if(!flNum){flNum={};CARDS.forEach((c,i)=>flNum[c.id]=i)}
+ const best=side==='theirs'&&(fl.miss||fl.up)?flBest():null,q=fl.q.trim().toLowerCase();
+ const r=x=>RI[CARD_BY_ID[x.card].rarity];
+ const items=inv[side].filter(x=>{
+  if(!CARD_BY_ID[x.card])return false;
+  if(sel[side].includes(x.card))return true;
+  if(q&&!flHero(x.card).includes(q))return false;
+  if(fl.dup&&!(x.qty>1))return false;
+  if(best){const h=flHero(x.card);
+   if(fl.miss&&h in best)return false;
+   if(fl.up&&!(h in best&&r(x)>best[h]))return false}
+  return true;
+ }).sort((a,b)=>fl.sort==='n'?flNum[a.card]-flNum[b.card]:fl.sort==='q'?b.qty-a.qty||r(b)-r(a):r(b)-r(a));
+ return `<div class="tr-grid">${items.map(x=>card(x.card,sel[side].includes(x.card)?'sel':'',`data-tr="pick" data-id="${esc(x.card)}"`,x.qty)).join('')}</div>${items.length?'':note('Ничего не найдено')}`;
+}
+function flPanel(){
+ const row=(k,a,b)=>`<button class="fl-row${fl[k]?' on':''}" data-fl="${k}"><span><b>${a}</b><small>${b}</small></span><i></i></button>`;
+ const so=(k,a)=>`<button class="${fl.sort===k?'on':''}" data-fl="s${k}">${a}</button>`;
+ return `<div class="fl-box">${side==='theirs'?row('miss','Нет у меня','Героя нет ни на одной ступени')+row('up','Выше, чем у меня','Редкость выше лучшей карты героя'):''}${row('dup','Только повторки','Две копии и больше')}<small>Порядок</small><div class="fl-sort">${so('r','По редкости')}${so('n','По номеру')}${so('q','Больше копий')}</div></div>`;
+}
+function flInit(){
+ if(body._fl)return;body._fl=1;
+ const s=document.createElement('style');
+ s.textContent=`.fl-bar{display:flex;gap:8px;margin:8px 0}.fl-bar input{flex:1;min-width:0;padding:11px 14px;border:1px solid #ffffff14;border-radius:12px;background:#161922;color:#fff;font-size:14px}
+.fl-bar button{padding:0 14px;border:1px solid #ffffff1f;border-radius:12px;background:#1d2130;color:#eef0f7;font-weight:700}.fl-bar button.on{border-color:#a78bfa;background:#2c2550}
+.fl-box{margin:0 0 10px;padding:8px;border-radius:16px;background:#1a1c26;border:1px solid #ffffff14}.fl-box>small{display:block;padding:10px 8px 6px;color:#8e95a5}
+.fl-row{display:flex;align-items:center;justify-content:space-between;width:100%;padding:9px 8px;border:0;background:none;color:#eef0f7;text-align:left}.fl-row b{display:block;font-size:14px}.fl-row small{display:block;font-size:12px;color:#8e95a5}
+.fl-row i{position:relative;flex:none;width:38px;height:22px;border-radius:11px;background:#3a3f52}.fl-row i:after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.fl-row.on i{background:#7c4dff}.fl-row.on i:after{transform:translateX(16px)}
+.fl-sort{display:flex;gap:6px}.fl-sort button{flex:1;padding:10px 4px;border:0;border-radius:10px;background:#262a38;color:#eef0f7;font-size:12px;font-weight:700}.fl-sort button.on{background:#7c4dff}`;
+ document.head.appendChild(s);
+ body.addEventListener('click',e=>{
+  const t=e.target.closest('[data-fl]');if(!t)return;
+  const k=t.dataset.fl;
+  if(k==='open')fl.open=!fl.open;
+  else if(k[0]==='s')fl.sort=k.slice(1);
+  else{fl[k]=!fl[k];if(fl[k]&&k==='miss')fl.up=0;if(fl[k]&&k==='up')fl.miss=0}
+  picker();
+ });
+ body.addEventListener('input',e=>{
+  if(!e.target.classList.contains('fl-q'))return;
+  fl.q=e.target.value;body.querySelector('.fl-res').innerHTML=flGrid();
+ });
+}
 function picker(){
- const items=inv[side].filter(x=>CARD_BY_ID[x.card]).sort((a,b)=>RI[CARD_BY_ID[b.card].rarity]-RI[CARD_BY_ID[a.card].rarity]);
+ flInit();
  const y=body.scrollTop,who=inv.who||{};
+ const n=(side==='theirs'?!!fl.miss+!!fl.up:0)+!!fl.dup;
  body.innerHTML=`<div class="tr-user"><span class="tr-who">${ava(who.name,who.avatar)}<span><b>${esc(who.name||'Игрок')}</b><small>Выбери карты с обеих сторон</small></span></span></div>
- <div class="tr-seg"><button class="${side==='mine'?'on':''}" data-tr="side" data-id="mine">📤 Отдаю · ${sel.mine.length}/5</button><button class="${side==='theirs'?'on':''}" data-tr="side" data-id="theirs">📥 Получаю · ${sel.theirs.length}/5</button></div>
- <div class="tr-grid">${items.map(x=>card(x.card,sel[side].includes(x.card)?'sel':'',`data-tr="pick" data-id="${esc(x.card)}"`,x.qty)).join('')}</div>${items.length?'':note('Карт нет')}`;
+ <div class="tr-seg"><button class="${side==='mine'?'on':''}" data-tr="side" data-id="mine">\uD83D\uDCE4 Отдаю · ${sel.mine.length}/5</button><button class="${side==='theirs'?'on':''}" data-tr="side" data-id="theirs">\uD83D\uDCE5 Получаю · ${sel.theirs.length}/5</button></div>
+ <div class="fl-bar"><input class="fl-q" placeholder="Поиск героя" maxlength="32" value="${esc(fl.q)}"><button class="${n||fl.open?'on':''}" data-fl="open">Фильтры${n?' · '+n:''}</button></div>
+ ${fl.open?flPanel():''}<div class="fl-res">${flGrid()}</div>`;
  body.scrollTop=y;
- foot.innerHTML=`<button class="pf-btn" data-tr="send"${sel.mine.length&&sel.theirs.length?'':' disabled'}>🔄 Предложить: ${sel.mine.length} ⇄ ${sel.theirs.length}</button>`;
+ foot.innerHTML=`<button class="pf-btn" data-tr="send"${sel.mine.length&&sel.theirs.length?'':' disabled'}>\uD83D\uDD04 Предложить: ${sel.mine.length} \u21C4 ${sel.theirs.length}</button>`;
 }
 async function start(id){
  friend=id;sel={mine:[],theirs:[]};side='mine';
