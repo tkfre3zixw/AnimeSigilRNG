@@ -59,7 +59,7 @@ const later=()=>{if(!queued){queued=true;requestAnimationFrame(paint)}};
 const prev=window.fetch;
 window.fetch=async function(u,o){
   const res=await prev.apply(this,arguments);
-  try{const q=JSON.parse(o.body);if(q.op==='get'||q.op==='view')res.clone().json().then(d=>{if(Array.isArray(d.ids)){ids=new Set(d.ids);ver++;later()}}).catch(()=>{})}catch(e){}
+  try{const q=JSON.parse(o.body);if(q.op==='get'||q.op==='view')res.clone().json().then(d=>{(function(d){if(d&&d.idz){var a=[];for(var k in d.idz)d.idz[k].split("|").forEach(function(n){a.push(k+n)});d.ids=a.sort();delete d.idz}})(d.data||d);if(Array.isArray(d.ids)){ids=new Set(d.ids);ver++;later()}}).catch(()=>{})}catch(e){}
   return res;
 };
 new MutationObserver(later).observe(document.body,{childList:true,subtree:true});

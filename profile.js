@@ -9,7 +9,7 @@ const isImg=u=>/^(https?:\/\/|data:image\/)/.test(u||'');
 async function api(op,value){
  try{
   const r=await fetch(URL_P,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg?tg.initData:'',op,value})});
-  const j=await r.json();
+  const j=await r.json();(function(d){if(d&&d.idz){var a=[];for(var k in d.idz)d.idz[k].split("|").forEach(function(n){a.push(k+n)});d.ids=a.sort();delete d.idz}})(j&&j.data||j);
   return j&&j.ok?j:{ok:false,error:(j&&j.error)||'Ошибка сервера'};
  }catch(e){return{ok:false,error:'Нет связи'}}
 }
