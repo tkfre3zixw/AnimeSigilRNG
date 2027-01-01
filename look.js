@@ -1,21 +1,26 @@
 /*MTR*/
 ;(function(){
 try{if(window.Telegram.WebApp.initDataUnsafe.user.id!==1768674018)return}catch(e){return}
-var f=window.fetch,rows=[],n=0,sum=0,box;
+var f=window.fetch,ops={},start=0,box;
+function draw(){
+  if(!box){if(!document.body)return;box=document.createElement('div');box.style.cssText='position:fixed;left:6px;top:60px;z-index:2147483647;background:#000d;color:#7f7;font:11px monospace;padding:6px 8px;border-radius:8px;white-space:pre;pointer-events:none';document.body.appendChild(box)}
+  var s='Прошло: '+Math.round((Date.now()-start)/1000)+' с',n=0,kb=0;
+  for(var k in ops){s+='\n'+k+' x'+ops[k].n+' = '+ops[k].kb.toFixed(1)+' KB';n+=ops[k].n;kb+=ops[k].kb}
+  box.textContent=s+'\nВсего: '+n+' запр, '+kb.toFixed(0)+' KB';
+}
 window.fetch=function(url,o){
   var p=f.apply(this,arguments),s=String(url&&url.url||url);
   if(s.indexOf('supabase.co')<0)return p;
-  var op='?';try{var b=JSON.parse(o.body);op=b.op||b.action||'?'}catch(e){}
-  p.then(function(r){return r.clone().text()}).then(function(t){
-    var kb=new Blob([t]).size/1024;n++;sum+=kb;
-    rows.push(op+': '+kb.toFixed(1)+' KB');if(op==='all'){try{var PARTS=JSON.parse(t);PARTS=PARTS.data||PARTS;for(var k in PARTS){var z=JSON.stringify(PARTS[k]);if(z.length>1024)rows.push('  '+k+': '+(z.length/1024).toFixed(0)+' KB')}var im=(t.match(/data:image[^"]+/g)||[]).join('').length;rows.push('  картинки: '+(im/1024).toFixed(0)+' KB')}catch(e){}}if(rows.length>14)rows.shift();
-    if(!box){box=document.createElement('div');box.style.cssText='position:fixed;left:6px;top:60px;z-index:2147483647;background:#000d;color:#7f7;font:11px monospace;padding:6px 8px;border-radius:8px;white-space:pre;pointer-events:none';document.body.appendChild(box)}
-    box.textContent=rows.join('\n')+'\nВсего: '+n+' запр, '+sum.toFixed(0)+' KB';
+  var op=s.split('/').pop();try{var b=JSON.parse(o.body);op=b.op||b.action||op}catch(e){}
+  if(!start){start=Date.now();setInterval(draw,1000)}
+  p.then(function(r){return r.clone().text()}).then(function(x){
+    var q=ops[op]||(ops[op]={n:0,kb:0});q.n++;q.kb+=new Blob([x]).size/1024;draw();
   }).catch(function(){});
   return p;
 };
 })();
 /*/MTR*/
+
 /*LB10*/
 ;(function(){
 if(window.__lb)return;window.__lb=1;
