@@ -796,7 +796,7 @@ function shop(){
       if(!mine&&!sure){sure=true;return draw()}
       busy=true;draw();
       let err='';
-      try{const r=await api(mine?'frame_set':'frame_buy',f.id||null);if(r.ok){localStorage.removeItem('rzFrame');d=r;active=r.active;later()}else err=r.error}catch(e){err='Нет связи'}
+      try{const r=await api(mine?'frame_set':'frame_buy',f.id||null);if(r.ok){localStorage.removeItem('rzSent');localStorage.removeItem('rzFrame');d=r;active=r.active;later()}else err=r.error}catch(e){err='Нет связи'}
       busy=false;sure=false;draw(err);
     };
   };
@@ -1345,4 +1345,21 @@ s.textContent=`
 #pk.lite .pk-c:before{box-shadow:0 0 0 2px var(--g,transparent)}
 `;
 document.head.appendChild(s);
+})();
+/*FRS*/
+;(function(){
+var tried;
+setInterval(function(){
+ var w=(window.Telegram||{}).WebApp;
+ if(document.hidden||!w||!w.initData)return;
+ var c=localStorage.getItem('rzFrame'),s=localStorage.getItem('rzSent');
+ if(c===s||c===tried)return;
+ tried=c;
+ fetch('https://mfkahnqikxdvjqlqgqiw.supabase.co/functions/v1/clever-service',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:w.initData,op:'frame_set',value:c===null?null:'br'+c})})
+ .then(function(r){return r.json()}).then(function(d){
+  if(!d.ok)return;
+  if(c===null)localStorage.removeItem('rzSent');else localStorage.setItem('rzSent',c);
+  tried=undefined;
+ }).catch(function(){});
+},5000);
 })();
