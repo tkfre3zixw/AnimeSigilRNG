@@ -1255,3 +1255,19 @@ window.fetch=function(url){
   });
 };
 })();
+/*PKS*/
+;(function(){
+var real=window.fetch,map;
+function code(s){var h=0;for(var i=0;i<s.length;i++)h=(h*131+s.charCodeAt(i))%16777216;return btoa(String.fromCharCode(h>>16,(h>>8)&255,h&255))}
+window.fetch=function(u,o){
+ var b=o&&o.body,j;
+ if(String(u).indexOf('/clever-service')<0||typeof b!=='string'||b.indexOf('"pack5"')<0)return real.apply(this,arguments);
+ try{j=JSON.parse(b)}catch(e){}
+ if(!j||j.op!=='pack5')return real.apply(this,arguments);
+ if(!map){map={};CARDS.forEach(function(c){map[code(c.id)]=c.id})}
+ j.value+='#c';
+ return real.call(this,u,Object.assign({},o,{body:JSON.stringify(j)})).then(function(r){
+  return r.text().then(function(x){
+   try{var d=JSON.parse(x);if(d.k){d.cards=d.k.split(',').map(function(s){return{card:map[s.slice(0,4)],qty:+s.slice(4)}});delete d.k;x=JSON.stringify(d)}}catch(e){}
+   return new Response(x,{status:r.status,headers:{'Content-Type':'application/json'}})})})};
+})();
