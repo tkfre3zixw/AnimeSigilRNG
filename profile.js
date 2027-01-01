@@ -310,3 +310,22 @@ api('get').then(r=>{if(r.ok)applyMe(r.profile)});
 @keyframes lb-spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#app #pf#pf .pf-pod::before{animation:none}}
 </style>`);
+;document.head.insertAdjacentHTML('beforeend',`<style id="lb-v3">
+#app #pf#pf .pf-pod::before{animation:none;-webkit-mask:none;mask:none;background:radial-gradient(closest-side,#ffd75e30,transparent)}
+#app #pf#pf .pf-pl,#app #pf#pf .pf-pl::before{animation:none}
+#app #pf#pf .pf-pl{gap:6px;padding-top:14px}
+#app #pf#pf .pf-pl::after{height:46px;line-height:46px;margin-top:4px;padding:0;font-size:30px;font-weight:900;font-variant-numeric:lining-nums;color:#fff;text-shadow:0 2px 0 #0008,0 0 10px #0006;border-top:2px solid #ffffff90;box-sizing:content-box}
+#app #pf#pf .pf-pl.p1::after{height:62px;line-height:62px;font-size:40px}
+#app #pf#pf .pf-pl.p3::after{height:34px;line-height:34px;font-size:26px}
+#app #pf#pf .pf-pl.p1{min-height:240px}
+#app #pf#pf .pf-pl.p2{min-height:200px}
+#app #pf#pf .pf-pl.p3{min-height:182px}
+#app #pf#pf .lb-a{width:var(--s);height:var(--s)}
+#app #pf#pf .lb-a .pf-av{width:100%;height:100%;border-radius:50%!important}
+#app #pf#pf .pf-pl .lb-a.fr{margin:8px 0 12px}
+#app #pf#pf .pf-li .lb-a.fr{margin:0 5px}
+#app #pf#pf .lb-a .brf{position:absolute;inset:-20%;-webkit-mask:radial-gradient(circle closest-side,transparent 60%,#000 63%);mask:radial-gradient(circle closest-side,transparent 60%,#000 63%)}
+#app #pf#pf .lb-a .brf svg{display:block;width:100%;height:100%}
+#app #pf#pf .pf-body .lb-a *{animation:none!important}
+#app #pf#pf .pf-body .lb-a .rzd{display:none}
+</style>`);
