@@ -1189,3 +1189,20 @@ window.addEventListener('click',function(e){
  e.stopImmediatePropagation();e.preventDefault();view(img.src);
 },true);
 })();
+/*AVM*/
+;(function(){
+var f=window.fetch;
+window.fetch=function(url){
+  var p=f.apply(this,arguments);
+  if(String(url&&url.url||url).indexOf('supabase.co')<0)return p;
+  return p.then(function(r){
+    return r.clone().text().then(function(t){
+      if(t.indexOf('"avmap"')<0)return r;
+      var j=JSON.parse(t),d=j.data||j;
+      (d.listings||[]).forEach(function(l){l.avatar=d.avmap[l.sid]||null});
+      delete d.avmap;
+      return new Response(JSON.stringify(j),{status:r.status,headers:{'Content-Type':'application/json'}});
+    }).catch(function(){return r});
+  });
+};
+})();
