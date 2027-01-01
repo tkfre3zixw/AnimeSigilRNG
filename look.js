@@ -1321,26 +1321,28 @@ window.fetch=function(u,o){
 ;(function(){
 var s=document.createElement('style');
 s.textContent=`
-#pk{gap:11px;overflow:hidden;background:radial-gradient(70% 38% at 50% 46%,#5b3fb866,transparent),radial-gradient(120% 50% at 50% 110%,#ff6a2a33,transparent),linear-gradient(180deg,#151036,#07060f)}
-#pk:before{content:"✦  ОТКРЫТИЕ ПАКА  ✦";position:relative;z-index:1;font:900 15px/1.4 sans-serif;letter-spacing:3px;color:#ffe3a0;text-shadow:0 0 14px #ffb34099}
-#pk:after{content:"";position:absolute;left:50%;top:46%;width:150vmax;height:150vmax;margin:-75vmax 0 0 -75vmax;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(#b79cff 0 5deg,transparent 5deg 20deg);-webkit-mask:radial-gradient(circle,#000 4%,transparent 42%);mask:radial-gradient(circle,#000 4%,transparent 42%);opacity:.17;animation:pkspin 60s linear infinite}
-#pk>.pk-g,#pk>small,#pk>.pk-btn{position:relative;z-index:1}
-#pk>.pk-x{z-index:2;border:1px solid #ffffff1f;border-radius:50%}
-#pk .pk-c:after{content:"";position:absolute;left:8%;right:8%;bottom:-9px;height:9px;border-radius:50%;background:radial-gradient(closest-side,#000c,transparent);z-index:-1}
-#pk .pk-c:not(.pkon){animation:pkhov 3s ease-in-out infinite}
-#pk .pk-w:nth-child(2n) .pk-c{animation-delay:-1.5s}
-#pk .pk-b{border:2px solid #f0cd78;background:radial-gradient(circle at 50% 50%,#8d6bf0 0,#3d2683 38%,#1a1040 72%,#0e0926);box-shadow:inset 0 0 0 3px #0e0926,inset 0 0 18px #b79cff55}
-#pk .pk-b:before{inset:6px;border:1px solid #f0cd78aa;border-radius:8px;background:repeating-linear-gradient(45deg,#f0cd7814 0 1px,transparent 1px 9px),repeating-linear-gradient(-45deg,#f0cd7814 0 1px,transparent 1px 9px)}
-#pk .pk-b:after{content:"";position:absolute;top:0;bottom:0;left:0;width:55%;background:linear-gradient(105deg,transparent,#ffffff40,transparent);transform:translateX(-160%);animation:pkgleam 4s ease-in-out infinite}
-#pk .pk-b svg{position:relative;width:62%;animation:pkspin 30s linear infinite}
-#pk .pk-f{box-shadow:inset 0 0 0 1px #ffffff26}
-#pk>small{opacity:1!important;padding:6px 16px;border-radius:20px;background:#ffffff0f;border:1px solid #ffffff17;font-size:12px;color:#d9d4f5}
-#pk>.pk-btn{border:1px solid #ffd9a0;background:linear-gradient(180deg,#ffa55c,#f0621f 55%,#d8460f);box-shadow:0 4px 0 #8d2c06,0 8px 22px #ff6a2a55;letter-spacing:1px;text-shadow:0 1px 2px #0007}
-#pk>.pk-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8d2c06}
-#pk.lite:after{display:none}
-#pk.lite .pk-c,#pk.lite .pk-b:after,#pk.lite .pk-b svg{animation:none!important}
-@keyframes pkhov{50%{translate:0 -5px}}
-@keyframes pkgleam{0%,60%{transform:translateX(-160%)}100%{transform:translateX(320%)}}
+#pk{--w:min(29vw,19vh);gap:18px;background:radial-gradient(75% 45% at 50% 44%,#232a44,transparent),#0a0b12}
+#pk:before{content:"НОВЫЙ ПАК";font:700 12px/1 sans-serif;letter-spacing:6px;color:#8e95a5}
+#pk>.pk-x{border-radius:50%;background:#ffffff0d}
+#pk .pk-g{display:grid;grid-template-columns:repeat(3,var(--w));grid-auto-rows:calc(var(--w) * .75 + 5px);column-gap:8px;width:auto;max-width:none}
+#pk .pk-br{display:none}
+#pk .pk-g>:nth-child(1){grid-area:1/1/3/2}
+#pk .pk-g>:nth-child(2){grid-area:1/3/3/4}
+#pk .pk-g>:nth-child(4){grid-area:2/2/4/3}
+#pk .pk-g>:nth-child(6){grid-area:3/1/5/2}
+#pk .pk-g>:nth-child(7){grid-area:3/3/5/4}
+#pk .pk-c{width:var(--w);transform:none;transition:transform .12s}
+#pk .pk-c:not(.pkon):active{transform:scale(.95)}
+#pk .pk-c:before{box-shadow:0 0 26px 1px var(--g,transparent)}
+#pk .pk-c.pkgl:before{opacity:.5}
+#pk .pk-b{border:1px solid #c9a96a88;border-radius:12px;background:linear-gradient(160deg,#222842,#11131f 60%,#0d0e18);box-shadow:0 10px 22px #0009}
+#pk .pk-b:before{inset:7px;border:1px solid #c9a96a33;border-radius:7px}
+#pk .pk-b svg{width:46%;opacity:.75}
+#pk .pk-f{border-radius:12px}
+#pk>small{font-size:12px;color:#8e95a5;opacity:1!important}
+#pk>.pk-btn{width:min(70vw,260px);padding:14px;border-radius:30px;background:#eef0f7;color:#12131c;font:800 15px sans-serif;box-shadow:0 8px 24px #0008}
+#pk>.pk-btn:active{transform:scale(.97)}
+#pk.lite .pk-c:before{box-shadow:0 0 0 2px var(--g,transparent)}
 `;
 document.head.appendChild(s);
 })();
