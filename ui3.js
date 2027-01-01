@@ -384,7 +384,7 @@ hub=function(){
  const open=data?data.open.length:0,wins=data?data.history.filter(b=>b.winner===data.me).length:0;
  box.innerHTML=top('Games')+`<div class="poster" data-a="arena">${pool.map((f,i)=>`<img class="fan f${i}" src="${f.split('/').map(encodeURIComponent).join('/')}">`).join('')}
  <div class="info"><h1>АРЕНА</h1><div class="mut">Дуэль карт. Победитель забирает банк!</div>
- <div class="tags"><span>\u2694\uFE0F PvP</span><span>\uD83D\uDD25 Открытых боёв: ${open}</span><span>\uD83C\uDFC6 Побед: ${wins}</span></div>
+ <div class="tags"><span>\u2694\uFE0F PvP</span><span>\uD83D\uDD25 Открытых боёв: ${open}</span></div>
  <button class="pri play">ИГРАТЬ</button></div></div>
  <div class="locks">${[0,1].map(()=>'<div class="lock"><b>?</b>\uD83D\uDD12 Скоро</div>').join('')}</div>`;
 };
@@ -633,3 +633,5 @@ play=function(b){
 };
 mount(0);
 })();
+/*NOH*/
+;(function(){var s=document.createElement('style');s.textContent='#gm [data-a="tab"]:not([data-v="open"]){display:none!important}';document.head.appendChild(s)})();
