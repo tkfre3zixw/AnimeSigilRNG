@@ -4,16 +4,21 @@
 ;(function(){
 if(window.__lb)return;window.__lb=1;
 var real=window.fetch;
+function res(x){return new Response(x,{status:200,headers:{'Content-Type':'application/json'}})}
 window.fetch=function(u,o){
  var j=null;
  if(String(u).indexOf('/clever-service')>-1&&o&&typeof o.body==='string'){try{j=JSON.parse(o.body)}catch(e){}}
  if(!j||j.op!=='board')return real.apply(this,arguments);
  var id=(((window.Telegram||{}).WebApp||{}).initDataUnsafe||{}).user;
- var k='lb10:'+(id?id.id:0)+':'+JSON.stringify(j.value||null);
- try{var c=JSON.parse(localStorage.getItem(k));if(c&&Date.now()-c.at<36000000)return Promise.resolve(new Response(c.x,{status:200,headers:{'Content-Type':'application/json'}}))}catch(e){}
- return real.apply(this,arguments).then(function(r){
-  if(r.ok)r.clone().text().then(function(x){if(x.indexOf('"ok":false')<0){try{localStorage.setItem(k,JSON.stringify({at:Date.now(),x:x}))}catch(e){}}});
-  return r;
+ var k='lb11:'+(id?id.id:0),c=null,old={};
+ try{c=JSON.parse(localStorage.getItem(k));if(c&&Date.now()-c.at<36000000)return Promise.resolve(res(c.x));
+  if(c)JSON.parse(c.x).list.forEach(function(p){if(p.h&&p.avatar)old[p.h]=p.avatar})}catch(e){}
+ j.value=Object.keys(old).join(',');
+ return real.call(this,u,Object.assign({},o,{body:JSON.stringify(j)})).then(function(r){
+  return r.text().then(function(x){
+   try{var d=JSON.parse(x);if(d.ok&&d.list){d.list.forEach(function(p){if(!p.avatar&&old[p.h])p.avatar=old[p.h]});x=JSON.stringify(d);localStorage.setItem(k,JSON.stringify({at:Date.now(),x:x}))}}catch(e){}
+   return res(x);
+  });
  });
 };
 })();

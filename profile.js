@@ -186,11 +186,11 @@ async function showTop(){
  if(my!==seq)return;
  if(!r.ok){msg(r.error);return}
  const col=['#f5b83d','#b9c4d6','#d08a55'];
- const pod=[1,0,2].map(i=>{const u=r.list[i];if(!u)return '<div></div>';
-  return `<button class="pf-pl p${i+1}" style="--c:${col[i]}" data-pf="user" data-id="${esc(u.id)}"><strong>${['🥇','🥈','🥉'][i]}</strong>${av(u.name,u.avatar,i?54:68)}<b>${esc(u.name)}</b><small>${u.cards} карт</small></button>`}).join('');
- const row=(u,cls='')=>`<button class="pf-li${cls}" data-pf="user" data-id="${esc(u.id)}"><i>${u.rank}</i>${av(u.name,u.avatar,34)}<b>${esc(u.name)}</b><em>${u.cards}/${CARDS.length}</em></button>`;
+ const lbAv=(u,s)=>{const f=u.frame&&window.lkRing?window.lkRing(u.frame):"";return `<span class="pic lb-a${f?" fr":""}" style="--s:${s}px">${av(u.name,u.avatar,s)}${f}</span>`};const pod=[1,0,2].map(i=>{const u=r.list[i];if(!u)return '<div></div>';
+  return `<button class="pf-pl p${i+1}" style="--c:${col[i]}" data-pf="user" data-id="${esc(u.id)}"><strong>${['🥇','🥈','🥉'][i]}</strong>${lbAv(u,i?56:72)}<b>${esc(u.name)}</b><small>${u.cards} карт</small></button>`}).join('');
+ const row=(u,cls='')=>`<button class="pf-li${cls}" data-pf="user" data-id="${esc(u.id)}"><i>${u.rank}</i>${lbAv(u,40)}<b>${esc(u.name)}</b><em>${u.cards}/${CARDS.length}</em></button>`;
  body.innerHTML=`<div class="pf-pod">${pod}</div>${r.list.slice(3).map(u=>row(u,u.id===MYID?' me':'')).join('')}
- ${r.me?`<div class="pf-my">${row({id:MYID,rank:r.me.rank,name:ME.name+' (ты)',avatar:ME.avatar,cards:r.me.cards},' me')}</div>`:''}`;
+ ${r.me&&!r.list.some(u=>u.id===MYID)?`<div class="pf-my">${row({id:MYID,rank:r.me.rank,name:ME.name+' (ты)',avatar:ME.avatar,cards:r.me.cards},' me')}</div>`:''}`;
  body.scrollTop=0}
 
 function dialog(html){sheet.innerHTML=`<div class="pf-dlg">${html}</div>`;sheet.classList.add('on')}
@@ -284,3 +284,29 @@ if(tg&&tg.BackButton)tg.BackButton.onClick(back);
 
 api('get').then(r=>{if(r.ok)applyMe(r.profile)});
 })();
+;document.head.insertAdjacentHTML('beforeend',`<style id="lb-v2">
+#app #pf#pf .u2-top h3{font-size:23px;font-weight:900;background:linear-gradient(180deg,#fff3b0,#f5a623);-webkit-background-clip:text;background-clip:text;color:transparent}
+#app #pf#pf .pf-pod{position:relative;isolation:isolate;gap:7px;margin:14px 0 16px}
+#app #pf#pf .pf-pod::before{content:'';position:absolute;z-index:-1;left:50%;top:80px;width:360px;height:360px;margin:-180px;border-radius:50%;background:repeating-conic-gradient(#ffd75e26 0 9deg,transparent 9deg 30deg);-webkit-mask:radial-gradient(#000 20%,transparent 68%);mask:radial-gradient(#000 20%,transparent 68%);animation:lb-spin 30s linear infinite}
+#app #pf#pf .pf-pl{justify-content:flex-end;gap:7px;padding:10px 4px 0;border-radius:22px 22px 14px 14px;border:1.5px solid color-mix(in srgb,var(--c) 75%,transparent);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 34%,#14161f),#14161f 75%);box-shadow:0 10px 24px #0007,inset 0 1px 0 #ffffff30}
+#app #pf#pf .pf-pl.p1{min-height:228px;box-shadow:0 0 28px #f5b83d66,inset 0 1px 0 #ffffff50}
+#app #pf#pf .pf-pl.p2{min-height:192px}
+#app #pf#pf .pf-pl.p3{min-height:176px}
+#app #pf#pf .pf-pl strong{display:none}
+#app #pf#pf .pf-pl b{font-size:13px;font-weight:900}
+#app #pf#pf .pf-pl small{padding:3px 10px;border-radius:99px;font-weight:800;color:var(--c);background:#0007}
+#app #pf#pf .pf-pl::after{content:'2';display:block;width:100%;margin-top:3px;font:900 28px/42px sans-serif;text-align:center;color:#14161f;border-radius:10px 10px 12px 12px;background:linear-gradient(180deg,var(--c),color-mix(in srgb,var(--c) 45%,#14161f))}
+#app #pf#pf .pf-pl.p1::after{content:'1';font-size:36px;line-height:58px}
+#app #pf#pf .pf-pl.p3::after{content:'3';line-height:32px}
+#app #pf#pf .lb-a{position:relative;flex:none;margin:0;background:none;overflow:visible;border-radius:50%}
+#app #pf#pf .lb-a.fr .pf-av{border-color:transparent;box-shadow:none}
+#app #pf#pf .pf-li{gap:12px;margin-bottom:8px;padding:11px 14px 13px 10px;border-radius:18px;border:1px solid #ffffff14;background:linear-gradient(100deg,#20243a,#151722 65%)}
+#app #pf#pf .pf-li i{flex:none;width:34px;height:34px;border-radius:12px;font-size:14px;background:linear-gradient(160deg,#3a4066,#1d2033)}
+#app #pf#pf .pf-li b{font-size:14px}
+#app #pf#pf .pf-li em{padding:4px 9px;border-radius:99px;background:#4ea8ff1c}
+#app #pf#pf .pf-li::after{left:14px;bottom:3px;width:calc((100% - 28px) * var(--f,1));height:3px;border-radius:3px;background:linear-gradient(90deg,#4ea8ff,#b76cff);clip-path:inset(0 calc(100% - var(--p,0%)) 0 0)}
+#app #pf#pf .pf-li.me{border:1.5px solid #ff6a4d;box-shadow:0 0 16px #ff4d6e55;background:linear-gradient(100deg,#48202c,#1c1620 70%)}
+#app #pf#pf .pf-li.me i{background:linear-gradient(135deg,#ff8a4c,#ff3d6e)}
+@keyframes lb-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#app #pf#pf .pf-pod::before{animation:none}}
+</style>`);
