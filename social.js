@@ -52,8 +52,8 @@ const av=p=>/^(https?:\/\/|data:image\/)/.test(p.avatar||'')
 const ago=s=>s==null?'давно не был':s<330?'● в сети':'был '+(s<3600?Math.floor(s/60)+' мин':s<86400?Math.floor(s/3600)+' ч':Math.floor(s/86400)+' дн')+' назад';
 const status=s=>`<span class="so-st${s!=null&&s<330?' on':''}">${ago(s)}</span>`;
 const btn=(a,id,text,cls='')=>`<button class="so-b ${cls}" data-so="${a}" data-id="${id}">${text}</button>`;
-const RC={common:'#9ca3af',rare:'#4ea8ff',epic:'#b76cff',legendary:'#ffc43d',mythic:'#ff2d55',divine:'#5effc8'};
-const row=(p,right='')=>`<div class="so-row" data-so="player" data-id="${p.id}" style="--c:${RC[p.title&&p.title.rank]||'#7c86a8'}"><span class="so-ring${p.seen!=null&&p.seen<330?' on':''}">${av(p)}</span><span class="so-who"><b>${esc(p.name)}</b>${badge(p.title)}</span>${right}</div>`;
+/*FRM*/const soAv=p=>{const f=p.frame&&window.lkRing?window.lkRing(p.frame):'';return f?av(p).replace('class="so-av"','class="so-av pic"').replace(/<\/span>$/,()=>f+'</span>'):av(p)};const RC={common:'#9ca3af',rare:'#4ea8ff',epic:'#b76cff',legendary:'#ffc43d',mythic:'#ff2d55',divine:'#5effc8'};
+const row=(p,right='')=>`<div class="so-row" data-so="player" data-id="${p.id}" style="--c:${RC[p.title&&p.title.rank]||'#7c86a8'}"><span class="so-ring${p.seen!=null&&p.seen<330?' on':''}${p.frame&&window.lkRing?' fr':''}">${soAv(p)}</span><span class="so-who"><b>${esc(p.name)}</b>${badge(p.title)}</span>${right}</div>`;
 const note=t=>`<div class="pf-msg">${esc(t)}</div>`;
 const head=t=>`<div class="pf-h">${t}</div>`;
 
@@ -351,4 +351,10 @@ api('ping');
 #pf .pf-show img{image-rendering:auto}
 #pf .pf-body>*{animation:sk-in .4s ease-out both}
 @keyframes sk-in{from{opacity:0;transform:translateY(12px)}}
+</style>`);
+;document.head.insertAdjacentHTML('beforeend',`<style id="fr-av">
+#so .so-row{padding:14px}
+#so .so-ring.fr{border-color:transparent}
+#so .so-av.pic{--s:50px;margin:0;position:relative;border-radius:50%;overflow:visible}
+#so .so-ring.on::before,#so .so-ring.on::after{z-index:3}
 </style>`);

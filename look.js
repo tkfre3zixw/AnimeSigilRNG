@@ -964,7 +964,7 @@ ring=id=>{const r=old(id);if(!Object.prototype.hasOwnProperty.call(A,id))return 
 if(typeof r==='string')return r.replace(/<svg([^>]*)>[\s\S]*<\/svg>/,(m,a)=>`<svg overflow="visible"${a}>${h}</svg>`);
 if(r&&r.querySelector){const s=String(r.tagName).toLowerCase()==='svg'?r:r.querySelector('svg');if(s){s.setAttribute('overflow','visible');s.innerHTML=h}}return r};
 })();
-/*ENDART*/ /*RZB*/ RZG.forEach((g,k)=>{F['br'+k]=['',g[1],g[2]]});{const prev=ring;ring=id=>/^br\d$/.test(id)?'<span class="fg brf">'+rzFrame(+id[2]).replace('viewBox="0 0 100 100"','viewBox="4 4 92 92" overflow="visible"')+'</span>':prev(id)}function rzCards(){return Number(localStorage.getItem('rzN'))||0}function rzWorn(){const v=localStorage.getItem('rzFrame');return v===null?null:'br'+v}document.head.insertAdjacentHTML('beforeend','<style>.pic:has(.brf),.pic:has(.brf)>:not(.fg){border-radius:50%!important}</style>');
+/*ENDART*/ /*RZB*/ RZG.forEach((g,k)=>{F['br'+k]=['',g[1],g[2]]});{const prev=ring;ring=id=>/^br\d$/.test(id)?'<span class="fg brf">'+rzFrame(+id[2]).replace('viewBox="0 0 100 100"','viewBox="4 4 92 92" overflow="visible"')+'</span>':prev(id)}window.lkRing=id=>ring(id);function rzCards(){return Number(localStorage.getItem('rzN'))||0}function rzWorn(){const v=localStorage.getItem('rzFrame');return v===null?null:'br'+v}document.head.insertAdjacentHTML('beforeend','<style>.pic:has(.brf),.pic:has(.brf)>:not(.fg){border-radius:50%!important}</style>');
 })();
 /*PK8*/
 ;(function(){
