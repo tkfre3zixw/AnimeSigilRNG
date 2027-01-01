@@ -68,7 +68,7 @@ window.fetch=function(u,o){
 if(window.__net)return;window.__net=1;
 var real=window.fetch,mem={},gen=0;
 var ttl={public:300,frame_of:300,friends_of:300,board:300,frames:300,friends:60,titles:60,me_social:60,trade_list:60,all:120,get:15,view:300,comments:120};
-var neutral={ping:1,daily_info:1,arena_list:1,info:1,list:1,search:1,comments:1,trade_inv:1,trade_search:1};
+var neutral={load:1,ping:1,daily_info:1,arena_list:1,info:1,list:1,search:1,comments:1,trade_inv:1,trade_search:1};
 function drop(){gen++;mem={}}
 window.fetch=function(u,o){
  var s=String(u),b=o&&o.body;
