@@ -1,6 +1,6 @@
 (function(){
 if(window.__afk)return;window.__afk=1;
-var LIMIT=2,was=false,box=null,errors=0,n=0;
+var LIMIT=40,was=false,box=null,errors=0,n=0;
 try{n=+localStorage.getItem('afkN')||0}catch(e){}
 function save(){try{localStorage.setItem('afkN',n)}catch(e){}}
 function rnd(a,b){return a+Math.random()*(b-a)}
