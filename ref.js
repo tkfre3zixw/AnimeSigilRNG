@@ -7,7 +7,9 @@ const api=()=>fetch(U,{method:'POST',headers:{'Content-Type':'application/json'}
 /* friends, name, color, hole center x, y, radius (px of 320) */
 const T=[[1,'Первая связь','#ff7a7a',160,160,114],[5,'Команда','#ff8a5c',160,160,114],[10,'Отряд','#6fd0ff',160,160,114],[25,'Гильдия','#ff4fd8',160,160,114],[50,'Клан','#ff5c7a',160,160,114],[100,'Альянс','#6f8bff',160,160,114],[250,'Легион','#ffa83d',160,160,114],[500,'Король гильдии','#b16bff',160,160,114]];
 const art=i=>'rf/ref'+T[i][0]+'.png?v=2';
-window.refRing=id=>{const i=T.findIndex(t=>'ref'+t[0]===id);if(i<0)return'';const t=T[i],s=37/t[5];return'<span class="fg brf"><svg class="rzx" viewBox="4 4 92 92" overflow="visible"><image href="'+art(i)+'" x="'+(50-t[3]*s)+'" y="'+(50-t[4]*s)+'" width="'+320*s+'" height="'+320*s+'"/></svg></span>'};
+const zm=i=>i?1:1.06;
+const fx=(i,g)=>i?'brightness(1.35) saturate(1.35) drop-shadow(0 0 '+2*g+'px '+T[i][2]+') drop-shadow(0 0 '+(3+i*1.2)*g+'px '+T[i][2]+')':'none';
+window.refRing=id=>{const i=T.findIndex(t=>'ref'+t[0]===id);if(i<0)return'';const t=T[i],s=37*zm(i)/t[5];return'<span class="fg brf"><svg class="rzx" viewBox="4 4 92 92" overflow="visible" style="filter:'+fx(i,.4)+'"><image href="'+art(i)+'" x="'+(50-t[3]*s)+'" y="'+(50-t[4]*s)+'" width="'+320*s+'" height="'+320*s+'"/></svg></span>'};
 const css=`
 .ref-btn{grid-column:1/-1;height:44px;border-radius:12px;font-size:14px;font-weight:800;color:#fff;border:1px solid #b79bff77;background:linear-gradient(135deg,#3b2a6e,#1d4666)}
 #rf{position:fixed;inset:0;z-index:99990;display:flex;align-items:flex-end;background:#05060de6;color:#fff;animation:rfa .2s}
@@ -28,7 +30,7 @@ const css=`
 #rf .g{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
 #rf .f{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:7px 2px;border-radius:18px;background:#171a2a;border:2px solid transparent;font-size:11px;font-weight:800}
 #rf .f img{width:100%;max-width:76px;aspect-ratio:1}
-#rf .f.lock{color:#8f96ad}#rf .f.lock img{opacity:.6}
+#rf .f.lock{color:#8f96ad}#rf .f.lock img{opacity:.9}
 #rf .f.ok{color:#7ee2a8}
 #rf .f.sel{border-color:var(--c);background:#222643}#rf .f.sel img{opacity:1}
 #rf .rw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
@@ -52,7 +54,7 @@ function render(o,d){
  const k=T.findIndex(t=>t[0]>d.done);
  const won=d.got>0?'<div class="won">\uD83C\uDF81 Награда: +'+d.got+' \uD83D\uDC8E'+(d.cards&&d.cards.length?'<br>'+d.cards.map(c=>'<img src="cards/'+c.split('/').map(encodeURIComponent).join('/')+'">').join(''):'')+'</div>':'';
  body.innerHTML=won+'<div class="hero"><div class="av"><i></i><img alt=""></div><div class="nm"></div><div class="goal"></div><div class="bar"><u></u></div></div>'
- +'<div class="g">'+T.map((t,i)=>'<button class="f '+(d.done>=t[0]?'ok':'lock')+'" data-i="'+i+'"><img alt="" decoding="async" src="'+art(i)+'">'+(d.done>=t[0]?'\u2713 ':'\uD83D\uDD12 ')+t[0]+'</button>').join('')+'</div>'
+ +'<div class="g">'+T.map((t,i)=>'<button class="f '+(d.done>=t[0]?'ok':'lock')+'" data-i="'+i+'"><img alt="" decoding="async" style="filter:'+fx(i,.6)+'" src="'+art(i)+'">'+(d.done>=t[0]?'\u2713 ':'\uD83D\uDD12 ')+t[0]+'</button>').join('')+'</div>'
  +'<div class="rw"><div><em>\uD83D\uDC8E</em><b>+'+d.friend+'</b><small>за каждого друга</small></div><div><em>\uD83C\uDCCF</em><b>+'+d.bonus+' \uD83D\uDC8E</b><small>и Celestial за троих<br>сейчас '+(d.done%3)+'/3</small></div><div><em>\u2B50</em><b>5%</b><small>с донатов друга кристаллами</small></div></div>'
  +'<div class="st"><div><b>'+d.done+'</b>засчитано</div><div><b>'+d.waiting+'</b>ждём</div><div><b>'+d.percent+'</b>\uD83D\uDC8E с донатов</div></div>'
  +'<div class="note">Друг засчитается, когда откроет '+d.packs+' паков</div>';
@@ -60,7 +62,7 @@ function render(o,d){
  if(me.photo_url)ava.style.backgroundImage='url("'+me.photo_url+'")';else ava.textContent=(me.first_name||'?')[0];
  const show=i=>{const t=T[i],ok=d.done>=t[0],s=240/320,r=(t[5]+3)*s;
   ava.style.left=t[3]*s-r+'px';ava.style.top=t[4]*s-r+'px';ava.style.width=ava.style.height=2*r+'px';
-  img.classList.remove('pop');img.src=art(i);void img.offsetWidth;img.classList.add('pop');
+  img.classList.remove('pop');img.src=art(i);img.style.filter=fx(i,1.3);img.style.transform='scale('+zm(i)+')';void img.offsetWidth;img.classList.add('pop');
   sheet.style.setProperty('--c',t[2]);q('.nm').textContent=t[1];q('.goal').textContent=ok?'Открыта \u2713 Надеть можно в «Рамках»':'Пригласи ещё '+(t[0]-d.done)+' из '+t[0];q('.bar u').style.width=Math.min(100,d.done/t[0]*100)+'%';body.querySelectorAll('.f').forEach((b,n)=>b.classList.toggle('sel',n===i))};
  body.querySelectorAll('.f').forEach(b=>b.onclick=()=>{try{W().HapticFeedback.selectionChanged()}catch(e){}show(+b.dataset.i)});
  show(k<0?7:k);
