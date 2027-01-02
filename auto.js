@@ -1,6 +1,6 @@
 (function(){
 if(window.__afk)return;window.__afk=1;
-var LIMIT=40,n=0,was=false;
+var LIMIT=2,n=0,was=false;
 function ask(){
  if(document.getElementById('afk'))return;
  var d=document.createElement('div');d.id='afk';
