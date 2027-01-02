@@ -53,49 +53,74 @@ const ago=s=>s==null?'давно не был':s<330?'● в сети':'был '+
 const status=s=>`<span class="so-st${s!=null&&s<330?' on':''}">${ago(s)}</span>`;
 const btn=(a,id,text,cls='')=>`<button class="so-b ${cls}" data-so="${a}" data-id="${id}">${text}</button>`;
 /*FRM*/const soAv=p=>{const f=p.frame&&window.lkRing?window.lkRing(p.frame):'';return f?av(p).replace('class="so-av"','class="so-av pic"').replace(/<\/span>$/,()=>f+'</span>'):av(p)};const RC={common:'#9ca3af',rare:'#4ea8ff',epic:'#b76cff',legendary:'#ffc43d',mythic:'#ff2d55',divine:'#5effc8'};
-const row=(p,right='')=>`<div class="so-row" data-so="player" data-id="${p.id}" style="--c:${RC[p.title&&p.title.rank]||'#7c86a8'}"><span class="so-ring${p.seen!=null&&p.seen<330?' on':''}${p.frame&&window.lkRing?' fr':''}">${soAv(p)}</span><span class="so-who"><b>${esc(p.name)}</b>${badge(p.title)}</span>${right}</div>`;
+/*FR3*/
+const row=(p,right='')=>{const on=p.seen!=null&&p.seen<330;
+ return `<div class="fx-row${on?' on':''}" data-so="player" data-id="${p.id}" style="--c:${RC[p.title&&p.title.rank]||'#7c86a8'}"><span class="fx-ava">${soAv(p)}${on?'<em></em>':''}</span><span class="fx-who"><b>${esc(p.name)}</b>${badge(p.title)}${p.seen===undefined?'':`<small>${ago(p.seen)}</small>`}</span><span class="fx-act">${right||'<i>\u203A</i>'}</span></div>`};
 const note=t=>`<div class="pf-msg">${esc(t)}</div>`;
 const head=t=>`<div class="pf-h">${t}</div>`;
-
-function mark(){
- root.querySelectorAll('.pf-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.so===view));
-}
-/*FR2*/
-const C={},found={};
-async function show(name,keep){
- view=name;mark();root.classList.add('on');
- const my=++seq,op=name==='titles'?'titles':'friends';
- let r=!keep&&C[op]&&Date.now()-C[op].t<60000?C[op].r:null;
- if(!r){
-  if(!keep)body.innerHTML=note('Загрузка…');
-  r=await api(op);
-  if(my!==seq)return;
-  if(!r.ok){body.innerHTML=note(r.error);return}
-  C[op]={t:Date.now(),r};
- }
- if(op==='titles'){titleData=r;paintTitles();return}
- list=r.list;
+function mark(){root.querySelectorAll('.pf-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.so===view))}
+const uid=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user||{}).id||0,KEY='frC'+uid,TTL={friends:180000,titles:600000},found={},busy={},P={};
+let C={};try{C=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const keepC=()=>{try{localStorage.setItem(KEY,JSON.stringify(C))}catch(e){}};
+const once=op=>busy[op]||(busy[op]=api(op).finally(()=>{delete busy[op]}));
+function paint(op){
+ const c=C[op];
+ if(op==='titles'){titleData=c.r;paintTitles();return}
+ const age=(Date.now()-c.t)/1000;
+ list=c.r.list.map(p=>Object.assign({},p,{seen:p.seen==null?null:p.seen+age}));
  const n=list.filter(p=>p.status==='incoming').length;
  root.querySelector('[data-so="requests"]').innerHTML='Запросы'+(n?`<i>${n}</i>`:'');
- name==='friends'?paintFriends():paintRequests();
+ view==='requests'?paintRequests():paintFriends();
+}
+async function show(name,force){
+ view=name;mark();root.classList.add('on');
+ const my=++seq,op=name==='titles'?'titles':'friends',c=C[op];
+ if(c)paint(op);else body.innerHTML=note('Загрузка\u2026');
+ if(!force&&c&&Date.now()-c.t<TTL[op])return;
+ const r=await once(op);
+ if(!r.ok){if(my===seq){if(c)toast(r.error);else body.innerHTML=note(r.error)}return}
+ C[op]={t:Date.now(),r};keepC();
+ if(my===seq)paint(op);
+}
+async function prof(mine,id){
+ const k=mine?'me':id,c=P[k];
+ if(c&&Date.now()-c.t<120000)return c.r;
+ const r=await api(mine?'me_social':'public',mine?undefined:Number(id));
+ if(r.ok)P[k]={t:Date.now(),r};
+ return r;
+}
+const dropP=()=>{for(const k in P)delete P[k]};
+function applied(a,id){
+ dropP();
+ if(a==='set_title'){
+  const d=C.titles&&C.titles.r;
+  if(d){const it=d.titles.find(x=>String(x.id)===id);d.active=it?it.id:null}
+ }else if(a!=='banner_remove'){
+  const l=C.friends&&C.friends.r.list,i=l?l.findIndex(p=>String(p.id)===id):-1;
+  if(i>=0&&a==='friend_accept')l[i].status='friend';
+  else if(i>=0&&a==='friend_remove')l.splice(i,1);
+  else delete C.friends;
+  delete C.titles;
+ }
+ keepC();
+ if(root.classList.contains('on'))show(view);else redraw();
 }
 const empty=(i,t)=>`<div class="so-empty"><span>${i}</span>${t}</div>`;
-const group=(title,l,right)=>l.length?head(title+' · '+l.length)+`<div class="so-list">${l.map(p=>row(p,right(p))).join('')}</div>`:'';
+const group=(title,l,right)=>l.length?head(title+' \u00B7 '+l.length)+`<div class="so-list">${l.map(p=>row(p,right(p))).join('')}</div>`:'';
 function paintFriends(){
- if(!$('#so-q'))body.innerHTML=`<input class="pf-inp" id="so-q" maxlength="32" placeholder="🔍 Найти игрока (от 2 букв)"><div id="so-found" class="so-list"></div><div id="so-friends"></div>`;
+ if(!$('#so-q'))body.innerHTML=`<input class="pf-inp" id="so-q" maxlength="32" autocomplete="off" placeholder="Найти игрока по нику"><div id="so-found" class="so-list"></div><div id="so-friends"></div>`;
  const f=list.filter(p=>p.status==='friend').sort((a,b)=>(a.seen??1e12)-(b.seen??1e12));
  const on=f.filter(p=>p.seen!=null&&p.seen<330),off=f.filter(p=>!on.includes(p));
- const right=p=>status(p.seen)+'<span class="so-go">›</span>';
- $('#so-friends').innerHTML=f.length
-  ?`<div class="so-top"><div><b>${f.length}</b><small>ДРУЗЕЙ</small></div><div class="g"><b>${on.length}</b><small>В СЕТИ</small></div></div>`+group('В СЕТИ',on,right)+group('НЕ В СЕТИ',off,right)
-  :empty('👥','Пока нет друзей.<br>Найди их по нику');
+ $('#so-friends').innerHTML=`<div class="fx-top"><div><b>${f.length}</b><small>друзей</small></div><div class="g"><b>${on.length}</b><small>в сети</small></div><button data-so="reload">\u21BB</button></div>`
+  +(f.length?group('В СЕТИ',on,()=>'')+group('НЕ В СЕТИ',off,()=>''):empty('\uD83D\uDC65','Пока нет друзей.<br>Найди их по нику'));
 }
 function paintRequests(){
  const by=s=>list.filter(p=>p.status===s);
- body.innerHTML=group('ВХОДЯЩИЕ',by('incoming'),p=>btn('friend_accept',p.id,'✓','ok')+btn('friend_remove',p.id,'✕','alt'))
+ body.innerHTML=group('ВХОДЯЩИЕ',by('incoming'),p=>btn('friend_accept',p.id,'\u2713','ok')+btn('friend_remove',p.id,'\u2715','alt'))
   +group('ОТПРАВЛЕННЫЕ',by('sent'),p=>btn('friend_remove',p.id,'Отмена','alt'))
-  ||empty('✉️','Новых запросов нет');
+  ||empty('\u2709\uFE0F','Новых запросов нет');
 }
+
 document.head.insertAdjacentHTML('beforeend',`<style id="fr-v2">
 #so{background:radial-gradient(90% 40% at 0 0,#3b1d4a,transparent),radial-gradient(90% 40% at 100% 25%,#132f55,transparent),#0c0d14}
 #so .pf-body{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -199,7 +224,7 @@ async function decorate(){
  if(!hero||hero.dataset.sod||!viewed)return;
  hero.dataset.sod='1';const tok=hero.dataset.tok=String(Math.random());
  const mine=!!hero.querySelector('.pf-pen');
- const r=await api(mine?'me_social':'public',mine?undefined:Number(viewed)).catch(()=>({ok:false}));
+ const r=await prof(mine,viewed);
  if(!hero.isConnected||hero.dataset.tok!==tok)return;if(!r.ok){const n=Number(hero.dataset.try||0)+1;hero.dataset.try=n;if(n<4){delete hero.dataset.sod;setTimeout(decorate,1000*n)}else hero.dataset.ready=1;return}hero.dataset.ready=1;
  hero.insertAdjacentHTML('afterbegin',`<div class="so-ban"></div>`);
  if(r.banner)hero.firstElementChild.style.backgroundImage=`url("${r.banner}")`;
@@ -220,13 +245,14 @@ async function action(t){
  else if(a==='friends'||a==='requests'||a==='titles')show(a);
  else if(a==='got'||a==='locked'){titleTab=a==='got';paintTitles()}
  else if(a==='player'){hide();pfClick('user',id);fromFriends=true}
+ else if(a==='reload'){if(Date.now()-(C.friends?C.friends.t:0)<20000)toast('Список свежий');else show(view,true)}
  else if(a==='banner')file.click();
  else{
   if(a==='friend_remove'&&t.textContent==='Удалить из друзей'){t.textContent='Точно удалить?';return}
   t.disabled=true;
   const r=await api(a,a==='set_title'?id:a==='banner_remove'?null:Number(id));
   if(!r.ok){toast(r.error);t.disabled=false;return}
-  C.friends=C.titles=null;if(root.classList.contains('on'))show(view,true);else redraw();
+  applied(a,id);
  }
 }
 root.addEventListener('click',e=>{const t=e.target.closest('[data-so]');if(t)action(t)});
@@ -237,18 +263,19 @@ root.addEventListener('input',e=>{
  clearTimeout(timer);
  const q=e.target.value.trim();
  timer=setTimeout(async()=>{
-  const r=q.length<2?{ok:true,players:[]}:found[q]||await api('search',q);if(q.length>1&&r.ok)found[q]=r;
+  const none=Object.keys(found).some(k=>q.startsWith(k)&&!found[k].players.length);
+  const r=q.length<2||none?{ok:true,players:[]}:found[q]||await api('search',q);if(q.length>1&&r.ok)found[q]=r;
   const box=$('#so-found');
   if(!box||$('#so-q').value.trim()!==q)return;
   box.innerHTML=!r.ok?note(r.error):r.players.length?r.players.map(p=>row(p)).join(''):q.length<2?'':note('Никого не нашли');
- },350);
+ },700);
 });
 
 const send=async data=>{
  toast('Загружаю баннер…');
  const r=await api('set_banner',data);
  if(!r.ok){toast(r.error);return}
- toast('Баннер обновлён');redraw();
+ toast('Баннер обновлён');dropP();redraw();
 };
 file.addEventListener('change',()=>{
  const f=file.files[0];file.value='';if(!f)return;
@@ -286,9 +313,10 @@ api('ping');
 // rolls-sync
 ;(async()=>{
  try{
+  if(state.rolls&&Date.now()-(+localStorage.getItem('rsT')||0)<21600000)return;
   const r=await fetch('https://mfkahnqikxdvjqlqgqiw.supabase.co/functions/v1/clever-service',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg?tg.initData:'',op:'get'})});
   const j=await r.json();
-  if(j.ok){state.rolls=j.profile.rolls||0;save();renderHUD()}
+  if(j.ok){localStorage.setItem('rsT',Date.now());state.rolls=j.profile.rolls||0;save();renderHUD()}
  }catch(e){console.error(e)}
 })();
 ;document.head.insertAdjacentHTML('beforeend',`<style>
@@ -357,4 +385,32 @@ api('ping');
 #so .so-ring.fr{border-color:transparent}
 #so .so-av.pic{--s:50px;margin:0;position:relative;border-radius:50%;overflow:visible}
 #so .so-ring.on::before,#so .so-ring.on::after{z-index:3}
+</style>`);
+;document.head.insertAdjacentHTML('beforeend',`<style id="fx">
+#app #so{background:radial-gradient(100% 45% at 50% -5%,#3a2a78,transparent),#0b0c14}
+#app #so .pf-tabs{background:#ffffff0d;border:0;border-radius:99px;padding:4px}
+#app #so .pf-tabs button{border-radius:99px}
+#app #so .pf-tabs button.on{background:#fff;color:#171433}
+#app #so #so-q{height:48px;border-radius:99px;border:1px solid #ffffff14;background:#ffffff0f;padding:0 20px}
+#app #so #so-q:focus{border-color:#9d87ff;background:#ffffff17}
+#so .fx-top{display:flex;align-items:center;gap:22px;margin:2px 0 14px;padding:16px 20px;border-radius:26px;background:linear-gradient(120deg,#6a4cf0,#b445d8 60%,#e8508f)}
+#so .fx-top b{display:block;font-size:32px;line-height:1.1}
+#so .fx-top small{font-size:12px;opacity:.85}
+#so .fx-top .g b::after{content:'';display:inline-block;width:9px;height:9px;margin-left:6px;border-radius:50%;background:#6dffae;vertical-align:middle}
+#so .fx-top button{margin-left:auto;width:44px;height:44px;border:0;border-radius:50%;background:#ffffff2e;color:#fff;font-size:22px}
+#so .fx-row{display:flex;align-items:center;gap:8px;min-height:88px;padding:6px 12px 6px 4px;border-radius:24px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 16%,#161826),#161826 55%);box-shadow:inset 0 0 0 1px #ffffff0f;animation:so-in .25s ease-out both;transition:transform .12s}
+#so .fx-row.on{box-shadow:inset 0 0 0 1px #6dffae55}
+#so .fx-row:active,#so .fx-top button:active{transform:scale(.97)}
+#so .fx-ava{position:relative;flex:none;display:grid;place-items:center;width:80px;height:76px}
+#so .fx-ava .so-av:not(.pic){box-shadow:0 0 0 2px #161826,0 0 0 4px var(--c)}
+#so .fx-ava em{position:absolute;right:12px;bottom:10px;z-index:3;width:11px;height:11px;border-radius:50%;background:#6dffae;border:3px solid #161826}
+#so .fx-who{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;overflow-wrap:anywhere}
+#so .fx-who b{font-size:17px}
+#so .fx-who small{font-size:11px;color:var(--mut)}
+#so .fx-row.on small{color:#6dffae;font-weight:800}
+#so .fx-act{flex:none;display:flex;gap:6px}
+#so .fx-act i{font-style:normal;font-size:24px;color:#ffffff55}
+#so .fx-act .so-b{min-width:42px;min-height:42px;border-radius:50%}
+#so .fx-act .so-b.alt{background:#ffffff14;border-radius:99px}
+#so .pf-h{margin:12px 6px 8px;font-size:11px;letter-spacing:1.5px;color:var(--mut)}
 </style>`);
