@@ -1261,7 +1261,7 @@ const Market={
  async load(){
   if(!MK.endpoint)return;
   const r=await api('all');
-  if(r&&r.listings){this.d.listings=r.listings.filter(l=>CARD_BY_ID[l.card]);if(r.sold&&r.sold.length)handleSold(r.sold)}},
+  if(r&&typeof r.gems==='number'){state.gems=r.gems;save();renderHUD()}if(r&&r.listings){this.d.listings=r.listings.filter(l=>CARD_BY_ID[l.card]);if(r.sold&&r.sold.length)handleSold(r.sold)}},
  async put(c,price){
   if(MK.endpoint){const r=await api('list',{card:c.id,price,seller:ME.name,avatar:ME.avatar});if(r.ok&&r.listing)this.d.listings.push(r.listing);return r}
   this.d.listings.push({id:uid(),card:c.id,price,seller:ME.name,avatar:ME.avatar,mine:true,t:Date.now()});this._sv();return{ok:true}},
@@ -1273,7 +1273,7 @@ const Market={
   const i=this.d.listings.findIndex(l=>l.id===id);if(i<0)return{ok:false,error:'Not found'};this.d.listings.splice(i,1);this._sv();return{ok:true}},
  reset(){this.d={listings:[]};try{localStorage.removeItem(MK_KEY)}catch(e){}}};
 function handleSold(arr){
- if(!arr||!arr.length)return;let g=0;arr.forEach(s=>g+=s.net);state.gems+=g;save();SFX.coin();
+ if(!arr||!arr.length)return;let g=0;arr.forEach(s=>g+=s.net);save();SFX.coin();
  const c=CARD_BY_ID[arr[0].card];toast(arr.length===1?`Sold ${c?c.name:'card'} · +${fmt(g)} 💎`:`Sold ${arr.length} cards · +${fmt(g)} 💎`);renderHUD();renderMarket(false)}
 let mkQ='',fanKey='';
 function mkItems(){
@@ -1457,7 +1457,7 @@ function init(){
  ['#invPacks','#ivStatus','#invFilters','#mkFilters','#mkPacks'].forEach(s=>bindFilterScroll($(s)));
  bindHold();
  if(MK.endpoint){
-  Market.load().then(()=>{renderMarket(false);renderInventory()});
+  document.addEventListener('click',()=>setTimeout(()=>{if(inspect&&!Market.asked&&!Market.d.listings.length){Market.asked=1;Market.load().then(()=>{renderMarket(false);renderInventory();if(inspect)renderCardModal(false)})}},60),true);
   setInterval(()=>{if((Date.now()-(window.__act||Date.now())<300000)&&!document.hidden&&tab==='market'&&!modalOpen())Market.load().then(()=>{if(tab==='market'&&!modalOpen())renderMarket(false)})},180000);
  }
  
