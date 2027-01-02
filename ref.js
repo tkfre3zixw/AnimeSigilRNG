@@ -5,15 +5,15 @@ const W=()=>(window.Telegram||{}).WebApp||{};
 const user=()=>(W().initDataUnsafe||{}).user||{};
 const api=()=>fetch(U,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:W().initData||'',op:'ref'})}).then(r=>r.json());
 /* friends, name, color, hole center x, y, radius (px of 320) */
-const T=[[1,'Первая связь','#ff7a7a',160,163,115],[5,'Команда','#ff8a5c',155,165,122],[10,'Отряд','#6fd0ff',174,170,117],[25,'Гильдия','#ff4fd8',160,136,122],[50,'Клан','#ff5c7a',167,138,123],[100,'Альянс','#6f8bff',167,171,118],[250,'Легион','#ffa83d',160,152,95],[500,'Король гильдии','#b16bff',160,171,108]];
-const art=i=>'rf/ref'+T[i][0]+'.png?v=1';
+const T=[[1,'Первая связь','#ff7a7a',160,160,114],[5,'Команда','#ff8a5c',160,160,114],[10,'Отряд','#6fd0ff',160,160,114],[25,'Гильдия','#ff4fd8',160,160,114],[50,'Клан','#ff5c7a',160,160,114],[100,'Альянс','#6f8bff',160,160,114],[250,'Легион','#ffa83d',160,160,114],[500,'Король гильдии','#b16bff',160,160,114]];
+const art=i=>'rf/ref'+T[i][0]+'.png?v=2';
 window.refRing=id=>{const i=T.findIndex(t=>'ref'+t[0]===id);if(i<0)return'';const t=T[i],s=37/t[5];return'<span class="fg brf"><svg class="rzx" viewBox="4 4 92 92" overflow="visible"><image href="'+art(i)+'" x="'+(50-t[3]*s)+'" y="'+(50-t[4]*s)+'" width="'+320*s+'" height="'+320*s+'"/></svg></span>'};
 const css=`
 .ref-btn{grid-column:1/-1;height:44px;border-radius:12px;font-size:14px;font-weight:800;color:#fff;border:1px solid #b79bff77;background:linear-gradient(135deg,#3b2a6e,#1d4666)}
 #rf{position:fixed;inset:0;z-index:99990;display:flex;align-items:flex-end;background:#05060de6;color:#fff;animation:rfa .2s}
 #rf .s{--c:#8b78ff;display:flex;flex-direction:column;width:100%;height:95%;box-sizing:border-box;overflow:hidden;border-radius:28px 28px 0 0;background:#0f111c;border-top:1px solid #ffffff22;animation:rfu .32s cubic-bezier(.2,.9,.3,1)}
 #rf .h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px;font-size:20px;font-weight:900}
-#rf button{font-family:inherit;color:#fff;transition:transform .14s}#rf button:active{transform:scale(.94)}
+#rf button{outline:0;font-family:inherit;color:#fff;transition:transform .14s}#rf button:active{transform:scale(.94)}
 #rf .x{width:34px;height:34px;border:0;border-radius:12px;background:#ffffff14;font-size:15px}
 #rf .body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 14px 16px}
 #rf .hero{display:flex;flex-direction:column;align-items:center;padding:12px 0 14px;border-radius:24px;border:1px solid #ffffff12;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--c) 34%,transparent),transparent 66%),#161929}
