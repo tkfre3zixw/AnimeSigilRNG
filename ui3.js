@@ -88,15 +88,15 @@ function flBest(){
 }
 function flGrid(){
  if(!flNum){flNum={};CARDS.forEach((c,i)=>flNum[c.id]=i)}
- const best=side==='theirs'&&(fl.miss||fl.up)?flBest():null,q=fl.q.trim().toLowerCase();
- const r=x=>RI[CARD_BY_ID[x.card].rarity];const has=side==='mine'&&fl.no?new Set(inv.theirs.filter(x=>CARD_BY_ID[x.card]).map(x=>flHero(x.card))):null;
+ const best=side==='theirs'&&fl.up?flBest():null,q=fl.q.trim().toLowerCase();
+ const r=x=>RI[CARD_BY_ID[x.card].rarity];const has=side==='mine'&&fl.no?new Set(inv.theirs.map(x=>x.card)):side==='theirs'&&fl.miss?new Set(inv.mine.map(x=>x.card)):null;
  const items=inv[side].filter(x=>{
   if(!CARD_BY_ID[x.card])return false;
   if(sel[side].includes(x.card))return true;
   if(q&&!flHero(x.card).includes(q))return false;
-  if(fl.dup&&!(x.qty>1))return false;if(has&&has.has(flHero(x.card)))return false;
+  if(fl.dup&&!(x.qty>1))return false;if(has&&has.has(x.card))return false;
   if(best){const h=flHero(x.card);
-   if(fl.miss&&h in best)return false;
+   
    if(fl.up&&!(h in best&&r(x)>best[h]))return false}
   return true;
  }).sort((a,b)=>fl.sort==='n'?flNum[a.card]-flNum[b.card]:fl.sort==='q'?b.qty-a.qty||r(b)-r(a):r(b)-r(a));
@@ -105,7 +105,7 @@ function flGrid(){
 function flPanel(){
  const row=(k,a,b)=>`<button class="fl-row${fl[k]?' on':''}" data-fl="${k}"><span><b>${a}</b><small>${b}</small></span><i></i></button>`;
  const so=(k,a)=>`<button class="${fl.sort===k?'on':''}" data-fl="s${k}">${a}</button>`;
- return `<div class="fl-box">${side==='theirs'?row('miss','Нет у меня','Героя нет ни на одной ступени')+row('up','Выше, чем у меня','Редкость выше лучшей карты героя'):row('no','Нет у игрока','Этого героя у него нет')}${row('dup','Только повторки','Две копии и больше')}<small>Порядок</small><div class="fl-sort">${so('r','По редкости')}${so('n','По номеру')}${so('q','Больше копий')}</div></div>`;
+ return `<div class="fl-box">${side==='theirs'?row('miss','Нет у меня','Этой карты у меня нет')+row('up','Выше, чем у меня','Редкость выше лучшей карты героя'):row('no','Нет у игрока','Этой карты у него нет')}${row('dup','Только повторки','Две копии и больше')}<small>Порядок</small><div class="fl-sort">${so('r','По редкости')}${so('n','По номеру')}${so('q','Больше копий')}</div></div>`;
 }
 function flInit(){
  if(body._fl)return;body._fl=1;
